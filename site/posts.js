@@ -97,6 +97,13 @@ Second paragraph.
 
 window.PROJECTS = [
   {
+    name: "Zakk M.G.’s Sewer Babies",
+    status: "adult animation · bible v1.0",
+    text: "Beneath an eternal, crumbling New York, mutated toddlers wage a daily war against corporate meat-packers. The series bible: premise, rules, sector map and the first episodes.",
+    link: "/sewer-babies",
+    button: "Open the bible"
+  },
+  {
     name: "Pew Pew Pest Control",
     status: "in closed testing",
     text: "A 3D kitchen shooter. Clear out the infestation before time runs out.",

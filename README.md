@@ -20,14 +20,17 @@ zakkmg-site/
 └── site/              ← THE WEBSITE
     ├── posts.js       ← EVERY POST and the Projects & Games cards. Edit this.
     ├── index.html     the frame: header, tabs, sidebar, footer
+    ├── sewer-babies.html  Zakk M.G.'s Sewer Babies: the series bible (zakkmg.com/sewer-babies)
     ├── 404.html       "Not on this sheet." for addresses that don't exist
     ├── css/style.css  colors and fonts at the top, layout below
     ├── js/site.js     the Aa button
     ├── js/hub.js      fills in the posts and runs the tabs (no need to edit)
+    ├── css/sewer-babies.css, js/sewer-babies.js   the bible page's look and its copy button
     ├── favicon.svg, robots.txt, sitemap.xml
     └── assets/
         ├── fonts/     ZakkMG Hand, Courier 10 Pitch (typewriter), Schibsted Grotesk (for Aa), with licenses
-        └── og/og-zakkmg.jpg   the picture shown when someone shares the link
+        ├── sewer-babies/logo.webp   the Sewer Babies logo
+        └── og/            the pictures shown when someone shares a link (og-zakkmg.jpg, og-sewer-babies.jpg)
 ```
 
 ---
@@ -57,6 +60,31 @@ The cards on that tab are `PROJECTS` at the bottom of `posts.js`: a name, a
 status note, a sentence, a link and the button's words. They stay put; they
 aren't posts.
 
+## Zakk M.G.'s Sewer Babies: the series bible
+
+`site/sewer-babies.html` is the bible from your upload (*Sewer Babies Official Bible &
+Wiki*, v1.0.0) as a page at zakkmg.com/sewer-babies, linked from the first card on the
+Projects & Games tab. The words are yours, exactly; Google Docs' export only lost the
+character cards and the buttons, so the page rebuilds the rest in the hub's look: the
+cover with your logo, a contents bar that follows along, the rules, a sector map from
+the street down, the episode guide with the script excerpt typed out as a script page,
+and the registry with a working **Copy canon citation** button.
+
+- **To change the words**, edit `sewer-babies.html`: each section is marked
+  (`01 // PREMISE & RULES`, `03 // SECTOR MAP`, `04 // EPISODE GUIDE`, the registry).
+- **Your name:** the page says Zakk M.G.; the full name appears only in the copyright
+  line in the registry, as you asked.
+- **02 // Character Dossier** shows in the contents bar as *soon*. When the cards are
+  ready, send them over: the dossier goes in as its own section and the *soon* turns
+  into a link.
+- **The citation** the button copies is the `CITATION` line at the top of
+  `js/sewer-babies.js`.
+- The original upload (`Sewer Babies Official Bible & Wiki (1).zip`) still sits in the
+  repository's top folder. It isn't part of the site (only `site/` is published), so
+  keep it as the source or delete it; the page doesn't need it.
+- The page has no ads and no trackers, like the rest of the hub. Its opening lines say
+  what it is (adult indie animation, grotesque comedy and horror).
+
 ## Everything else
 
 | To… | Do this |
@@ -69,8 +97,8 @@ aren't posts.
 
 **Seeing an old version?** Browsers keep the site's files for up to 10 minutes.
 Press Ctrl + Shift + R to load fresh. When you change `css/style.css` or the
-scripts, bump the `?v=3` after their names in `index.html` and `404.html`
-(to `?v=4`, and so on) so every visitor gets the new files at once.
+scripts, bump the `?v=4` after their names in `index.html`, `404.html` and
+`sewer-babies.html` (to `?v=5`, and so on) so every visitor gets the new files at once.
 
 After a change, also set `lastmod` in `site/sitemap.xml` to today's date so
 search engines know to look again.
