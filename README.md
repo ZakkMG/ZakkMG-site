@@ -97,8 +97,8 @@ and the registry with a working **Copy canon citation** button.
 
 **Seeing an old version?** Browsers keep the site's files for up to 10 minutes.
 Press Ctrl + Shift + R to load fresh. When you change `css/style.css` or the
-scripts, bump the `?v=4` after their names in `index.html`, `404.html` and
-`sewer-babies.html` (to `?v=5`, and so on) so every visitor gets the new files at once.
+scripts, bump the `?v=5` after their names in `index.html`, `404.html` and
+`sewer-babies.html` (to `?v=6`, and so on) so every visitor gets the new files at once.
 
 After a change, also set `lastmod` in `site/sitemap.xml` to today's date so
 search engines know to look again.

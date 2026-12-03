@@ -25,10 +25,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/zakkmg-hand.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=4">
-  <script src="js/site.js?v=4"></script>
-  <script src="posts.js?v=4" defer></script>
-  <script src="js/hub.js?v=4" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <script src="js/site.js?v=5"></script>
+  <script src="posts.js?v=5" defer></script>
+  <script src="js/hub.js?v=5" defer></script>
+  <script src="js/spotify-player.js?v=5" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -97,6 +98,14 @@
     </main>
 
     <aside class="side" aria-label="Elsewhere">
+      <section class="side-box card" aria-labelledby="h-band">
+        <h2 id="h-band" class="side-h"><span>//</span> Now playing</h2>
+        <p class="band-name">Zakk M.G.’s Automaton Drafting Band</p>
+        <div class="spotify" data-spotify="artist/72TR6QnQMdMLGcuAD3hWJf" data-title="Zakk M.G.’s Automaton Drafting Band on Spotify">
+          <button class="spotify-load" type="button"><span class="spotify-play" aria-hidden="true"></span> Play the band</button>
+          <p class="spotify-note">Loads Spotify’s player, which brings Spotify’s own cookies. Your browser remembers the choice.</p>
+        </div>
+      </section>
       <section class="side-box card">
         <h2 class="side-h"><span>//</span> Gateways</h2>
         <ul class="gates">
@@ -128,7 +137,7 @@
 
   <footer class="foot">
     <p>&copy; 2026 Zakk M.G. // Powered by pragmatic realism and electric violet shadows.</p>
-    <p>Not affiliated with Zakk Wylde (disclaimer active) · no cookies, no trackers</p>
+    <p>Not affiliated with Zakk Wylde (disclaimer active) · no cookies, no trackers (until you start the Spotify player, which is Spotify’s)</p>
   </footer>
 
 </div>
