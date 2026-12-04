@@ -93,7 +93,7 @@ and the registry with a working **Copy canon citation** button.
 | Change the sidebar links | the Gateways and Signals lists in `index.html`: copy an `<li>` line |
 | Change the System status lines | the `status` list in `index.html` |
 | Change the colors | the `:root` block at the top of `css/style.css`. `--violet` is the electric violet, `--bg` the screen, `--panel` the cards. |
-| Change the footer | the `<footer class="foot">` at the bottom of `index.html` (the Zakk Wylde line lives there) |
+| Change the footer | the `<footer class="foot">` at the bottom of `index.html` |
 
 **Seeing an old version?** Browsers keep the site's files for up to 10 minutes.
 Press Ctrl + Shift + R to load fresh. When you change `css/style.css` or the
