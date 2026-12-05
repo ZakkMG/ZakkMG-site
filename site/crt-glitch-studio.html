@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CRT Glitch Studio — Free Online CRT, VHS &amp; Glitch Video Effect | Zakk M.G.</title>
-  <meta name="description" content="Free browser tool that turns any video into an old CRT TV: scanlines, curvature, VHS tracking, glitch bursts, plus real analog faults like dot crawl, rainbowing, chroma smear, a magnet on the screen, screen breathing and scrambled-cable squiggly vision. Export MP4/WebM. Nothing is uploaded." />
+  <meta name="description" content="Free browser tool that turns any video into an old CRT TV: scanlines, curvature, VHS tracking, glitch bursts, plus real analog faults like dot crawl, rainbowing, chroma smear, a magnet on the screen, screen breathing and scrambled-cable squiggly vision. Shape the sound too (old TV speaker, hum, VHS wobble, glitch crackles) and save the audio as a separate WAV. Nothing is uploaded." />
   <link rel="canonical" href="https://zakkmg.com/crt-glitch-studio" />
   <meta name="theme-color" content="#0d0f14" />
   <meta property="og:type" content="website" />
@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://zakkmg.com/crt-glitch-studio" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/css/tools/crt-glitch-studio.css?v=2" />
+  <link rel="stylesheet" href="/css/tools/crt-glitch-studio.css?v=3" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CRT Glitch Studio","url":"https://zakkmg.com/crt-glitch-studio","applicationCategory":"MultimediaApplication","operatingSystem":"Any (modern web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser CRT, VHS and glitch video effect with MP4/WebM export.","author":{"@type":"Person","name":"Zakk M.G.","url":"https://zakkmg.com/"}}</script>
   <style>
     /* Custom sleek scrollbars and range slider styling */
@@ -71,6 +71,14 @@
       box-shadow: 0 0 8px rgba(143, 0, 255, 0.75);
     }
     input[type="range"].violet-slider::-webkit-slider-thumb:hover {
+      background: #ffffff;
+    }
+
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      background: #ffb800;
+      box-shadow: 0 0 8px rgba(255, 184, 0, 0.6);
+    }
+    input[type="range"].amber-slider::-webkit-slider-thumb:hover {
       background: #ffffff;
     }
 
@@ -601,6 +609,73 @@
         </div>
       </div>
 
+      <!-- 3c. AUDIO -->
+      <div class="bg-studio-card/70 border border-studio-amber/30 rounded-xl p-3.5 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-studio-border pb-2">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-studio-amber flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            Audio
+          </h2>
+          <span class="text-[10px] font-mono text-slate-500">ADJUST / SEPARATE</span>
+        </div>
+        <p class="text-[10px] text-slate-500 leading-snug -mt-1">Works on your video's sound, or the test card's tone. What you hear is what gets exported.</p>
+
+        <!-- Level meter -->
+        <div class="flex items-center gap-2" aria-hidden="true">
+          <span class="text-[10px] font-mono text-slate-500 w-9">LEVEL</span>
+          <div class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="audioMeter" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-studio-amber to-red-500 transition-[width] duration-75"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="volumeSlider" class="text-slate-300 font-medium">Volume</label>
+            <span id="volumeVal" class="font-mono text-studio-amber">100%</span>
+          </div>
+          <input id="volumeSlider" type="range" min="0" max="2" step="0.01" value="1" class="w-full amber-slider" aria-describedby="volumeHint" />
+          <p id="volumeHint" class="text-[10px] text-slate-500 leading-snug">Up to 200%. Changes what you hear and what gets exported.</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="tvSpeakerSlider" class="text-slate-300 font-medium">Old TV Speaker</label>
+            <span id="tvSpeakerVal" class="font-mono text-studio-amber">0%</span>
+          </div>
+          <input id="tvSpeakerSlider" type="range" min="0" max="1" step="0.01" value="0" class="w-full amber-slider" aria-describedby="tvSpeakerHint" />
+          <p id="tvSpeakerHint" class="text-[10px] text-slate-500 leading-snug">Thin, boxy, slightly crunchy sound, like a tiny speaker in a plastic cabinet.</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="humHissSlider" class="text-slate-300 font-medium">Hum &amp; Hiss</label>
+            <span id="humHissVal" class="font-mono text-studio-amber">0%</span>
+          </div>
+          <input id="humHissSlider" type="range" min="0" max="1" step="0.01" value="0" class="w-full amber-slider" aria-describedby="humHissHint" />
+          <p id="humHissHint" class="text-[10px] text-slate-500 leading-snug">Mains hum and tube hiss under everything.</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="wowFlutterSlider" class="text-slate-300 font-medium">Wow &amp; Flutter</label>
+            <span id="wowFlutterVal" class="font-mono text-studio-amber">0%</span>
+          </div>
+          <input id="wowFlutterSlider" type="range" min="0" max="1" step="0.01" value="0" class="w-full amber-slider" aria-describedby="wowFlutterHint" />
+          <p id="wowFlutterHint" class="text-[10px] text-slate-500 leading-snug">The wobbly pitch of a worn-out VHS tape.</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="glitchSoundsSlider" class="text-slate-300 font-medium">Glitch Sounds</label>
+            <span id="glitchSoundsVal" class="font-mono text-studio-amber">0%</span>
+          </div>
+          <input id="glitchSoundsSlider" type="range" min="0" max="1" step="0.01" value="0" class="w-full amber-slider" aria-describedby="glitchSoundsHint" />
+          <p id="glitchSoundsHint" class="text-[10px] text-slate-500 leading-snug">Crackles and dropouts that hit at the same moment as the picture glitches, slaps and scrambling.</p>
+        </div>
+      </div>
+
       <!-- 4. EXPORT & RECORDING SECTION -->
       <div class="bg-studio-card border border-studio-border rounded-xl p-3.5 space-y-3">
         <div class="flex items-center justify-between border-b border-studio-border pb-2">
@@ -622,6 +697,18 @@
           <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
             <div id="exportProgressBar" class="h-full bg-gradient-to-r from-studio-cyan to-studio-magenta transition-all duration-150" style="width: 0%"></div>
           </div>
+        </div>
+
+        <!-- Separate the audio -->
+        <div class="space-y-1.5 bg-studio-panel/60 border border-studio-border rounded-lg p-2.5">
+          <label class="flex items-start gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="audioInVideoCheck" type="checkbox" checked class="mt-0.5 accent-amber-400" />
+            <span>Include the audio in the video file</span>
+          </label>
+          <label class="flex items-start gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="saveWavCheck" type="checkbox" class="mt-0.5 accent-amber-400" />
+            <span>Also save the audio separately as a <span class="font-mono text-studio-amber">.wav</span> <span class="text-slate-500">(lines up exactly with the video, for your editor)</span></span>
+          </label>
         </div>
 
         <div class="grid grid-cols-1 gap-2.5">
@@ -801,7 +888,11 @@
         fixedUntil: 0,        // a good slap holds for a while
         toneOn: false,
       };
-      window.__crt = { state, tv }; // handy for testing
+
+      // Audio settings (kept separate from the picture presets)
+      const audioSet = { volume: 1, tvSpeaker: 0, humHiss: 0, wowFlutter: 0, glitchSounds: 0, audioInVideo: true, saveWav: false };
+      window.__crt = { state, tv, audio: audioSet }; // handy for testing
+
 
       // =========================================================================
       // 2. DOM REFERENCES
@@ -1558,6 +1649,7 @@
       // 1 kHz at -20 dBFS: the classic line-up tone. Only plays on the test card.
       function syncTone() {
         if (!toneGain || !audioCtx) return;
+        ensureAudioGraph();
         const on = tv.toneOn && !state.usingVideo;
         toneGain.gain.setTargetAtTime(on ? 0.1 : 0, audioCtx.currentTime, 0.01);
       }
@@ -1623,6 +1715,17 @@
         boing.start(t); boing.stop(t + 0.75);
       }
 
+      // Signal path:
+      //   video sound + test tone -> programIn -> wow & flutter -> dropout -> [clean | old TV speaker] -> mix
+      //   hum, hiss, glitch crackles, slap and degauss sounds ----------------------------------------> mix
+      //   mix -> volume -> post -> mute -> speakers
+      //                        \-> "include in video" gate -> recording
+      //                        \-> WAV tap (when saving the audio separately)
+      let programIn = null, wowDelay = null, wowLfoGain = null, flutterLfoGain = null, dropoutGain = null;
+      let dryGain = null, wetGain = null, humGain = null, hissGain = null, glitchBus = null;
+      let volumeGain = null, postGain = null, recordGate = null, analyser = null, meterData = null;
+      let wavTapNode = null, wavTapReady = null;
+
       function ensureAudioGraph() {
         if (audioCtx) {
           if (audioCtx.state === 'suspended') {
@@ -1633,32 +1736,328 @@
         try {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           audioCtx = new AudioContextClass();
-          mediaSourceNode = audioCtx.createMediaElementSource(sourceVideo);
-          gainNode = audioCtx.createGain();
-          audioDestNode = audioCtx.createMediaStreamDestination();
-
-          // Speakers go through the mute gain; the recording tap does not,
-          // so muting playback never silences an export.
-          mediaSourceNode.connect(gainNode);
-          gainNode.connect(audioCtx.destination);
-          mediaSourceNode.connect(audioDestNode);
+          const ac = audioCtx;
+          mediaSourceNode = ac.createMediaElementSource(sourceVideo);
+          gainNode = ac.createGain();               // mute (speakers only)
+          audioDestNode = ac.createMediaStreamDestination();
           gainNode.gain.value = state.isMuted ? 0 : 1;
+          gainNode.connect(ac.destination);
 
-          // Test card tone and TV sound effects share one bus, heard and recorded like the video
-          fxBus = audioCtx.createGain();
-          fxBus.connect(gainNode);
-          fxBus.connect(audioDestNode);
-          toneOsc = audioCtx.createOscillator();
+          programIn = ac.createGain();
+          mediaSourceNode.connect(programIn);
+
+          // Test card tone joins the programme
+          toneOsc = ac.createOscillator();
           toneOsc.type = 'sine';
           toneOsc.frequency.value = 1000;
-          toneGain = audioCtx.createGain();
+          toneGain = ac.createGain();
           toneGain.gain.value = 0;
           toneOsc.connect(toneGain);
-          toneGain.connect(fxBus);
+          toneGain.connect(programIn);
           toneOsc.start();
+
+          // Wow & flutter: a delay line whose length wobbles slowly (wow) and quickly (flutter)
+          wowDelay = ac.createDelay(0.1);
+          wowDelay.delayTime.value = 0.02;
+          const wowLfo = ac.createOscillator();
+          wowLfo.frequency.value = 0.55;
+          wowLfoGain = ac.createGain();
+          wowLfoGain.gain.value = 0;
+          wowLfo.connect(wowLfoGain);
+          wowLfoGain.connect(wowDelay.delayTime);
+          const flutterLfo = ac.createOscillator();
+          flutterLfo.frequency.value = 9.5;
+          flutterLfoGain = ac.createGain();
+          flutterLfoGain.gain.value = 0;
+          flutterLfo.connect(flutterLfoGain);
+          flutterLfoGain.connect(wowDelay.delayTime);
+          wowLfo.start();
+          flutterLfo.start();
+          programIn.connect(wowDelay);
+
+          // Dropouts (glitch sounds duck the programme for a moment)
+          dropoutGain = ac.createGain();
+          wowDelay.connect(dropoutGain);
+
+          // Clean path and old-TV-speaker path, crossfaded
+          const mix = ac.createGain();
+          dryGain = ac.createGain();
+          dropoutGain.connect(dryGain);
+          dryGain.connect(mix);
+          const hp = ac.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 320;
+          hp.Q.value = 0.9;
+          const lp = ac.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 3800;
+          lp.Q.value = 1.1;
+          const box = ac.createBiquadFilter();
+          box.type = 'peaking';
+          box.frequency.value = 1250;
+          box.Q.value = 1.3;
+          box.gain.value = 7;
+          const crunch = ac.createWaveShaper();
+          const curve = new Float32Array(1024);
+          for (let i = 0; i < 1024; i++) {
+            const x = (i / 1023) * 2 - 1;
+            curve[i] = Math.tanh(x * 2.2) / Math.tanh(2.2);
+          }
+          crunch.curve = curve;
+          crunch.oversample = '2x';
+          wetGain = ac.createGain();
+          dropoutGain.connect(hp);
+          hp.connect(lp);
+          lp.connect(box);
+          box.connect(crunch);
+          crunch.connect(wetGain);
+          wetGain.connect(mix);
+
+          // Hum (60 Hz with harmonics) and hiss (bright noise)
+          const hum = ac.createOscillator();
+          hum.type = 'sawtooth';
+          hum.frequency.value = 60;
+          const humLp = ac.createBiquadFilter();
+          humLp.type = 'lowpass';
+          humLp.frequency.value = 420;
+          humGain = ac.createGain();
+          humGain.gain.value = 0;
+          hum.connect(humLp);
+          humLp.connect(humGain);
+          humGain.connect(mix);
+          hum.start();
+          const hiss = noiseBurst(2);
+          hiss.loop = true;
+          const hissHp = ac.createBiquadFilter();
+          hissHp.type = 'highpass';
+          hissHp.frequency.value = 2800;
+          hissGain = ac.createGain();
+          hissGain.gain.value = 0;
+          hiss.connect(hissHp);
+          hissHp.connect(hissGain);
+          hissGain.connect(mix);
+          hiss.start();
+
+          // Glitch crackles, slaps and degauss
+          glitchBus = ac.createGain();
+          glitchBus.connect(mix);
+          fxBus = ac.createGain();
+          fxBus.connect(mix);
+
+          volumeGain = ac.createGain();
+          mix.connect(volumeGain);
+          postGain = ac.createGain();
+          volumeGain.connect(postGain);
+          postGain.connect(gainNode);
+          recordGate = ac.createGain();
+          postGain.connect(recordGate);
+          recordGate.connect(audioDestNode);
+          analyser = ac.createAnalyser();
+          analyser.fftSize = 1024;
+          meterData = new Float32Array(analyser.fftSize);
+          postGain.connect(analyser);
+
+          applyAudioSettings();
+          if (audioSet.saveWav) prepareWavTap();
         } catch (err) {
           console.warn('Web Audio routing note:', err);
         }
+      }
+
+      function applyAudioSettings() {
+        if (!audioCtx || !volumeGain) return;
+        const t = audioCtx.currentTime;
+        const set = (param, v) => param.setTargetAtTime(v, t, 0.03);
+        set(volumeGain.gain, audioSet.volume);
+        set(dryGain.gain, 1 - audioSet.tvSpeaker);
+        set(wetGain.gain, audioSet.tvSpeaker * 0.85);
+        set(humGain.gain, audioSet.humHiss * 0.05);
+        set(hissGain.gain, audioSet.humHiss * 0.06);
+        set(wowLfoGain.gain, audioSet.wowFlutter * 0.004);
+        set(flutterLfoGain.gain, audioSet.wowFlutter * 0.0006);
+        set(recordGate.gain, audioSet.audioInVideo ? 1 : 0);
+      }
+
+      // ---- Saving the audio separately: a tap that collects the exact samples being recorded ----
+      const WAV_TAP_SRC = `
+        class WavTap extends AudioWorkletProcessor {
+          constructor() {
+            super();
+            this.on = false;
+            this.port.onmessage = (e) => { this.on = e.data === 'start'; };
+          }
+          process(inputs) {
+            const ch = inputs[0];
+            if (this.on && ch && ch.length) {
+              const l = ch[0].slice(0);
+              const r = (ch[1] || ch[0]).slice(0);
+              this.port.postMessage({ l, r }, [l.buffer, r.buffer]);
+            }
+            return true;
+          }
+        }
+        registerProcessor('wav-tap', WavTap);`;
+      let wavChunks = [];
+      let wavCapturing = false;
+      let wavPending = false; // stopped, waiting for the video file to finish saving
+
+      function storeWavBlock(l, r) {
+        // Store as 16-bit straight away (half the memory of floats)
+        const out = new Int16Array(l.length * 2);
+        for (let i = 0; i < l.length; i++) {
+          out[i * 2] = Math.max(-1, Math.min(1, l[i])) * 32767;
+          out[i * 2 + 1] = Math.max(-1, Math.min(1, r[i])) * 32767;
+        }
+        wavChunks.push(out);
+      }
+
+      function prepareWavTap() {
+        if (!audioCtx || wavTapReady) return wavTapReady;
+        const sink = audioCtx.createGain();
+        sink.gain.value = 0; // keeps the tap running without being heard
+        sink.connect(audioCtx.destination);
+        if (audioCtx.audioWorklet && window.AudioWorkletNode) {
+          const url = URL.createObjectURL(new Blob([WAV_TAP_SRC], { type: 'application/javascript' }));
+          wavTapReady = audioCtx.audioWorklet.addModule(url).then(() => {
+            wavTapNode = new AudioWorkletNode(audioCtx, 'wav-tap', { channelCount: 2, channelCountMode: 'explicit' });
+            wavTapNode.port.onmessage = (e) => { if (wavCapturing) storeWavBlock(e.data.l, e.data.r); };
+            postGain.connect(wavTapNode);
+            wavTapNode.connect(sink);
+            return true;
+          }).catch((err) => {
+            console.warn('AudioWorklet unavailable, using fallback tap:', err);
+            return fallbackTap(sink);
+          });
+        } else {
+          wavTapReady = Promise.resolve(fallbackTap(sink));
+        }
+        return wavTapReady;
+      }
+
+      function fallbackTap(sink) {
+        const sp = audioCtx.createScriptProcessor(4096, 2, 2);
+        sp.onaudioprocess = (e) => {
+          if (wavCapturing) storeWavBlock(e.inputBuffer.getChannelData(0), e.inputBuffer.getChannelData(1));
+        };
+        postGain.connect(sp);
+        sp.connect(sink);
+        wavTapNode = { port: { postMessage() {} } };
+        return true;
+      }
+
+      function startWavCapture() {
+        wavChunks = [];
+        wavCapturing = true;
+        if (wavTapNode) wavTapNode.port.postMessage('start');
+        else if (wavTapReady) wavTapReady.then(() => { if (wavCapturing) wavTapNode.port.postMessage('start'); });
+      }
+
+      // Stop collecting at the same moment the video stops
+      function stopWavCapture() {
+        if (!wavCapturing) return;
+        wavCapturing = false;
+        wavPending = true;
+        if (wavTapNode) wavTapNode.port.postMessage('stop');
+      }
+
+      function finishWavCapture(baseName) {
+        wavPending = false;
+        const frames = wavChunks.reduce((n, c) => n + c.length / 2, 0);
+        if (!frames) {
+          showToast("No audio was captured for the separate WAV.", 'warning');
+          return;
+        }
+        const rate = audioCtx.sampleRate;
+        const dataBytes = frames * 4;
+        const header = new DataView(new ArrayBuffer(44));
+        const str = (o, t) => { for (let i = 0; i < t.length; i++) header.setUint8(o + i, t.charCodeAt(i)); };
+        str(0, 'RIFF'); header.setUint32(4, 36 + dataBytes, true); str(8, 'WAVE');
+        str(12, 'fmt '); header.setUint32(16, 16, true); header.setUint16(20, 1, true); header.setUint16(22, 2, true);
+        header.setUint32(24, rate, true); header.setUint32(28, rate * 4, true); header.setUint16(32, 4, true); header.setUint16(34, 16, true);
+        str(36, 'data'); header.setUint32(40, dataBytes, true);
+        const blob = new Blob([header, ...wavChunks], { type: 'audio/wav' });
+        wavChunks = [];
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${baseName}-audio.wav`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+
+      // ---- Glitch sounds, timed with the picture's glitches ----
+      // Same maths as the shader's glitch gate, in 32-bit floats like the GPU
+      function hash11js(p) {
+        const f = Math.fround;
+        const fract = (x) => f(x - Math.floor(x));
+        p = fract(f(p * f(0.1031)));
+        p = f(p * f(p + f(33.33)));
+        p = f(p * f(p + p));
+        return fract(p);
+      }
+      let lastGlitchStep = -1;
+      let dropoutUntil = 0;
+
+      function crackle(strength) {
+        if (!audioCtx || !glitchBus) return;
+        const t = audioCtx.currentTime;
+        const dur = 0.04 + Math.random() * 0.1;
+        const n = noiseBurst(dur);
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 900 + Math.random() * 3500;
+        bp.Q.value = 0.8;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.5 * strength, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        n.connect(bp); bp.connect(g); g.connect(glitchBus);
+        n.start(t);
+      }
+
+      function dropout(seconds, depth) {
+        if (!audioCtx || !dropoutGain) return;
+        const t = audioCtx.currentTime;
+        dropoutGain.gain.cancelScheduledValues(t);
+        dropoutGain.gain.setTargetAtTime(depth, t, 0.005);
+        dropoutGain.gain.setTargetAtTime(1, t + seconds, 0.02);
+      }
+
+      function updateGlitchSounds(now) {
+        if (!audioCtx || audioSet.glitchSounds <= 0.001) return;
+        const amt = audioSet.glitchSounds;
+        // the picture's own glitch bursts
+        const freq = Math.min(1.5, Math.max(0, state.glitchFreq + state.burstAmount * 0.95));
+        const step = Math.floor(elapsedTime * 18);
+        if (step !== lastGlitchStep) {
+          lastGlitchStep = step;
+          const gate = hash11js(step * 13.7) >= 1 - Math.min(0.96, Math.max(0, freq * 0.72));
+          if (gate || state.burstAmount > 0.5) {
+            crackle(amt * (0.5 + state.tearIntensity * 0.7));
+            if (Math.random() < 0.35 + state.tearIntensity * 0.4) dropout(0.03 + Math.random() * 0.07, 1 - amt * 0.85);
+          }
+        }
+        // scrambling makes the sound break up too
+        if (state.scramble > 0.05 && Math.random() < state.scramble * 0.08) {
+          crackle(amt * state.scramble * 0.6);
+          if (now > dropoutUntil && Math.random() < 0.3) {
+            dropoutUntil = now + 0.15;
+            dropout(0.05 + Math.random() * 0.1, 1 - amt * 0.7);
+          }
+        }
+        // the solder joint cuts the sound when it cuts the colour
+        if (tv.solderLevel > 0.3 && Math.random() < 0.05) crackle(amt * 0.3);
+      }
+
+      function updateMeter() {
+        if (!analyser) return;
+        analyser.getFloatTimeDomainData(meterData);
+        let peak = 0;
+        for (let i = 0; i < meterData.length; i++) peak = Math.max(peak, Math.abs(meterData[i]));
+        const db = peak > 0 ? 20 * Math.log10(peak) : -60;
+        audioMeterEl.style.width = `${Math.max(0, Math.min(100, ((db + 48) / 48) * 100))}%`;
       }
 
       // =========================================================================
@@ -1964,6 +2363,7 @@
         void monitorFrame.offsetWidth; // restart the shake animation
         monitorFrame.classList.add('slap-shake');
         playSlapSound();
+        if (audioSet.glitchSounds > 0.001) dropout(0.12, 1 - audioSet.glitchSounds * 0.9);
         if (state.solder > 0.001 && (tv.solderBroken || tv.solderLevel > 0.1)) {
           if (Math.random() < 0.8) {
             tv.solderBroken = false;
@@ -2042,6 +2442,30 @@
       }
       degaussBtn.addEventListener('click', degauss);
 
+      // ---- Audio controls ----
+      const audioMeterEl = document.getElementById('audioMeter');
+      ['volume', 'tvSpeaker', 'humHiss', 'wowFlutter', 'glitchSounds'].forEach((key) => {
+        const el = document.getElementById(`${key}Slider`);
+        const valEl = document.getElementById(`${key}Val`);
+        el.addEventListener('input', () => {
+          audioSet[key] = parseFloat(el.value);
+          valEl.textContent = `${Math.round(audioSet[key] * 100)}%`;
+          ensureAudioGraph();
+          applyAudioSettings();
+        });
+      });
+      document.getElementById('audioInVideoCheck').addEventListener('change', (e) => {
+        audioSet.audioInVideo = e.target.checked;
+        applyAudioSettings();
+      });
+      document.getElementById('saveWavCheck').addEventListener('change', (e) => {
+        audioSet.saveWav = e.target.checked;
+        if (audioSet.saveWav) {
+          ensureAudioGraph();
+          prepareWavTap();
+        }
+      });
+
       // ---- Test card tone ----
       const toneToggleBtn = document.getElementById('toneToggleBtn');
       toneToggleBtn.addEventListener('click', () => {
@@ -2107,7 +2531,8 @@
         const tracks = [...canvasStream.getVideoTracks()];
 
         // Attach audio (the video's sound, the test card tone, slaps and degauss) unless in Overlay-Only mode
-        if (!state.overlayOnly && (state.usingVideo || audioCtx)) {
+        // or the audio is being kept out of the video file
+        if (!state.overlayOnly && audioSet.audioInVideo && (state.usingVideo || audioCtx)) {
           ensureAudioGraph();
           if (audioDestNode && audioDestNode.stream) {
             const audioTracks = audioDestNode.stream.getAudioTracks();
@@ -2126,8 +2551,14 @@
         }
 
         try {
+          if (audioSet.saveWav) {
+            ensureAudioGraph();
+            prepareWavTap();
+          }
           const stream = buildCombinedStream();
           recordedChunks = [];
+          const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '-');
+          const baseName = `crt-glitch-studio-${state.overlayOnly ? 'overlay' : 'crt-glitch'}-${stamp}`;
 
           const options = supportedFormat.mime ? { mimeType: supportedFormat.mime, videoBitsPerSecond: 8_000_000 } : { videoBitsPerSecond: 8_000_000 };
           mediaRecorder = new MediaRecorder(stream, options);
@@ -2143,17 +2574,18 @@
             const blob = new Blob(recordedChunks, { type: blobType });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            const modeTag = state.overlayOnly ? 'overlay' : 'crt-glitch';
-            const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '-');
             a.href = url;
-            a.download = `crt-glitch-studio-${modeTag}-${stamp}.${supportedFormat.ext}`;
+            a.download = `${baseName}.${supportedFormat.ext}`;
             document.body.appendChild(a);
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 60000);
 
+            stopWavCapture();
+            const withWav = wavPending;
+            if (withWav) finishWavCapture(baseName);
             resetRecordingUI();
-            showToast(`Export complete! Downloaded .${supportedFormat.ext} file.`, 'success');
+            showToast(`Export complete! Downloaded .${supportedFormat.ext}${withWav ? ' and a separate .wav' : ''}.`, 'success');
           };
 
           state.isRecording = true;
@@ -2162,6 +2594,7 @@
           recIndicator.classList.remove('hidden');
 
           mediaRecorder.start(250);
+          if (audioSet.saveWav) startWavCapture();
         } catch (err) {
           console.error('Recording error:', err);
           resetRecordingUI();
@@ -2171,6 +2604,7 @@
 
       function stopRecordingSession() {
         if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          stopWavCapture();
           mediaRecorder.stop();
         }
       }
@@ -2315,6 +2749,8 @@
           state.burstAmount = Math.max(0, state.burstAmount - dt * 2.4);
         }
         updateFaults(dt, now / 1000);
+        updateGlitchSounds(now / 1000);
+        updateMeter();
 
         // Update FPS readout every 500ms
         frameCount++;

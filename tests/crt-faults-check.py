@@ -93,9 +93,12 @@ with sync_playwright() as p:
         return page.evaluate(FULL_JS)
 
     # Dot crawl: changes appear along the colour edges between bars
-    f = with_effect('() => { window.__crt.state.dotCrawl = 1; }')
-    edges = sum(region_diff(base, f, (i / 7) - 0.01, (i / 7) + 0.01, 0.05, 0.25) for i in range(1, 7)) / 6
-    flat = region_diff(base, f, 0.03, 0.11, 0.05, 0.25)
+    # the dots are finer than our shrunken copy, so look at a few moments and take the strongest
+    edges, flat = 0, 0
+    for k in range(5):
+        f = with_effect(f'() => {{ window.__crt.state.dotCrawl = 1; window.__crt.state.isPlaying = true; }}', 120 + k * 70)
+        edges = max(edges, sum(region_diff(base, f, (i / 7) - 0.01, (i / 7) + 0.01, 0.05, 0.25) for i in range(1, 7)) / 6)
+        flat = max(flat, region_diff(base, f, 0.03, 0.11, 0.05, 0.25))
     check('dot crawl: dots along color edges, not in flat color', edges > 6 and edges > flat * 3, f'edges {edges:.1f} flat {flat:.1f}')
 
     # Rainbowing: the fine black-and-white stripes pick up colour
