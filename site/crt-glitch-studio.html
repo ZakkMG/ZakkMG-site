@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRT Glitch Studio — Free Online CRT, VHS &amp; Glitch Video Effect | Zakk M.G.</title>
+  <meta name="description" content="Free browser tool that turns any video into a retro CRT TV: scanlines, screen curvature, VHS tracking, chromatic aberration and glitch bursts. Export MP4/WebM, or a black-background overlay layer to blend in your editor. Nothing is uploaded." />
+  <link rel="canonical" href="https://zakkmg.com/crt-glitch-studio" />
+  <meta name="theme-color" content="#0d0f14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ZakkMG.com" />
+  <meta property="og:title" content="CRT Glitch Studio — free CRT &amp; VHS glitch effect in your browser" />
+  <meta property="og:description" content="Scanlines, curvature, VHS tracking and glitch bursts for any video. Runs in your browser; nothing is uploaded." />
+  <meta property="og:url" content="https://zakkmg.com/crt-glitch-studio" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/tools/crt-glitch-studio.css?v=1" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CRT Glitch Studio","url":"https://zakkmg.com/crt-glitch-studio","applicationCategory":"MultimediaApplication","operatingSystem":"Any (modern web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser CRT, VHS and glitch video effect with MP4/WebM export.","author":{"@type":"Person","name":"Zakk M.G.","url":"https://zakkmg.com/"}}</script>
+  <style>
+    /* Custom sleek scrollbars and range slider styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0f14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #282f3f;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a445c;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #252b38;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 14px;
+      width: 14px;
+      border-radius: 50%;
+      background: #00f0ff;
+      margin-top: -4.5px;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      background: #ffffff;
+    }
+    input[type="range"].magenta-slider::-webkit-slider-thumb {
+      background: #ff2a85;
+      box-shadow: 0 0 8px rgba(255, 42, 133, 0.6);
+    }
+    input[type="range"].magenta-slider::-webkit-slider-thumb:hover {
+      background: #ffffff;
+    }
+
+    /* Subtle CRT monitor casing highlight */
+    .monitor-casing {
+      background: linear-gradient(145deg, #1b202b 0%, #101319 100%);
+      box-shadow:
+        0 25px 60px -15px rgba(0, 0, 0, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.08),
+        0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+    .monitor-screen-well {
+      box-shadow:
+        inset 0 0 28px rgba(0, 0, 0, 0.95),
+        0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    @keyframes pulse-rec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .animate-rec {
+      animation: pulse-rec 1.1s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-studio-bg text-slate-200 font-sans antialiased selection:bg-studio-cyan selection:text-slate-950 min-h-screen flex flex-col">
+  <nav class="zk-bar" aria-label="Site">
+    <a href="/" class="zk-home">&larr; ZakkMG.com</a>
+    <span class="zk-sep" aria-hidden="true">/</span>
+    <a href="/#tools">Free tools</a>
+    <span class="zk-note">Runs in your browser. Your video never leaves your computer.</span>
+  </nav>
+
+  <!-- Top Header Bar -->
+  <header class="border-b border-studio-border bg-studio-panel/90 backdrop-blur-md sticky top-0 z-30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-studio-cyan/20 to-studio-magenta/20 border border-studio-cyan/40 flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.2)]">
+        <svg class="w-5 h-5 text-studio-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="4" width="20" height="15" rx="3" />
+          <path d="M8 21h8" />
+          <path d="M12 19v2" />
+          <path d="M6 11h3l1.5-3 3 6 1.5-3H18" stroke="#ff2a85" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">CRT GLITCH STUDIO</h1>
+          <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-studio-cyan/10 text-studio-cyan border border-studio-cyan/30">WebGL 60FPS</span>
+        </div>
+        <p class="text-xs text-slate-400 hidden sm:block">Real-time cathode ray tube emulation &amp; analog glitch processor for Filmora, Premiere, DaVinci Resolve &amp; any video editor</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Source Badge -->
+      <div id="sourceStatusBadge" class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md bg-studio-card border border-studio-border text-xs font-mono text-slate-300">
+        <span id="sourceDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="sourceLabel">LIVE TEST SIGNAL (SMPTE)</span>
+      </div>
+
+      <!-- Revert to Test Signal Button (visible when video uploaded) -->
+      <button id="resetSignalBtn" class="hidden px-3 py-1.5 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-xs font-medium text-slate-300 transition flex items-center gap-1.5" title="Switch back to built-in SMPTE test generator">
+        <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+        <span>Test Card</span>
+      </button>
+
+      <!-- Upload Video Button -->
+      <label for="videoFileInput" class="cursor-pointer px-3.5 py-1.5 rounded-lg bg-studio-cyan hover:bg-cyan-300 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-[0_0_16px_rgba(0,240,255,0.35)] flex items-center gap-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <span>Upload Video</span>
+      </label>
+      <input id="videoFileInput" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/*" class="hidden" />
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (No alert() used anywhere) -->
+  <div id="toastContainer" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Main Two-Column Studio Workspace -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0 overflow-hidden">
+
+    <!-- LEFT / TOP: Monitor Viewport & Transport -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col justify-between bg-studio-bg p-3 sm:p-5 lg:h-[calc(100vh-61px)] overflow-y-auto">
+
+      <!-- Top Viewport Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <!-- Overlay-Only Mode Toggle -->
+        <label class="flex items-center gap-2.5 cursor-pointer bg-studio-panel border border-studio-border hover:border-studio-magenta/60 px-3 py-1.5 rounded-lg transition select-none">
+          <div class="relative inline-flex items-center">
+            <input type="checkbox" id="overlayOnlyToggle" class="sr-only peer">
+            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-studio-magenta"></div>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs font-semibold text-white leading-tight">Overlay-Only Mode <span class="text-studio-magenta font-mono">(Black BG)</span></span>
+            <span class="text-[10px] text-slate-400 leading-tight">Export pure CRT layer for Filmora Screen/Add blend</span>
+          </div>
+        </label>
+
+        <div class="flex items-center gap-2">
+          <!-- Monitor Bezel Toggle -->
+          <button id="bezelToggleBtn" class="px-2.5 py-1.5 rounded-lg bg-studio-panel border border-studio-border hover:border-slate-600 text-xs font-mono text-slate-300 flex items-center gap-1.5 transition" title="Toggle studio TV monitor casing frame">
+            <svg class="w-3.5 h-3.5 text-studio-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <rect x="7" y="7" width="10" height="10" rx="1"/>
+            </svg>
+            <span id="bezelBtnText">TV Frame: ON</span>
+          </button>
+
+          <!-- Resolution Readout -->
+          <div id="resolutionReadout" class="px-2.5 py-1.5 rounded-lg bg-studio-panel border border-studio-border text-xs font-mono text-slate-400">
+            1280×720 • 60 FPS
+          </div>
+        </div>
+      </div>
+
+      <!-- Center CRT Monitor Viewport with Drag-and-Drop Zone -->
+      <div id="dropZone" class="relative flex-1 flex items-center justify-center min-h-[260px] sm:min-h-[360px] my-auto select-none">
+        <!-- Drag Over Overlay -->
+        <div id="dragOverlay" class="hidden absolute inset-0 z-20 rounded-2xl border-2 border-dashed border-studio-cyan bg-studio-bg/90 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6 pointer-events-none">
+          <div class="w-14 h-14 rounded-full bg-studio-cyan/15 border border-studio-cyan flex items-center justify-center mb-3 text-studio-cyan">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <p class="text-base font-bold text-white">Drop Video File to Process</p>
+          <p class="text-xs text-slate-400 mt-1 font-mono">Supports MP4, MOV, WebM, MKV</p>
+        </div>
+
+        <!-- Physical TV Casing Wrapper -->
+        <div id="monitorFrame" class="monitor-casing p-3 sm:p-5 rounded-2xl sm:rounded-3xl transition-all duration-300 max-w-full max-h-full flex flex-col items-center justify-center">
+          <div id="screenWell" class="monitor-screen-well relative rounded-xl overflow-hidden bg-black flex items-center justify-center">
+            <!-- WebGL Output Canvas -->
+            <canvas id="crtCanvas" class="block max-w-full max-h-[56vh] lg:max-h-[62vh] w-auto h-auto object-contain"></canvas>
+
+            <!-- Recording Indicator Pill on Canvas -->
+            <div id="recIndicator" class="hidden absolute top-3 right-3 z-10 flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/80 border border-red-500/60 backdrop-blur-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-rec"></span>
+              <span id="recTimerText" class="text-[11px] font-mono font-bold text-red-400 tracking-wider">REC 00:00</span>
+            </div>
+          </div>
+
+          <!-- Monitor Bottom Bezel Branding & Power LED -->
+          <div id="monitorChin" class="w-full flex items-center justify-between px-2 pt-2.5 pb-0.5 text-[10px] font-mono text-slate-500">
+            <div class="flex items-center gap-2">
+              <span class="tracking-widest font-semibold text-slate-400">ZMG-1990 // CRT MONITOR</span>
+              <span class="hidden sm:inline text-slate-600">|</span>
+              <span id="modeBadgeChin" class="hidden sm:inline text-studio-cyan">COMPOSITE + RGB</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="fpsCounter" class="text-slate-500">60.0 HZ</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" title="CRT Tube Active"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Video Transport Bar & Quick Glitch Trigger -->
+      <div class="mt-3 bg-studio-panel border border-studio-border rounded-xl p-3 flex flex-col gap-2.5">
+        <!-- Scrubber Row (Enabled when video is loaded) -->
+        <div class="flex items-center gap-3">
+          <span id="currentTimeLabel" class="text-xs font-mono text-slate-300 w-12 text-right">00:00</span>
+          <input id="timelineScrubber" type="range" min="0" max="100" step="0.01" value="0" disabled class="flex-1 disabled:opacity-40 disabled:cursor-not-allowed" />
+          <span id="durationLabel" class="text-xs font-mono text-slate-500 w-12">LIVE</span>
+        </div>
+
+        <!-- Transport Buttons & Instant Trigger -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Play / Pause -->
+            <button id="playPauseBtn" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 border border-studio-border text-white text-xs font-medium flex items-center gap-1.5 transition" title="Play / Pause">
+              <svg id="playIcon" class="w-4 h-4 hidden text-studio-cyan" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              <svg id="pauseIcon" class="w-4 h-4 text-studio-cyan" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+              </svg>
+              <span id="playPauseLabel">Pause</span>
+            </button>
+
+            <!-- Loop Toggle -->
+            <button id="loopToggleBtn" class="px-2.5 py-1.5 rounded-lg bg-studio-cyan/15 border border-studio-cyan/40 text-studio-cyan text-xs font-mono flex items-center gap-1.5 transition" title="Toggle Video Loop">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+              </svg>
+              <span>Loop</span>
+            </button>
+
+            <!-- Mute / Unmute -->
+            <button id="muteToggleBtn" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 border border-studio-border text-slate-300 text-xs font-mono flex items-center gap-1.5 transition" title="Mute / Unmute Video Audio">
+              <svg id="volOnIcon" class="w-3.5 h-3.5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="volOffIcon" class="w-3.5 h-3.5 hidden text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+              <span id="muteLabel">Audio On</span>
+            </button>
+          </div>
+
+          <!-- Prominent Trigger Glitch Burst Button -->
+          <button id="triggerGlitchBtn" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-studio-magenta to-purple-600 hover:from-pink-500 hover:to-purple-500 active:scale-95 text-white font-bold text-xs sm:text-sm tracking-wide shadow-[0_0_20px_rgba(255,42,133,0.45)] transition flex items-center gap-2">
+            <span>⚡ Trigger Glitch Burst</span>
+            <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-black/30 rounded border border-white/20">G / Space</kbd>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Scrollable CRT & Glitch Parameter Rack + Export -->
+    <aside class="lg:col-span-5 xl:col-span-4 border-t lg:border-t-0 lg:border-l border-studio-border bg-studio-panel lg:h-[calc(100vh-61px)] overflow-y-auto p-4 space-y-5">
+
+      <!-- 1. PRESETS BAR -->
+      <div class="bg-studio-card/70 border border-studio-border rounded-xl p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-studio-cyan"></span>
+            Quick Signal Presets
+          </h2>
+          <span id="activePresetLabel" class="text-[11px] font-mono text-studio-cyan">90s Broadcast</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2" id="presetsGrid">
+          <button data-preset="broadcast90s" class="preset-btn active px-2.5 py-2 rounded-lg text-left border border-studio-cyan bg-studio-cyan/10 text-white transition">
+            <div class="text-xs font-semibold">90s Broadcast</div>
+            <div class="text-[10px] text-slate-400 truncate">Balanced CRT + bleed</div>
+          </button>
+          <button data-preset="brokenVhs" class="preset-btn px-2.5 py-2 rounded-lg text-left border border-studio-border bg-studio-panel hover:border-slate-600 text-slate-200 transition">
+            <div class="text-xs font-semibold">Broken VHS</div>
+            <div class="text-[10px] text-slate-400 truncate">Heavy sync tear &amp; bar</div>
+          </button>
+          <button data-preset="arcadeTube" class="preset-btn px-2.5 py-2 rounded-lg text-left border border-studio-border bg-studio-panel hover:border-slate-600 text-slate-200 transition">
+            <div class="text-xs font-semibold">Arcade Tube</div>
+            <div class="text-[10px] text-slate-400 truncate">Curved + RGB grille</div>
+          </button>
+          <button data-preset="signalMeltdown" class="preset-btn px-2.5 py-2 rounded-lg text-left border border-studio-border bg-studio-panel hover:border-slate-600 text-slate-200 transition">
+            <div class="text-xs font-semibold">Signal Meltdown</div>
+            <div class="text-[10px] text-slate-400 truncate">Intense glitch slices</div>
+          </button>
+          <button data-preset="cleanOverlay" class="preset-btn col-span-2 sm:col-span-1 lg:col-span-2 xl:col-span-2 px-2.5 py-2 rounded-lg text-left border border-studio-border bg-studio-panel hover:border-studio-magenta/60 text-slate-200 transition">
+            <div class="text-xs font-semibold flex items-center gap-1.5">
+              <span>Clean Overlay</span>
+              <span class="text-[9px] font-mono px-1 rounded bg-studio-magenta/20 text-studio-magenta">FILMORA</span>
+            </div>
+            <div class="text-[10px] text-slate-400 truncate">Flat geometry, crisp scanlines &amp; bursts</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. CRT TUBE & OPTICS SECTION -->
+      <div class="bg-studio-card/70 border border-studio-border rounded-xl p-3.5 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-studio-border pb-2">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-studio-cyan flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>
+            </svg>
+            CRT Tube &amp; Optics
+          </h2>
+          <span class="text-[10px] font-mono text-slate-500">GEOMETRY / PHOSPHOR</span>
+        </div>
+
+        <!-- Screen Curvature -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="curvatureSlider" class="text-slate-300 font-medium">Screen Curvature &amp; Corner Mask</label>
+            <span id="curvatureVal" class="font-mono text-studio-cyan">18%</span>
+          </div>
+          <input id="curvatureSlider" type="range" min="0" max="1" step="0.01" value="0.18" class="w-full" />
+        </div>
+
+        <!-- Scanline Intensity -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="scanlineIntensitySlider" class="text-slate-300 font-medium">Scanline Intensity</label>
+            <span id="scanlineIntensityVal" class="font-mono text-studio-cyan">55%</span>
+          </div>
+          <input id="scanlineIntensitySlider" type="range" min="0" max="1" step="0.01" value="0.55" class="w-full" />
+        </div>
+
+        <!-- Scanline Density -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="scanlineDensitySlider" class="text-slate-300 font-medium">Scanline Density (Raster Count)</label>
+            <span id="scanlineDensityVal" class="font-mono text-studio-cyan">320</span>
+          </div>
+          <input id="scanlineDensitySlider" type="range" min="120" max="720" step="10" value="320" class="w-full" />
+        </div>
+
+        <!-- RGB Phosphor Mask -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="phosphorMaskSlider" class="text-slate-300 font-medium">RGB Aperture Grille Mask</label>
+            <span id="phosphorMaskVal" class="font-mono text-studio-cyan">30%</span>
+          </div>
+          <input id="phosphorMaskSlider" type="range" min="0" max="1" step="0.01" value="0.30" class="w-full" />
+        </div>
+
+        <!-- Phosphor Glow / Bloom -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="bloomSlider" class="text-slate-300 font-medium">Phosphor Glow / Bloom</label>
+            <span id="bloomVal" class="font-mono text-studio-cyan">35%</span>
+          </div>
+          <input id="bloomSlider" type="range" min="0" max="1" step="0.01" value="0.35" class="w-full" />
+        </div>
+
+        <!-- Vignette Darkness -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="vignetteSlider" class="text-slate-300 font-medium">Tube Edge Vignette</label>
+            <span id="vignetteVal" class="font-mono text-studio-cyan">40%</span>
+          </div>
+          <input id="vignetteSlider" type="range" min="0" max="1" step="0.01" value="0.40" class="w-full" />
+        </div>
+      </div>
+
+      <!-- 3. GLITCH & ANALOG SIGNAL SECTION -->
+      <div class="bg-studio-card/70 border border-studio-border rounded-xl p-3.5 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-studio-border pb-2">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-studio-magenta flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            Glitch &amp; Analog Signal
+          </h2>
+          <span class="text-[10px] font-mono text-slate-500">INTERFERENCE</span>
+        </div>
+
+        <!-- RGB Color Bleed -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="rgbShiftSlider" class="text-slate-300 font-medium">RGB Color Bleed (Chromatic Split)</label>
+            <span id="rgbShiftVal" class="font-mono text-studio-magenta">22%</span>
+          </div>
+          <input id="rgbShiftSlider" type="range" min="0" max="1" step="0.01" value="0.22" class="w-full magenta-slider" />
+        </div>
+
+        <!-- Glitch Frequency -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="glitchFreqSlider" class="text-slate-300 font-medium">Glitch Burst Frequency</label>
+            <span id="glitchFreqVal" class="font-mono text-studio-magenta">25%</span>
+          </div>
+          <input id="glitchFreqSlider" type="range" min="0" max="1" step="0.01" value="0.25" class="w-full magenta-slider" />
+        </div>
+
+        <!-- Tear Intensity -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="tearIntensitySlider" class="text-slate-300 font-medium">Horizontal Tear &amp; Block Displacement</label>
+            <span id="tearIntensityVal" class="font-mono text-studio-magenta">30%</span>
+          </div>
+          <input id="tearIntensitySlider" type="range" min="0" max="1" step="0.01" value="0.30" class="w-full magenta-slider" />
+        </div>
+
+        <!-- Static Snow / Grain -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="staticNoiseSlider" class="text-slate-300 font-medium">RF Static Snow / Analog Grain</label>
+            <span id="staticNoiseVal" class="font-mono text-studio-magenta">18%</span>
+          </div>
+          <input id="staticNoiseSlider" type="range" min="0" max="1" step="0.01" value="0.18" class="w-full magenta-slider" />
+        </div>
+
+        <!-- Rolling V-Sync Bar Speed -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="vsyncSpeedSlider" class="text-slate-300 font-medium">Rolling V-Sync Bar Speed</label>
+            <span id="vsyncSpeedVal" class="font-mono text-studio-magenta">25%</span>
+          </div>
+          <input id="vsyncSpeedSlider" type="range" min="0" max="1" step="0.01" value="0.25" class="w-full magenta-slider" />
+        </div>
+
+        <!-- Rolling V-Sync Bar Opacity -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="vsyncOpacitySlider" class="text-slate-300 font-medium">Rolling V-Sync Bar Opacity</label>
+            <span id="vsyncOpacityVal" class="font-mono text-studio-magenta">20%</span>
+          </div>
+          <input id="vsyncOpacitySlider" type="range" min="0" max="1" step="0.01" value="0.20" class="w-full magenta-slider" />
+        </div>
+
+        <!-- Screen Flicker -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="flickerSlider" class="text-slate-300 font-medium">Phosphor Power Flicker</label>
+            <span id="flickerVal" class="font-mono text-studio-magenta">15%</span>
+          </div>
+          <input id="flickerSlider" type="range" min="0" max="1" step="0.01" value="0.15" class="w-full magenta-slider" />
+        </div>
+      </div>
+
+      <!-- 4. EXPORT & RECORDING SECTION -->
+      <div class="bg-studio-card border border-studio-border rounded-xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between border-b border-studio-border pb-2">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+            </svg>
+            Render &amp; Export Video
+          </h2>
+          <span id="exportFormatBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">WEBM / 30FPS</span>
+        </div>
+
+        <!-- Export Progress Bar (Visible during Full Export) -->
+        <div id="exportProgressBox" class="hidden space-y-1.5 bg-studio-panel p-2.5 rounded-lg border border-studio-cyan/40">
+          <div class="flex justify-between text-[11px] font-mono">
+            <span id="exportProgressText" class="text-studio-cyan">Rendering full pass...</span>
+            <span id="exportProgressPct" class="text-white font-bold">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="exportProgressBar" class="h-full bg-gradient-to-r from-studio-cyan to-studio-magenta transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5">
+          <!-- Export Full Video Button -->
+          <button id="exportFullBtn" disabled class="w-full py-2.5 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span id="exportFullBtnText">Export Full Video (Upload Video First)</span>
+          </button>
+
+          <!-- Record Loop / Clip Button -->
+          <button id="recordClipBtn" class="w-full py-2.5 px-3 rounded-lg bg-studio-panel hover:bg-slate-800 border border-studio-border hover:border-red-500/50 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <span id="recordClipDot" class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+            <span id="recordClipBtnText">Record Live Clip / Loop (Start)</span>
+          </button>
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          <strong class="text-slate-300">Filmora Pro Tip:</strong> Enable <span class="text-studio-magenta font-mono">Overlay-Only Mode</span> above, click <span class="text-slate-200 font-medium">Record Live Clip</span> for 10s, then drop the exported file on a track above your footage in Filmora and set Blend Mode to <span class="text-studio-cyan font-mono">Screen</span> or <span class="text-studio-cyan font-mono">Add</span>.
+        </p>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Hidden Video Source Element -->
+  <video id="sourceVideo" playsinline crossorigin="anonymous" class="hidden"></video>
+
+  <script>
+    /**
+     * CRT GLITCH STUDIO — WebGL2/WebGL1 Real-Time Shader & MediaRecorder Pipeline
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. STATE & PRESETS CONFIGURATION
+      // =========================================================================
+      const PRESETS = {
+        broadcast90s: {
+          name: '90s Broadcast',
+          curvature: 0.18,
+          scanlineIntensity: 0.55,
+          scanlineDensity: 320,
+          phosphorMask: 0.30,
+          bloom: 0.35,
+          vignette: 0.40,
+          rgbShift: 0.22,
+          glitchFreq: 0.25,
+          tearIntensity: 0.30,
+          staticNoise: 0.18,
+          vsyncSpeed: 0.25,
+          vsyncOpacity: 0.20,
+          flicker: 0.15,
+        },
+        brokenVhs: {
+          name: 'Broken VHS',
+          curvature: 0.24,
+          scanlineIntensity: 0.68,
+          scanlineDensity: 240,
+          phosphorMask: 0.18,
+          bloom: 0.42,
+          vignette: 0.55,
+          rgbShift: 0.68,
+          glitchFreq: 0.65,
+          tearIntensity: 0.78,
+          staticNoise: 0.48,
+          vsyncSpeed: 0.62,
+          vsyncOpacity: 0.58,
+          flicker: 0.38,
+        },
+        arcadeTube: {
+          name: 'Arcade Tube',
+          curvature: 0.42,
+          scanlineIntensity: 0.72,
+          scanlineDensity: 260,
+          phosphorMask: 0.75,
+          bloom: 0.65,
+          vignette: 0.50,
+          rgbShift: 0.16,
+          glitchFreq: 0.10,
+          tearIntensity: 0.15,
+          staticNoise: 0.08,
+          vsyncSpeed: 0.12,
+          vsyncOpacity: 0.10,
+          flicker: 0.22,
+        },
+        signalMeltdown: {
+          name: 'Signal Meltdown',
+          curvature: 0.30,
+          scanlineIntensity: 0.75,
+          scanlineDensity: 380,
+          phosphorMask: 0.45,
+          bloom: 0.55,
+          vignette: 0.60,
+          rgbShift: 0.88,
+          glitchFreq: 0.92,
+          tearIntensity: 0.90,
+          staticNoise: 0.62,
+          vsyncSpeed: 0.80,
+          vsyncOpacity: 0.50,
+          flicker: 0.55,
+        },
+        cleanOverlay: {
+          name: 'Clean Overlay',
+          curvature: 0.0,
+          scanlineIntensity: 0.62,
+          scanlineDensity: 360,
+          phosphorMask: 0.25,
+          bloom: 0.30,
+          vignette: 0.15,
+          rgbShift: 0.28,
+          glitchFreq: 0.32,
+          tearIntensity: 0.42,
+          staticNoise: 0.22,
+          vsyncSpeed: 0.30,
+          vsyncOpacity: 0.35,
+          flicker: 0.12,
+        }
+      };
+
+      const state = {
+        ...PRESETS.broadcast90s,
+        overlayOnly: false,
+        tvFrame: true,
+        usingVideo: false,
+        isPlaying: true,
+        isLooping: true,
+        isMuted: false,
+        burstAmount: 0.0, // Decays smoothly from 1.0 -> 0.0 on trigger
+        isRecording: false,
+        isExportingFull: false,
+        recordStartTime: 0,
+        canvasWidth: 1280,
+        canvasHeight: 720,
+      };
+
+      // =========================================================================
+      // 2. DOM REFERENCES
+      // =========================================================================
+      const canvas = document.getElementById('crtCanvas');
+      const sourceVideo = document.getElementById('sourceVideo');
+      const videoFileInput = document.getElementById('videoFileInput');
+      const dropZone = document.getElementById('dropZone');
+      const dragOverlay = document.getElementById('dragOverlay');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // Status & Transport
+      const sourceDot = document.getElementById('sourceDot');
+      const sourceLabel = document.getElementById('sourceLabel');
+      const resetSignalBtn = document.getElementById('resetSignalBtn');
+      const resolutionReadout = document.getElementById('resolutionReadout');
+      const fpsCounter = document.getElementById('fpsCounter');
+      const overlayOnlyToggle = document.getElementById('overlayOnlyToggle');
+      const bezelToggleBtn = document.getElementById('bezelToggleBtn');
+      const bezelBtnText = document.getElementById('bezelBtnText');
+      const monitorFrame = document.getElementById('monitorFrame');
+      const monitorChin = document.getElementById('monitorChin');
+      const modeBadgeChin = document.getElementById('modeBadgeChin');
+
+      const timelineScrubber = document.getElementById('timelineScrubber');
+      const currentTimeLabel = document.getElementById('currentTimeLabel');
+      const durationLabel = document.getElementById('durationLabel');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const playPauseLabel = document.getElementById('playPauseLabel');
+      const loopToggleBtn = document.getElementById('loopToggleBtn');
+      const muteToggleBtn = document.getElementById('muteToggleBtn');
+      const volOnIcon = document.getElementById('volOnIcon');
+      const volOffIcon = document.getElementById('volOffIcon');
+      const muteLabel = document.getElementById('muteLabel');
+      const triggerGlitchBtn = document.getElementById('triggerGlitchBtn');
+
+      // Export UI
+      const exportFullBtn = document.getElementById('exportFullBtn');
+      const exportFullBtnText = document.getElementById('exportFullBtnText');
+      const recordClipBtn = document.getElementById('recordClipBtn');
+      const recordClipBtnText = document.getElementById('recordClipBtnText');
+      const recordClipDot = document.getElementById('recordClipDot');
+      const recIndicator = document.getElementById('recIndicator');
+      const recTimerText = document.getElementById('recTimerText');
+      const exportProgressBox = document.getElementById('exportProgressBox');
+      const exportProgressText = document.getElementById('exportProgressText');
+      const exportProgressPct = document.getElementById('exportProgressPct');
+      const exportProgressBar = document.getElementById('exportProgressBar');
+      const exportFormatBadge = document.getElementById('exportFormatBadge');
+
+      // =========================================================================
+      // 3. TOAST NOTIFICATION SYSTEM (Safe replacement for alert/confirm)
+      // =========================================================================
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        const colors = {
+          info: 'border-studio-cyan/50 bg-studio-panel text-slate-100',
+          success: 'border-emerald-500/50 bg-studio-panel text-emerald-300',
+          warning: 'border-amber-500/50 bg-studio-panel text-amber-300',
+          error: 'border-red-500/50 bg-studio-panel text-red-300',
+        };
+        toast.className = `pointer-events-auto px-3.5 py-2.5 rounded-lg border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3800);
+      }
+
+      // =========================================================================
+      // 4. BUILT-IN LIVE SMPTE TEST SIGNAL GENERATOR (OFFSCREEN 2D CANVAS)
+      // =========================================================================
+      const testCanvas = document.createElement('canvas');
+      testCanvas.width = 1280;
+      testCanvas.height = 720;
+      const testCtx = testCanvas.getContext('2d');
+
+      function renderTestCard(timeSec) {
+        const w = testCanvas.width;
+        const h = testCanvas.height;
+        const ctx = testCtx;
+
+        // Top 67%: Classic 75% SMPTE Color Bars
+        const topH = Math.floor(h * 0.67);
+        const barColors = [
+          '#c0c0c0', // 75% White
+          '#c0c000', // Yellow
+          '#00c0c0', // Cyan
+          '#00c000', // Green
+          '#c000c0', // Magenta
+          '#c00000', // Red
+          '#0000c0', // Blue
+        ];
+        const barW = w / 7;
+        for (let i = 0; i < 7; i++) {
+          ctx.fillStyle = barColors[i];
+          ctx.fillRect(Math.floor(i * barW), 0, Math.ceil(barW), topH);
+        }
+
+        // Middle 8%: Reverse Castellations
+        const midY = topH;
+        const midH = Math.floor(h * 0.08);
+        const midColors = ['#0000c0', '#131313', '#c000c0', '#131313', '#00c0c0', '#131313', '#c0c0c0'];
+        for (let i = 0; i < 7; i++) {
+          ctx.fillStyle = midColors[i];
+          ctx.fillRect(Math.floor(i * barW), midY, Math.ceil(barW), midH);
+        }
+
+        // Bottom 25%: PLUGE & Reference Blocks
+        const botY = midY + midH;
+        const botH = h - botY;
+        ctx.fillStyle = '#090b10';
+        ctx.fillRect(0, botY, w, botH);
+
+        // In-phase / Quadrature blocks
+        ctx.fillStyle = '#00214c';
+        ctx.fillRect(0, botY, w * 0.18, botH);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(w * 0.18, botY, w * 0.22, botH);
+        ctx.fillStyle = '#32006a';
+        ctx.fillRect(w * 0.40, botY, w * 0.18, botH);
+
+        // Moving Radar / Pulse Line across bottom strip
+        const pulseX = ((timeSec * 260) % (w * 0.42)) + w * 0.58;
+        ctx.fillStyle = '#181d28';
+        ctx.fillRect(w * 0.58, botY, w * 0.42, botH);
+        ctx.fillStyle = '#00f0ff';
+        ctx.fillRect(pulseX - 3, botY + 8, 6, botH - 16);
+
+        // Subtle Broadcast Grid Lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 1;
+        for (let gx = 80; gx < w; gx += 80) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        for (let gy = 80; gy < h; gy += 80) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+
+        // Center Broadcast Station Slate Box
+        const boxW = 460;
+        const boxH = 148;
+        const bx = (w - boxW) / 2;
+        const by = (topH - boxH) / 2 + 12;
+
+        ctx.fillStyle = 'rgba(10, 12, 18, 0.88)';
+        ctx.fillRect(bx, by, boxW, boxH);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(bx, by, boxW, boxH);
+
+        // Station ID Typography
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 30px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('CRT GLITCH STUDIO', w / 2, by + 46);
+
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = '600 16px "JetBrains Mono", monospace';
+        ctx.fillText('CH-03 NTSC // TEST PATTERN', w / 2, by + 76);
+
+        // Live Running SMPTE Timecode HH:MM:SS:FF
+        const totalFrames = Math.floor(timeSec * 30);
+        const ff = String(totalFrames % 30).padStart(2, '0');
+        const ss = String(Math.floor(timeSec) % 60).padStart(2, '0');
+        const mm = String(Math.floor(timeSec / 60) % 60).padStart(2, '0');
+        const hh = '01';
+        const tc = `TC ${hh}:${mm}:${ss}:${ff}`;
+
+        ctx.fillStyle = '#ffb800';
+        ctx.font = '700 24px "JetBrains Mono", monospace';
+        ctx.fillText(tc, w / 2, by + 116);
+
+        // Bouncing Sync Circle indicator
+        const bounceY = by + 108 + Math.sin(timeSec * 8) * 6;
+        ctx.fillStyle = '#ff2a85';
+        ctx.beginPath();
+        ctx.arc(bx + 36, bounceY, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // =========================================================================
+      // 5. WEBGL SHADER ENGINE (CRT OPTICS + ANALOG/DIGITAL GLITCH + OVERLAY MODE)
+      // =========================================================================
+      const gl = canvas.getContext('webgl', {
+        alpha: false,
+        antialias: false,
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance'
+      });
+
+      if (!gl) {
+        showToast('WebGL is not available in this browser, so the CRT effect can\'t run here.', 'error');
+        const well = document.getElementById('screenWell');
+        if (well) {
+          const msg = document.createElement('p');
+          msg.className = 'p-6 text-sm text-slate-300 max-w-md text-center';
+          msg.textContent = 'This tool needs WebGL. Try an up-to-date Chrome, Edge, Firefox or Safari, or turn on hardware acceleration in your browser settings.';
+          well.appendChild(msg);
+        }
+        return;
+      }
+
+      const vertexShaderSrc = `
+        attribute vec2 a_position;
+        attribute vec2 a_texCoord;
+        varying vec2 v_texCoord;
+        void main() {
+          gl_Position = vec4(a_position, 0.0, 1.0);
+          v_texCoord = a_texCoord;
+        }
+      `;
+
+      const fragmentShaderSrc = `
+        precision highp float;
+
+        uniform sampler2D u_image;
+        uniform vec2 u_resolution;
+        uniform float u_time;
+
+        // CRT Optics Uniforms
+        uniform float u_curvature;
+        uniform float u_scanlineIntensity;
+        uniform float u_scanlineDensity;
+        uniform float u_phosphorMask;
+        uniform float u_bloom;
+        uniform float u_vignette;
+
+        // Glitch & Analog Signal Uniforms
+        uniform float u_rgbShift;
+        uniform float u_glitchFreq;
+        uniform float u_tearIntensity;
+        uniform float u_staticNoise;
+        uniform float u_vsyncSpeed;
+        uniform float u_vsyncOpacity;
+        uniform float u_flicker;
+        uniform float u_burst;
+
+        // Mode Uniform
+        uniform float u_overlayOnly;
+
+        varying vec2 v_texCoord;
+
+        // Pseudo-random hash functions
+        float hash11(float p) {
+          p = fract(p * 0.1031);
+          p *= p + 33.33;
+          p *= p + p;
+          return fract(p);
+        }
+
+        float hash21(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+
+        // Smooth 1D value noise
+        float noise1D(float x) {
+          float i = floor(x);
+          float f = fract(x);
+          float u = f * f * (3.0 - 2.0 * f);
+          return mix(hash11(i), hash11(i + 1.0), u);
+        }
+
+        // Barrel distortion for CRT glass curvature
+        vec2 curveUV(vec2 uv, float amount) {
+          if (amount <= 0.001) return uv;
+          vec2 centered = uv * 2.0 - 1.0;
+          vec2 offset = abs(centered.yx) / vec2(4.2 - amount * 1.4, 4.2 - amount * 1.4);
+          centered = centered + centered * offset * offset * (amount * 2.2);
+          return centered * 0.5 + 0.5;
+        }
+
+        // Rounded TV bezel mask
+        float bezelMask(vec2 uv, float curvature) {
+          if (curvature <= 0.001) {
+            if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 0.0;
+            return 1.0;
+          }
+          vec2 c = abs(uv * 2.0 - 1.0);
+          float radius = 0.05 + curvature * 0.14;
+          vec2 q = c - (1.0 - radius);
+          float dist = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+          return 1.0 - smoothstep(-0.008, 0.006, dist);
+        }
+
+        void main() {
+          // 1. Apply CRT Barrel Curvature
+          vec2 uv = curveUV(v_texCoord, u_curvature);
+          float mask = bezelMask(uv, u_curvature);
+
+          if (mask <= 0.001) {
+            gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+            return;
+          }
+
+          // Effective glitch strength combining continuous frequency + manual burst trigger
+          float effectiveFreq = clamp(u_glitchFreq + u_burst * 0.95, 0.0, 1.5);
+          float effectiveTear = clamp(u_tearIntensity + u_burst * 0.85, 0.0, 1.5);
+
+          // Quantized time steps for stepped digital/analog glitch bursts
+          float tStep = floor(u_time * 18.0);
+          float burstGate = step(1.0 - clamp(effectiveFreq * 0.72, 0.0, 0.96), hash11(tStep * 13.7));
+          float activeGlitch = max(burstGate, u_burst);
+
+          // 2. Horizontal Sync Tearing & Block Slice Displacement
+          vec2 sampleUV = uv;
+
+          // Fine per-scanline VHS jitter
+          float lineJitter = (noise1D(uv.y * 180.0 + u_time * 45.0) - 0.5) * 0.0045 * effectiveTear;
+
+          // Coarse horizontal tear slices during active glitch bursts
+          float sliceBand = floor(uv.y * (12.0 + hash11(tStep) * 24.0));
+          float sliceTrigger = step(0.62, hash21(vec2(sliceBand, tStep)));
+          float sliceOffset = (hash21(vec2(sliceBand, tStep + 4.1)) - 0.5) * 0.16 * effectiveTear * activeGlitch * sliceTrigger;
+
+          // Rolling V-sync distortion wave
+          float vsyncPos = fract(u_time * (0.05 + u_vsyncSpeed * 0.65));
+          float distToBar = abs(uv.y - vsyncPos);
+          distToBar = min(distToBar, 1.0 - distToBar);
+          float vsyncWave = smoothstep(0.08, 0.0, distToBar);
+          float vsyncHook = sin((uv.y - vsyncPos) * 90.0) * 0.015 * vsyncWave * u_vsyncOpacity;
+
+          sampleUV.x += lineJitter + sliceOffset + vsyncHook;
+
+          // Subtle vertical roll jump during heavy bursts
+          if (activeGlitch > 0.5 && hash11(tStep * 3.3) > 0.82) {
+            sampleUV.y = fract(sampleUV.y + (hash11(tStep * 9.1) - 0.5) * 0.08 * effectiveTear);
+          }
+
+          // 3. Chromatic Aberration / RGB Color Bleed
+          float splitAmount = (u_rgbShift * 0.018) + (activeGlitch * effectiveTear * 0.028 * sliceTrigger);
+          vec2 uvR = clamp(sampleUV + vec2(splitAmount, 0.0), 0.001, 0.999);
+          vec2 uvG = clamp(sampleUV, 0.001, 0.999);
+          vec2 uvB = clamp(sampleUV - vec2(splitAmount, 0.0), 0.001, 0.999);
+
+          vec3 col = vec3(0.0);
+
+          if (u_overlayOnly < 0.5) {
+            // Normal Video / Test Card Mode
+            float r = texture2D(u_image, uvR).r;
+            float g = texture2D(u_image, uvG).g;
+            float b = texture2D(u_image, uvB).b;
+            col = vec3(r, g, b);
+
+            // Simple horizontal phosphor bloom / glow
+            if (u_bloom > 0.01) {
+              vec3 blur = vec3(0.0);
+              float bOff = 0.0035 * (0.5 + u_bloom);
+              blur += texture2D(u_image, clamp(uvG + vec2(bOff, 0.0), 0.001, 0.999)).rgb;
+              blur += texture2D(u_image, clamp(uvG - vec2(bOff, 0.0), 0.001, 0.999)).rgb;
+              blur += texture2D(u_image, clamp(uvG + vec2(0.0, bOff), 0.001, 0.999)).rgb;
+              blur += texture2D(u_image, clamp(uvG - vec2(0.0, bOff), 0.001, 0.999)).rgb;
+              blur *= 0.25;
+              col += max(blur - 0.35, 0.0) * u_bloom * 1.15;
+            }
+          } else {
+            // OVERLAY-ONLY MODE (Pure Black Background for Filmora Screen/Add Blend Mode)
+            // Generates luminous CRT scanlines, glitch tear bars, RGB split streaks, and rolling bar over #000000
+            float baseGlow = 0.08 + u_bloom * 0.14;
+            col = vec3(baseGlow);
+
+            // Bright RGB glitch slices on black background
+            if (activeGlitch > 0.1 && sliceTrigger > 0.5) {
+              float barBright = hash21(vec2(sliceBand, tStep + 7.7)) * 0.65 * effectiveTear;
+              col += vec3(
+                barBright * (0.6 + splitAmount * 14.0),
+                barBright * 0.45,
+                barBright * (0.7 + splitAmount * 14.0)
+              );
+            }
+          }
+
+          // 4. Rolling V-Sync Hum Bar Luminance
+          if (u_vsyncOpacity > 0.005) {
+            float humBar = smoothstep(0.11, 0.0, distToBar) * u_vsyncOpacity;
+            if (u_overlayOnly < 0.5) {
+              col += vec3(0.18, 0.20, 0.22) * humBar;
+            } else {
+              col += vec3(0.32, 0.36, 0.40) * humBar;
+            }
+          }
+
+          // 5. Horizontal Raster Scanlines
+          float scanAngle = uv.y * u_scanlineDensity * 3.14159265;
+          float scanWave = 0.5 + 0.5 * sin(scanAngle);
+          if (u_overlayOnly < 0.5) {
+            float scanFactor = mix(1.0, pow(scanWave, 1.35), u_scanlineIntensity * 0.85);
+            col *= scanFactor;
+          } else {
+            // In overlay mode, scanlines emit subtle raster light so Screen blend overlays visible lines
+            float rasterEmit = pow(scanWave, 2.2) * u_scanlineIntensity * 0.28;
+            col = col * mix(0.25, 1.15, scanWave) + vec3(rasterEmit);
+          }
+
+          // 6. RGB Aperture Grille / Phosphor Triad Mask
+          if (u_phosphorMask > 0.01) {
+            float triad = mod(gl_FragCoord.x, 3.0);
+            vec3 grille = vec3(0.65);
+            if (triad < 1.0) grille = vec3(1.25, 0.65, 0.65);
+            else if (triad < 2.0) grille = vec3(0.65, 1.25, 0.65);
+            else grille = vec3(0.65, 0.65, 1.25);
+            col *= mix(vec3(1.0), grille, u_phosphorMask * 0.85);
+          }
+
+          // 7. RF Static Snow & Analog Grain
+          if (u_staticNoise > 0.005) {
+            float snow = hash21(uv * u_resolution * 0.5 + fract(u_time * 60.0) * 100.0);
+            float sparkle = step(0.965, snow) * 0.65;
+            float grain = (snow - 0.5) * 0.35 + sparkle;
+            if (u_overlayOnly < 0.5) {
+              col += vec3(grain) * u_staticNoise * (1.0 + activeGlitch * 0.8);
+            } else {
+              col += vec3(max(0.0, snow * 0.35 + sparkle)) * u_staticNoise * (1.0 + activeGlitch * 0.9);
+            }
+          }
+
+          // 8. Tube Power Flicker
+          if (u_flicker > 0.005) {
+            float flick = 1.0 - (hash11(floor(u_time * 30.0)) * 0.16 * u_flicker);
+            col *= flick;
+          }
+
+          // 9. CRT Edge Vignette
+          if (u_vignette > 0.005 && u_overlayOnly < 0.5) {
+            vec2 vigUV = uv * (1.0 - uv.yx);
+            float vig = vigUV.x * vigUV.y * 16.0;
+            vig = pow(clamp(vig, 0.0, 1.0), u_vignette * 0.75);
+            col *= vig;
+          }
+
+          // Apply bezel corner mask
+          col *= mask;
+
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      function compileShader(glCtx, type, source) {
+        const shader = glCtx.createShader(type);
+        glCtx.shaderSource(shader, source);
+        glCtx.compileShader(shader);
+        if (!glCtx.getShaderParameter(shader, glCtx.COMPILE_STATUS)) {
+          console.error('Shader compile error:', glCtx.getShaderInfoLog(shader));
+          glCtx.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      }
+
+      const vs = compileShader(gl, gl.VERTEX_SHADER, vertexShaderSrc);
+      const fs = compileShader(gl, gl.FRAGMENT_SHADER, fragmentShaderSrc);
+      const program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        console.error('Program link error:', gl.getProgramInfoLog(program));
+      }
+      gl.useProgram(program);
+
+      // Fullscreen Quad Geometry
+      const positionBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        -1, -1,
+         1, -1,
+        -1,  1,
+        -1,  1,
+         1, -1,
+         1,  1,
+      ]), gl.STATIC_DRAW);
+
+      const posLoc = gl.getAttribLocation(program, 'a_position');
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      // Texture Coordinates (Flipped Y for HTML Canvas/Video)
+      const texCoordBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, texCoordBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        0, 1,
+        1, 1,
+        0, 0,
+        0, 0,
+        1, 1,
+        1, 0,
+      ]), gl.STATIC_DRAW);
+
+      const texLoc = gl.getAttribLocation(program, 'a_texCoord');
+      gl.enableVertexAttribArray(texLoc);
+      gl.vertexAttribPointer(texLoc, 2, gl.FLOAT, false, 0, 0);
+
+      // Create Video/Canvas Source Texture
+      const videoTexture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, videoTexture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+      // Cache Uniform Locations
+      const uniforms = {
+        u_resolution: gl.getUniformLocation(program, 'u_resolution'),
+        u_time: gl.getUniformLocation(program, 'u_time'),
+        u_curvature: gl.getUniformLocation(program, 'u_curvature'),
+        u_scanlineIntensity: gl.getUniformLocation(program, 'u_scanlineIntensity'),
+        u_scanlineDensity: gl.getUniformLocation(program, 'u_scanlineDensity'),
+        u_phosphorMask: gl.getUniformLocation(program, 'u_phosphorMask'),
+        u_bloom: gl.getUniformLocation(program, 'u_bloom'),
+        u_vignette: gl.getUniformLocation(program, 'u_vignette'),
+        u_rgbShift: gl.getUniformLocation(program, 'u_rgbShift'),
+        u_glitchFreq: gl.getUniformLocation(program, 'u_glitchFreq'),
+        u_tearIntensity: gl.getUniformLocation(program, 'u_tearIntensity'),
+        u_staticNoise: gl.getUniformLocation(program, 'u_staticNoise'),
+        u_vsyncSpeed: gl.getUniformLocation(program, 'u_vsyncSpeed'),
+        u_vsyncOpacity: gl.getUniformLocation(program, 'u_vsyncOpacity'),
+        u_flicker: gl.getUniformLocation(program, 'u_flicker'),
+        u_burst: gl.getUniformLocation(program, 'u_burst'),
+        u_overlayOnly: gl.getUniformLocation(program, 'u_overlayOnly'),
+      };
+
+      function setCanvasDimensions(rawW, rawH) {
+        // Cap max dimension cleanly at 1080p (1920) for smooth 60fps real-time encoding
+        const maxDim = 1920;
+        let w = rawW || 1280;
+        let h = rawH || 720;
+
+        if (w > maxDim || h > maxDim) {
+          const scale = maxDim / Math.max(w, h);
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+        // Ensure even dimensions for video encoders
+        w = w % 2 === 0 ? w : w - 1;
+        h = h % 2 === 0 ? h : h - 1;
+
+        state.canvasWidth = w;
+        state.canvasHeight = h;
+        canvas.width = w;
+        canvas.height = h;
+        gl.viewport(0, 0, w, h);
+        resolutionReadout.textContent = `${w}×${h} • 60 FPS`;
+      }
+
+      setCanvasDimensions(1280, 720);
+
+      // =========================================================================
+      // 6. WEB AUDIO API ROUTING (FOR CLEAN RECORDING + PLAYBACK WITHOUT ERRORS)
+      // =========================================================================
+      let audioCtx = null;
+      let mediaSourceNode = null;
+      let audioDestNode = null;
+      let gainNode = null;
+
+      function ensureAudioGraph() {
+        if (audioCtx) {
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return;
+        }
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          mediaSourceNode = audioCtx.createMediaElementSource(sourceVideo);
+          gainNode = audioCtx.createGain();
+          audioDestNode = audioCtx.createMediaStreamDestination();
+
+          // Speakers go through the mute gain; the recording tap does not,
+          // so muting playback never silences an export.
+          mediaSourceNode.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          mediaSourceNode.connect(audioDestNode);
+          gainNode.gain.value = state.isMuted ? 0 : 1;
+        } catch (err) {
+          console.warn('Web Audio routing note:', err);
+        }
+      }
+
+      // =========================================================================
+      // 7. VIDEO UPLOAD, DRAG & DROP, AND PLAYBACK CONTROLS
+      // =========================================================================
+      let currentObjectURL = null;
+
+      function handleVideoFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith('video/') && !/\.(mp4|mov|webm|mkv|avi)$/i.test(file.name)) {
+          showToast('Please select a valid video file (MP4, MOV, WebM, MKV).', 'error');
+          return;
+        }
+
+        if (state.isRecording || state.isExportingFull) {
+          showToast('Stop current recording before loading a new video.', 'warning');
+          return;
+        }
+
+        if (currentObjectURL) {
+          URL.revokeObjectURL(currentObjectURL);
+        }
+
+        // Build the audio graph now, while we're still inside the user's
+        // click/drop, so Safari and iOS allow the AudioContext to start.
+        ensureAudioGraph();
+
+        currentObjectURL = URL.createObjectURL(file);
+        sourceVideo.src = currentObjectURL;
+        sourceVideo.loop = state.isLooping;
+        sourceVideo.muted = false; // Handled via Web Audio GainNode so MediaStreamDestination still captures audio cleanly if unmuted
+
+        sourceVideo.onloadedmetadata = () => {
+          setCanvasDimensions(sourceVideo.videoWidth, sourceVideo.videoHeight);
+          state.usingVideo = true;
+          state.isPlaying = true;
+
+          timelineScrubber.disabled = false;
+          timelineScrubber.max = sourceVideo.duration || 100;
+          timelineScrubber.value = 0;
+          durationLabel.textContent = formatTime(sourceVideo.duration);
+
+          sourceDot.classList.remove('bg-amber-400');
+          sourceDot.classList.add('bg-emerald-400');
+          sourceLabel.textContent = file.name.length > 26 ? file.name.slice(0, 23) + '...' : file.name;
+          resetSignalBtn.classList.remove('hidden');
+
+          exportFullBtn.disabled = false;
+          exportFullBtnText.textContent = 'Export Full Video';
+
+          ensureAudioGraph();
+          sourceVideo.play().then(() => {
+            updatePlayPauseUI(true);
+            showToast(`Loaded "${file.name}" (${sourceVideo.videoWidth}×${sourceVideo.videoHeight})`, 'success');
+          }).catch(() => {
+            updatePlayPauseUI(false);
+          });
+        };
+
+        sourceVideo.onerror = () => {
+          showToast('Unable to decode this video format in browser. Try MP4 (H.264) or WebM.', 'error');
+        };
+      }
+
+      videoFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleVideoFile(e.target.files[0]);
+        }
+      });
+
+      // Drag and drop events
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dragOverlay.classList.remove('hidden');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dragOverlay.classList.add('hidden');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) {
+          handleVideoFile(files[0]);
+        }
+      });
+
+      // Switch back to built-in SMPTE test signal
+      resetSignalBtn.addEventListener('click', () => {
+        if (state.isRecording || state.isExportingFull) {
+          showToast('Stop current recording first.', 'warning');
+          return;
+        }
+        sourceVideo.pause();
+        state.usingVideo = false;
+        state.isPlaying = true;
+        setCanvasDimensions(1280, 720);
+
+        timelineScrubber.disabled = true;
+        timelineScrubber.value = 0;
+        currentTimeLabel.textContent = '00:00';
+        durationLabel.textContent = 'LIVE';
+
+        sourceDot.classList.remove('bg-emerald-400');
+        sourceDot.classList.add('bg-amber-400');
+        sourceLabel.textContent = 'LIVE TEST SIGNAL (SMPTE)';
+        resetSignalBtn.classList.add('hidden');
+
+        exportFullBtn.disabled = true;
+        exportFullBtnText.textContent = 'Export Full Video (Upload Video First)';
+        updatePlayPauseUI(true);
+        showToast('Switched to built-in SMPTE test pattern generator.', 'info');
+      });
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return '00:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function updatePlayPauseUI(playing) {
+        state.isPlaying = playing;
+        if (playing) {
+          playIcon.classList.add('hidden');
+          pauseIcon.classList.remove('hidden');
+          playPauseLabel.textContent = 'Pause';
+        } else {
+          playIcon.classList.remove('hidden');
+          pauseIcon.classList.add('hidden');
+          playPauseLabel.textContent = 'Play';
+        }
+      }
+
+      playPauseBtn.addEventListener('click', () => {
+        if (state.isExportingFull) return;
+        if (state.usingVideo) {
+          ensureAudioGraph();
+          if (sourceVideo.paused) {
+            sourceVideo.play();
+            updatePlayPauseUI(true);
+          } else {
+            sourceVideo.pause();
+            updatePlayPauseUI(false);
+          }
+        } else {
+          updatePlayPauseUI(!state.isPlaying);
+        }
+      });
+
+      timelineScrubber.addEventListener('input', () => {
+        if (!state.usingVideo) return;
+        const seekTo = parseFloat(timelineScrubber.value);
+        sourceVideo.currentTime = seekTo;
+        currentTimeLabel.textContent = formatTime(seekTo);
+      });
+
+      loopToggleBtn.addEventListener('click', () => {
+        state.isLooping = !state.isLooping;
+        sourceVideo.loop = state.isLooping;
+        if (state.isLooping) {
+          loopToggleBtn.className = 'px-2.5 py-1.5 rounded-lg bg-studio-cyan/15 border border-studio-cyan/40 text-studio-cyan text-xs font-mono flex items-center gap-1.5 transition';
+        } else {
+          loopToggleBtn.className = 'px-2.5 py-1.5 rounded-lg bg-studio-card border border-studio-border text-slate-400 text-xs font-mono flex items-center gap-1.5 transition';
+        }
+      });
+
+      muteToggleBtn.addEventListener('click', () => {
+        state.isMuted = !state.isMuted;
+        if (gainNode && audioCtx) {
+          gainNode.gain.setValueAtTime(state.isMuted ? 0 : 1, audioCtx.currentTime);
+        }
+        if (state.isMuted) {
+          volOnIcon.classList.add('hidden');
+          volOffIcon.classList.remove('hidden');
+          muteLabel.textContent = 'Muted';
+        } else {
+          volOnIcon.classList.remove('hidden');
+          volOffIcon.classList.add('hidden');
+          muteLabel.textContent = 'Audio On';
+        }
+      });
+
+      // =========================================================================
+      // 8. UI SLIDERS, PRESETS, OVERLAY MODE & GLITCH TRIGGER BINDINGS
+      // =========================================================================
+      const sliderConfigs = [
+        { id: 'curvatureSlider', valId: 'curvatureVal', key: 'curvature', fmt: v => `${Math.round(v * 100)}%` },
+        { id: 'scanlineIntensitySlider', valId: 'scanlineIntensityVal', key: 'scanlineIntensity', fmt: v => `${Math.round(v * 100)}%` },
+        { id: 'scanlineDensitySlider', valId: 'scanlineDensityVal', key: 'scanlineDensity', fmt: v => `${Math.round(v)}` },
+        { id: 'phosphorMaskSlider', valId: 'phosphorMaskVal', key: 'phosphorMask', fmt: v => `${Math.round(v * 100)}%` },
+        { id: 'bloomSlider', valId: 'bloomVal', key: 'bloom', fmt: v => `${Math.round(v * 100)}%` },
+        { id: 'vignetteSlider', valId: 'vignetteVal', key: 'vignette', fmt: v => `${Math.round(v * 100)}%` },
+        { id: 'rgbShiftSlider', valId: 'rgbShiftVal', key: 'rgbShift', fmt: v => `${Math.round(v * 100)}%` },
+        { id: 'glitchFreqSlider', valId: 'glitchFreqVal', key: 'glitchFreq', fmt: v => `${Math.round(v * 100)}%` },
+        { id: 'tearIntensitySlider', valId: 'tearIntensityVal', key: 'tearIntensity', fmt: v => `${Math.round(v * 100)}%` },
+        { id: 'staticNoiseSlider', valId: 'staticNoiseVal', key: 'staticNoise', fmt: v => `${Math.round(v * 100)}%` },
+        { id: 'vsyncSpeedSlider', valId: 'vsyncSpeedVal', key: 'vsyncSpeed', fmt: v => `${Math.round(v * 100)}%` },
+        { id: 'vsyncOpacitySlider', valId: 'vsyncOpacityVal', key: 'vsyncOpacity', fmt: v => `${Math.round(v * 100)}%` },
+        { id: 'flickerSlider', valId: 'flickerVal', key: 'flicker', fmt: v => `${Math.round(v * 100)}%` },
+      ];
+
+      sliderConfigs.forEach(cfg => {
+        const el = document.getElementById(cfg.id);
+        const valEl = document.getElementById(cfg.valId);
+        el.addEventListener('input', () => {
+          const num = parseFloat(el.value);
+          state[cfg.key] = num;
+          valEl.textContent = cfg.fmt(num);
+          document.getElementById('activePresetLabel').textContent = 'Custom';
+        });
+      });
+
+      function applyPreset(presetKey) {
+        const preset = PRESETS[presetKey];
+        if (!preset) return;
+        Object.keys(preset).forEach(k => {
+          if (k !== 'name') state[k] = preset[k];
+        });
+        sliderConfigs.forEach(cfg => {
+          const el = document.getElementById(cfg.id);
+          const valEl = document.getElementById(cfg.valId);
+          el.value = state[cfg.key];
+          valEl.textContent = cfg.fmt(state[cfg.key]);
+        });
+        document.getElementById('activePresetLabel').textContent = preset.name;
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          if (btn.dataset.preset === presetKey) {
+            btn.classList.add('border-studio-cyan', 'bg-studio-cyan/10', 'text-white');
+            btn.classList.remove('border-studio-border', 'bg-studio-panel', 'text-slate-200');
+          } else {
+            btn.classList.remove('border-studio-cyan', 'bg-studio-cyan/10', 'text-white');
+            btn.classList.add('border-studio-border', 'bg-studio-panel', 'text-slate-200');
+          }
+        });
+      }
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyPreset(btn.dataset.preset);
+          triggerGlitchBurst(0.55);
+        });
+      });
+
+      // Overlay-Only Mode Toggle
+      overlayOnlyToggle.addEventListener('change', () => {
+        state.overlayOnly = overlayOnlyToggle.checked;
+        if (state.overlayOnly) {
+          modeBadgeChin.textContent = 'OVERLAY LAYER (#000000)';
+          modeBadgeChin.className = 'hidden sm:inline text-studio-magenta';
+          showToast('Overlay-Only Mode ON: Ready to export black-background CRT layer for Filmora.', 'info');
+        } else {
+          modeBadgeChin.textContent = 'COMPOSITE + RGB';
+          modeBadgeChin.className = 'hidden sm:inline text-studio-cyan';
+        }
+      });
+
+      // Monitor Casing Frame Toggle
+      bezelToggleBtn.addEventListener('click', () => {
+        state.tvFrame = !state.tvFrame;
+        if (state.tvFrame) {
+          monitorFrame.classList.add('monitor-casing', 'p-3', 'sm:p-5', 'rounded-2xl', 'sm:rounded-3xl');
+          monitorChin.classList.remove('hidden');
+          bezelBtnText.textContent = 'TV Frame: ON';
+        } else {
+          monitorFrame.classList.remove('monitor-casing', 'p-3', 'sm:p-5', 'rounded-2xl', 'sm:rounded-3xl');
+          monitorChin.classList.add('hidden');
+          bezelBtnText.textContent = 'TV Frame: OFF';
+        }
+      });
+
+      // Trigger Glitch Burst (0.4s intense surge)
+      function triggerGlitchBurst(strength = 1.0) {
+        state.burstAmount = strength;
+        triggerGlitchBtn.classList.add('scale-95');
+        setTimeout(() => triggerGlitchBtn.classList.remove('scale-95'), 120);
+      }
+
+      triggerGlitchBtn.addEventListener('click', () => triggerGlitchBurst(1.0));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+        const t = e.target;
+        const tag = t && t.tagName;
+        if (t && t.isContentEditable) return;
+        if (tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (tag === 'INPUT' && t.type !== 'range') return;
+        // Space on a focused button/link should press that control, not glitch
+        if (e.code === 'Space' && (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY' || tag === 'LABEL')) return;
+        if (e.code === 'KeyG' || e.code === 'Space') {
+          e.preventDefault();
+          triggerGlitchBurst(1.0);
+        }
+      });
+
+      // =========================================================================
+      // 9. VIDEO EXPORT & MEDIA RECORDER ENGINE (WEBM / MP4)
+      // =========================================================================
+      let mediaRecorder = null;
+      let recordedChunks = [];
+
+      function getSupportedMimeType() {
+        const candidates = [
+          { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4', label: 'MP4 / 30FPS' },
+          { mime: 'video/mp4;codecs=avc1', ext: 'mp4', label: 'MP4 / 30FPS' },
+          { mime: 'video/mp4', ext: 'mp4', label: 'MP4 / 30FPS' },
+          { mime: 'video/webm;codecs=vp9,opus', ext: 'webm', label: 'WEBM VP9 / 30FPS' },
+          { mime: 'video/webm;codecs=vp8,opus', ext: 'webm', label: 'WEBM VP8 / 30FPS' },
+          { mime: 'video/webm', ext: 'webm', label: 'WEBM / 30FPS' },
+        ];
+        if (typeof MediaRecorder === 'undefined') return null;
+        for (const item of candidates) {
+          if (MediaRecorder.isTypeSupported(item.mime)) {
+            return item;
+          }
+        }
+        return { mime: '', ext: 'webm', label: 'WEBM / 30FPS' };
+      }
+
+      const supportedFormat = getSupportedMimeType();
+      if (supportedFormat) {
+        exportFormatBadge.textContent = supportedFormat.label;
+      }
+
+      function buildCombinedStream() {
+        const canvasStream = canvas.captureStream(30);
+        const tracks = [...canvasStream.getVideoTracks()];
+
+        // Attach audio track safely if using an uploaded video and not in Overlay-Only mode
+        if (state.usingVideo && !state.overlayOnly) {
+          ensureAudioGraph();
+          if (audioDestNode && audioDestNode.stream) {
+            const audioTracks = audioDestNode.stream.getAudioTracks();
+            if (audioTracks.length > 0) {
+              tracks.push(audioTracks[0]);
+            }
+          }
+        }
+        return new MediaStream(tracks);
+      }
+
+      function startRecordingSession({ isFullPass = false } = {}) {
+        if (!supportedFormat) {
+          showToast('MediaRecorder is not supported in this browser.', 'error');
+          return;
+        }
+
+        try {
+          const stream = buildCombinedStream();
+          recordedChunks = [];
+
+          const options = supportedFormat.mime ? { mimeType: supportedFormat.mime, videoBitsPerSecond: 8_000_000 } : { videoBitsPerSecond: 8_000_000 };
+          mediaRecorder = new MediaRecorder(stream, options);
+
+          mediaRecorder.ondataavailable = (event) => {
+            if (event.data && event.data.size > 0) {
+              recordedChunks.push(event.data);
+            }
+          };
+
+          mediaRecorder.onstop = () => {
+            const blobType = supportedFormat.mime || 'video/webm';
+            const blob = new Blob(recordedChunks, { type: blobType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const modeTag = state.overlayOnly ? 'overlay' : 'crt-glitch';
+            const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '-');
+            a.href = url;
+            a.download = `crt-glitch-studio-${modeTag}-${stamp}.${supportedFormat.ext}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+            resetRecordingUI();
+            showToast(`Export complete! Downloaded .${supportedFormat.ext} file.`, 'success');
+          };
+
+          state.isRecording = true;
+          state.isExportingFull = isFullPass;
+          state.recordStartTime = performance.now();
+          recIndicator.classList.remove('hidden');
+
+          mediaRecorder.start(250);
+        } catch (err) {
+          console.error('Recording error:', err);
+          resetRecordingUI();
+          showToast('Could not start video recording: ' + err.message, 'error');
+        }
+      }
+
+      function stopRecordingSession() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+      }
+
+      function resetRecordingUI() {
+        state.isRecording = false;
+        state.isExportingFull = false;
+        recIndicator.classList.add('hidden');
+        exportProgressBox.classList.add('hidden');
+
+        recordClipBtnText.textContent = 'Record Live Clip / Loop (Start)';
+        recordClipBtn.classList.remove('border-red-500', 'bg-red-500/15');
+        recordClipDot.classList.remove('animate-rec');
+
+        if (state.usingVideo) {
+          exportFullBtn.disabled = false;
+          exportFullBtnText.textContent = 'Export Full Video';
+          sourceVideo.loop = state.isLooping;
+        }
+      }
+
+      // Live Clip / Loop Toggle Button
+      recordClipBtn.addEventListener('click', () => {
+        if (state.isExportingFull) return;
+
+        if (!state.isRecording) {
+          startRecordingSession({ isFullPass: false });
+          recordClipBtnText.textContent = 'Stop & Save Clip';
+          recordClipBtn.classList.add('border-red-500', 'bg-red-500/15');
+          recordClipDot.classList.add('animate-rec');
+          showToast('Recording live CRT output... Click again to stop & download.', 'info');
+        } else {
+          stopRecordingSession();
+        }
+      });
+
+      // Full Video Export Pass Button
+      exportFullBtn.addEventListener('click', () => {
+        if (!state.usingVideo || state.isRecording) return;
+
+        ensureAudioGraph();
+        sourceVideo.pause();
+        sourceVideo.loop = false;
+        sourceVideo.currentTime = 0;
+
+        exportFullBtn.disabled = true;
+        exportFullBtnText.textContent = 'Rendering Full Video...';
+        exportProgressBox.classList.remove('hidden');
+        exportProgressBar.style.width = '0%';
+        exportProgressPct.textContent = '0%';
+
+        const onEnded = () => {
+          sourceVideo.removeEventListener('ended', onEnded);
+          stopRecordingSession();
+        };
+        sourceVideo.addEventListener('ended', onEnded);
+
+        sourceVideo.onseeked = () => {
+          sourceVideo.onseeked = null;
+          startRecordingSession({ isFullPass: true });
+          sourceVideo.play();
+          updatePlayPauseUI(true);
+        };
+      });
+
+      // =========================================================================
+      // 10. MAIN 60FPS ANIMATION & SHADER RENDER LOOP
+      // =========================================================================
+      let lastFrameTime = performance.now();
+      let elapsedTime = 0;
+      let frameCount = 0;
+      let lastFpsUpdate = performance.now();
+
+      function renderLoop(now) {
+        const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+        lastFrameTime = now;
+
+        if (state.isPlaying) {
+          elapsedTime += dt;
+        }
+
+        // Decay manual Glitch Burst smoothly (~0.4s burst duration)
+        if (state.burstAmount > 0) {
+          state.burstAmount = Math.max(0, state.burstAmount - dt * 2.4);
+        }
+
+        // Update FPS readout every 500ms
+        frameCount++;
+        if (now - lastFpsUpdate >= 500) {
+          const fps = Math.round((frameCount * 1000) / (now - lastFpsUpdate));
+          fpsCounter.textContent = `${fps}.0 HZ`;
+          frameCount = 0;
+          lastFpsUpdate = now;
+        }
+
+        // Update timeline scrubber & recording progress
+        if (state.usingVideo && !sourceVideo.paused) {
+          const cur = sourceVideo.currentTime;
+          const dur = sourceVideo.duration || 1;
+          timelineScrubber.value = cur;
+          currentTimeLabel.textContent = formatTime(cur);
+
+          if (state.isExportingFull) {
+            const pct = Math.min(100, Math.round((cur / dur) * 100));
+            exportProgressBar.style.width = `${pct}%`;
+            exportProgressPct.textContent = `${pct}%`;
+          }
+        }
+
+        if (state.isRecording) {
+          const recSec = (now - state.recordStartTime) / 1000;
+          recTimerText.textContent = `REC ${formatTime(recSec)}`;
+        }
+
+        // Upload frame texture to GPU (when not in Overlay-Only Mode)
+        if (!state.overlayOnly) {
+          gl.bindTexture(gl.TEXTURE_2D, videoTexture);
+          if (state.usingVideo) {
+            if (sourceVideo.readyState >= sourceVideo.HAVE_CURRENT_DATA) {
+              gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceVideo);
+            }
+          } else {
+            renderTestCard(elapsedTime);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, testCanvas);
+          }
+        }
+
+        // Pass Uniforms to WebGL Fragment Shader
+        gl.uniform2f(uniforms.u_resolution, state.canvasWidth, state.canvasHeight);
+        gl.uniform1f(uniforms.u_time, elapsedTime);
+        gl.uniform1f(uniforms.u_curvature, state.curvature);
+        gl.uniform1f(uniforms.u_scanlineIntensity, state.scanlineIntensity);
+        gl.uniform1f(uniforms.u_scanlineDensity, state.scanlineDensity);
+        gl.uniform1f(uniforms.u_phosphorMask, state.phosphorMask);
+        gl.uniform1f(uniforms.u_bloom, state.bloom);
+        gl.uniform1f(uniforms.u_vignette, state.vignette);
+        gl.uniform1f(uniforms.u_rgbShift, state.rgbShift);
+        gl.uniform1f(uniforms.u_glitchFreq, state.glitchFreq);
+        gl.uniform1f(uniforms.u_tearIntensity, state.tearIntensity);
+        gl.uniform1f(uniforms.u_staticNoise, state.staticNoise);
+        gl.uniform1f(uniforms.u_vsyncSpeed, state.vsyncSpeed);
+        gl.uniform1f(uniforms.u_vsyncOpacity, state.vsyncOpacity);
+        gl.uniform1f(uniforms.u_flicker, state.flicker);
+        gl.uniform1f(uniforms.u_burst, state.burstAmount);
+        gl.uniform1f(uniforms.u_overlayOnly, state.overlayOnly ? 1.0 : 0.0);
+
+        // Draw Quad
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      window.onload = function () {
+        renderTestCard(0);
+        requestAnimationFrame(renderLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

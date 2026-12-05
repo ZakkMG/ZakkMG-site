@@ -60,6 +60,32 @@ The cards on that tab are `PROJECTS` at the bottom of `posts.js`: a name, a
 status note, a sentence, a link and the button's words. They stay put; they
 aren't posts.
 
+## Free Tools
+
+The "05 Free Tools" tab (zakkmg.com/#tools) lists `TOOLS` at the very bottom of
+`posts.js`. Each card has `where`: `"here"` for a tool on this site, or
+`"pheasantcouch"` for one on pheasantcouch.com.
+
+The two tools that live here are single pages:
+
+- `site/crt-glitch-studio.html` → zakkmg.com/crt-glitch-studio
+- `site/ki-blast.html` → zakkmg.com/ki-blast
+
+Each has its own stylesheet in `site/css/tools/`, built once with Tailwind's
+standalone program, so the pages don't depend on Tailwind's CDN. Fonts are
+on the site (`site/assets/fonts/`, licences alongside). If you change the
+Tailwind classes in one of those pages, the stylesheet needs rebuilding.
+The settings are in `tools-src/`; ask Claude, or with the `tailwindcss` program
+(v3) from this folder:
+
+    tailwindcss -c tools-src/ki.tailwind.js -i tools-src/ki.in.css -o site/css/tools/ki-blast.css --minify
+    tailwindcss -c tools-src/crt.tailwind.js -i tools-src/crt.in.css -o site/css/tools/crt-glitch-studio.css --minify
+
+Ki Blast's hand tracking (Google's MediaPipe Hands, version pinned in the
+page) loads from the jsDelivr CDN only when someone picks Live Camera or
+Upload Video. Without it, the hold-to-charge button and the Space bar still
+fire the beam.
+
 ## Zakk M.G.'s Sewer Babies: the series bible
 
 `site/sewer-babies.html` is the bible from your upload (*Sewer Babies Official Bible &

@@ -137,6 +137,7 @@ html.font-plain .name { font-weight: 900; letter-spacing: -.02em; font-size: cla
 @media (max-width: 600px) {
   .tabs { display: grid; grid-template-columns: 1fr 1fr; }
   .tabs a { display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 10px 6px; font-size: .74rem; letter-spacing: .06em; }
+  .tabs a:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* ---------- layout ---------- */
@@ -190,6 +191,8 @@ html.font-plain .post-quote { transform: none; font-style: italic; font-size: 1.
 
 /* ---------- project cards ---------- */
 .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.tools-intro { margin: 0 0 6px; font-family: var(--font-read); color: var(--ink-soft); }
+.tools-h { margin: 22px 0 10px; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--violet-text); }
 @media (max-width: 600px) { .projects { grid-template-columns: minmax(0, 1fr); } }
 .project { background: var(--panel-2); border: 1px solid #261d38; padding: 16px; display: flex; flex-direction: column; }
 .project-name { margin: 0; font-family: var(--font-ink); font-weight: 700; font-size: 1.55rem; line-height: 1.1; color: #fff; }

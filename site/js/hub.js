@@ -2,9 +2,10 @@
    Addresses: zakkmg.com/#politics opens a tab; zakkmg.com/#some-post-slug opens that
    post's tab and scrolls to it. You shouldn't need to edit this file. */
 (function () {
-  var TABS = ["news", "politics", "blog", "projects"];
+  var TABS = ["news", "politics", "blog", "projects", "tools"];
   var posts = window.POSTS || [];
   var projects = window.PROJECTS || [];
+  var tools = window.TOOLS || [];
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -62,12 +63,10 @@
     });
   });
 
-  // ---- project cards ----
-  var pbox = document.querySelector("[data-projects]");
-  if (pbox) projects.forEach(function (pr) {
+  // ---- project and tool cards ----
+  function card(pr) {
     var c = el("div", "project");
-    var h = el("h3", "project-name", pr.name);
-    c.appendChild(h);
+    c.appendChild(el("h3", "project-name", pr.name));
     if (pr.status) c.appendChild(el("p", "project-status", pr.status));
     c.appendChild(el("p", "project-text", pr.text));
     if (pr.link) {
@@ -75,7 +74,14 @@
       a.href = pr.link;
       c.appendChild(a);
     }
-    pbox.appendChild(c);
+    return c;
+  }
+  var pbox = document.querySelector("[data-projects]");
+  if (pbox) projects.forEach(function (pr) { pbox.appendChild(card(pr)); });
+  document.querySelectorAll("[data-tools]").forEach(function (box) {
+    var where = box.getAttribute("data-tools");
+    tools.filter(function (t) { return (t.where || "here") === where; })
+      .forEach(function (t) { box.appendChild(card(t)); });
   });
 
   // ---- tabs ----

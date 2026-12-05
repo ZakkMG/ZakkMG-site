@@ -120,7 +120,7 @@ window.PROJECTS = [
   {
     name: "Pheasant Couch Productions",
     status: "",
-    text: "The studio I make games under, plus free tools: my handwriting font, a voice modulator, a vocal tuner and a music visualizer.",
+    text: "The studio I make games under, plus free tools: auto mastering, a vocal tuner, a voice modulator, a music visualizer and my handwriting font. They're all on the Free Tools tab too.",
     link: "https://pheasantcouch.com/",
     button: "Visit the studio"
   },
@@ -130,5 +130,70 @@ window.PROJECTS = [
     text: "Behold, the olde songs, and Behold: the Present!, the modern set.",
     link: "https://open.spotify.com/artist/72TR6QnQMdMLGcuAD3hWJf",
     button: "Listen on Spotify"
+  }
+];
+
+/* =====================================================================
+   FREE TOOLS: the cards on the "05 Free Tools" tab.
+   where: "here" for tools on ZakkMG.com, "pheasantcouch" for the ones
+   on pheasantcouch.com. Same fields as the projects above.
+   ===================================================================== */
+
+window.TOOLS = [
+  {
+    where: "here",
+    name: "CRT Glitch Studio",
+    status: "video effect · free",
+    text: "Turn any clip into an old CRT TV: scanlines, screen curve, VHS tracking and glitch bursts. Save it as a video, or as an overlay layer for your editor.",
+    link: "/crt-glitch-studio",
+    button: "Open the studio"
+  },
+  {
+    where: "here",
+    name: "Ki Blast VFX",
+    status: "hand tracking · free",
+    text: "Cup your hands to charge, push them forward to fire an anime energy beam. Works with your webcam, a video you upload, or just a mouse. Records with sound.",
+    link: "/ki-blast",
+    button: "Charge it up"
+  },
+  {
+    where: "pheasantcouch",
+    name: "Auto Mastering",
+    status: "audio · free WAV",
+    text: "A streaming-ready master of your song, no sign-up and no upload.",
+    link: "https://pheasantcouch.com/mastering",
+    button: "Master a song"
+  },
+  {
+    where: "pheasantcouch",
+    name: "Vocal Tuner",
+    status: "audio · free WAV",
+    text: "Autotune-style pitch correction: pick a key, natural or hard tune, add a harmony.",
+    link: "https://pheasantcouch.com/vocal-tuner",
+    button: "Tune a vocal"
+  },
+  {
+    where: "pheasantcouch",
+    name: "Voice Modulator",
+    status: "audio · free WAV",
+    text: "Robot, radio, giant, ghost and more, for game and video voices.",
+    link: "https://pheasantcouch.com/voice-modulator",
+    button: "Change a voice"
+  },
+  {
+    where: "pheasantcouch",
+    name: "Music Visualizer",
+    status: "video · free",
+    text: "Ten scenes for your own songs, full screen, with a record button.",
+    link: "https://pheasantcouch.com/music-visualizer",
+    button: "Light it up"
+  },
+  {
+    where: "pheasantcouch",
+    name: "ZakkMG Hand",
+    status: "font · free (OFL)",
+    text: "My own handwriting as a font, Regular and Bold, free for anything.",
+    link: "https://pheasantcouch.com/zakkmg-hand",
+    button: "Get the font"
   }
 ];
