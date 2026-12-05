@@ -152,7 +152,7 @@ window.TOOLS = [
     where: "here",
     name: "Ki Blast VFX",
     status: "hand tracking · free",
-    text: "Cup your hands to charge, push them forward to fire an anime energy beam. Works with your webcam, a video you upload, or just a mouse. Records with sound.",
+    text: "Fire an energy wave, a finger beam or ki blasts with your own hands, aimed where your fingers point. Webcam, a video you upload, or just a mouse. Records with sound.",
     link: "/ki-blast",
     button: "Charge it up"
   },

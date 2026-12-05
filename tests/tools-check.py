@@ -94,7 +94,9 @@ with sync_playwright() as p:
     page.route('**/cdn.jsdelivr.net/**', lambda route: route.abort())  # simulate the CDN being unreachable
     page.goto(BASE + '/ki-blast'); page.wait_for_timeout(800)
     html = page.content()
-    check('ki: renamed, no trademark names', not any(w in html.lower() for w in ['kamehameha', 'saiyan', 'goku', 'ka-me']))
+    desc = page.get_attribute('meta[name="description"]', 'content')
+    buttons = ' '.join(page.eval_on_selector_all('.move-btn', 'els => els.map(e => e.textContent)'))
+    check('ki: search text names the moves people look for; buttons stay generic', 'Kamehameha' in desc and 'Death Beam' in desc and 'kamehameha' not in buttons.lower(), buttons)
     check('ki: zoom allowed', 'user-scalable' not in html)
     check('ki: nothing loaded from other sites at start', not external, ', '.join(external[:3]))
     page.click('#quickDemoBtn'); page.wait_for_timeout(300)
@@ -106,7 +108,7 @@ with sync_playwright() as p:
     label = lambda: page.text_content('#poseStateLabel').strip()
     def wait_ready(ms=6000):
         try:
-            page.wait_for_function('document.getElementById("poseStateLabel").textContent.trim() === "STANCE: READY"', timeout=ms)
+            page.wait_for_function('document.getElementById("poseStateLabel").textContent.trim().startsWith("READY")', timeout=ms)
             return True
         except Exception:
             return False
@@ -115,21 +117,21 @@ with sync_playwright() as p:
     cx, cy = box['x'] + box['width'] * 0.35, box['y'] + box['height'] * 0.55
     page.mouse.move(cx, cy); page.mouse.down(); page.wait_for_timeout(250)
     page.mouse.move(cx + 260, cy - 80, steps=6); page.wait_for_timeout(250)
-    check('ki: press and hold charges', ('CHARGING' in label() or 'FULL POWER' in label()) and pct() > 5, f'{label()} {pct()}%')
+    check('ki: press and hold charges', ('GATHERING' in label() or 'FULL POWER' in label()) and pct() > 5, f'{label()} {pct()}%')
     page.wait_for_timeout(1200)
     check('ki: a long hold waits at full power instead of firing', 'FULL POWER' in label() and pct() == 100, f'{label()} {pct()}%')
     page.screenshot(path=f'{OUT}/ki-aim.png')
     page.mouse.up(); page.wait_for_timeout(120)
     check('ki: letting go fires', label() == 'HAAAAAA!!', label())
-    aim = page.evaluate('[kiBlastApp.gesture.aimVec.x, kiBlastApp.gesture.aimVec.y]')
-    check('ki: drag sets the aim (right and up)', aim[0] > 0.5 and aim[1] < 0, str(aim))
+    aim = page.evaluate('[kiBlastApp.gesture.aim.x, kiBlastApp.gesture.aim.y]')
+    check('ki: drag sets the aim (right and up)', aim[0] > 0.8 and aim[1] < 0, str(aim))
     page.wait_for_timeout(250); page.screenshot(path=f'{OUT}/ki-beam.png')
     check('ki: beam ends and returns to ready', wait_ready(), label())
 
     # Space bar on the page: hold, release, fire
     page.evaluate('document.activeElement && document.activeElement.blur()')
     page.keyboard.down('Space'); page.wait_for_timeout(300)
-    charging = 'CHARGING' in label() or 'FULL POWER' in label()
+    charging = 'GATHERING' in label() or 'FULL POWER' in label()
     page.keyboard.up('Space'); page.wait_for_timeout(80)
     check('ki: Space holds and fires', charging and label() == 'HAAAAAA!!', label())
     scrolled = page.evaluate('window.scrollY')
@@ -140,10 +142,10 @@ with sync_playwright() as p:
     page.wait_for_timeout(150)
     check('ki: pressing mid-beam keeps the beam going', label() == 'HAAAAAA!!', label())
     try:
-        page.wait_for_function('/CHARGING|FULL POWER/.test(document.getElementById("poseStateLabel").textContent)', timeout=6000)
+        page.wait_for_function('/GATHERING|FULL POWER/.test(document.getElementById("poseStateLabel").textContent)', timeout=6000)
     except Exception:
         pass
-    check('ki: still holding after the beam starts a new charge', 'CHARGING' in label() or 'FULL POWER' in label(), label())
+    check('ki: still holding after the beam starts a new charge', 'GATHERING' in label() or 'FULL POWER' in label(), label())
     page.mouse.up(); page.wait_for_timeout(80)
     check('ki: releasing the button fires', label() == 'HAAAAAA!!', label())
     wait_ready()
@@ -152,7 +154,7 @@ with sync_playwright() as p:
     # Space while a different button is focused: that button acts, no charge
     page.focus('#btnDemoMode'); page.keyboard.down('Space'); page.wait_for_timeout(300)
     during = f'{label()} {pct()}% focus={page.evaluate("document.activeElement.id")}'
-    no_charge = pct() == 0 and label() == 'STANCE: READY'
+    no_charge = pct() == 0 and label().startswith('READY')
     page.keyboard.up('Space'); page.wait_for_timeout(100)
     check('ki: Space on another button does not charge', no_charge, during)
 
@@ -160,15 +162,42 @@ with sync_playwright() as p:
     same = page.evaluate('''(() => {
         const a = new GestureEngine(), b = new GestureEngine();
         a.manualCharging = b.manualCharging = true;
-        for (let i = 0; i < 30; i++) a.update([], false, 1);
-        for (let i = 0; i < 60; i++) b.update([], false, 0.5);
+        for (let i = 0; i < 20; i++) a.update(null, 1, 1/60);
+        for (let i = 0; i < 40; i++) b.update(null, 0.5, 1/120);
         const fa = new GestureEngine(), fb = new GestureEngine();
         fa.fire(); fb.fire();
-        for (let i = 0; i < 30; i++) fa.update([], false, 1);
-        for (let i = 0; i < 60; i++) fb.update([], false, 0.5);
+        for (let i = 0; i < 30; i++) fa.update(null, 1, 1/60);
+        for (let i = 0; i < 60; i++) fb.update(null, 0.5, 1/120);
         return [a.chargeLevel, b.chargeLevel, fa.fireProgress, fb.fireProgress];
     })()''')
     check('ki: speed is the same at 60 and 120 Hz', abs(same[0] - same[1]) < 1e-9 and abs(same[2] - same[3]) < 1e-9, str([round(x, 4) for x in same]))
+
+    # Move picker and the other two moves in mouse/touch mode
+    page.evaluate('document.activeElement && document.activeElement.blur()')
+    page.keyboard.press('2'); page.wait_for_timeout(150)
+    check('ki: key 2 picks Finger Beam', label() == 'READY • FINGER BEAM' and page.get_attribute('[data-move="finger"]', 'aria-pressed') == 'true', label())
+    page.mouse.move(cx, cy); page.mouse.down(); page.wait_for_timeout(200)
+    page.mouse.move(cx - 200, cy + 120, steps=5); page.wait_for_timeout(200)
+    focusing = label()
+    page.mouse.up(); page.wait_for_timeout(60)
+    check('ki: finger beam charges and fires', ('FOCUSING' in focusing or 'FULL POWER' in focusing) and label() == 'ZAP!', f'{focusing} -> {label()}')
+    page.wait_for_timeout(120); page.screenshot(path=f'{OUT}/ki-finger.png')
+    wait_ready()
+    page.click('[data-move="blast"]'); page.wait_for_timeout(150)
+    check('ki: clicking Ki Blast picks it', label() == 'READY • KI BLAST', label())
+    page.mouse.move(cx, cy); page.mouse.down(); page.mouse.move(cx + 220, cy - 30, steps=3); page.mouse.up(); page.wait_for_timeout(60)
+    n_blasts = page.evaluate('kiBlastApp.vfx.blasts.length')
+    check('ki: a tap throws a ki blast', n_blasts >= 1, str(n_blasts))
+    page.wait_for_timeout(120); page.screenshot(path=f'{OUT}/ki-blast-throw.png')
+    page.wait_for_timeout(500)
+    page.mouse.click(cx, cy); page.wait_for_timeout(450); page.screenshot(path=f'{OUT}/ki-blast-headon.png')
+    page.wait_for_timeout(800)
+    check('ki: ki blasts clear away after flying off', page.evaluate('kiBlastApp.vfx.blasts.length') == 0)
+    page.keyboard.press('1'); page.wait_for_timeout(150)
+    check('ki: key 1 goes back to Wave Beam', label() == 'READY • WAVE BEAM', label())
+    # head-on wave screenshot
+    page.mouse.click(cx, cy); page.wait_for_timeout(350); page.screenshot(path=f'{OUT}/ki-wave-headon.png')
+    wait_ready()
 
     # Recording in demo mode (with sound on)
     page.click('#soundToggleBtn'); page.wait_for_timeout(100)

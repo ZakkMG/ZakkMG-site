@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ki Blast VFX — Free Anime Energy Beam Effect with Hand Tracking | Zakk M.G.</title>
-    <meta name="description" content="Free browser tool that adds an anime-style energy beam to your webcam or your own video. Cup your hands to charge, push them forward to fire. Hand tracking runs on your device; record MP4 or WebM with sound.">
+    <title>Ki Blast VFX — Free Kamehameha-Style Beam, Finger Beam &amp; Ki Blast Effects | Zakk M.G.</title>
+    <meta name="description" content="Free anime VFX in your browser: charge a Kamehameha-style energy wave, fire a Death Beam-style finger beam or throw ki blasts with your own hands, on webcam or your video. Hand tracking runs on your device; record MP4 with sound.">
     <link rel="canonical" href="https://zakkmg.com/ki-blast">
     <meta name="theme-color" content="#020617">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ZakkMG.com">
-    <meta property="og:title" content="Ki Blast VFX — charge and fire an anime energy beam with your hands">
-    <meta property="og:description" content="Webcam or uploaded video, real hand tracking, glowing energy beams, record and download. Free, in your browser.">
+    <meta property="og:title" content="Ki Blast VFX — energy waves, finger beams and ki blasts with your hands">
+    <meta property="og:description" content="Kamehameha-style waves, Death Beam-style finger beams and ki blasts on your webcam or video. Real hand tracking, record and download. Free, in your browser.">
     <meta property="og:url" content="https://zakkmg.com/ki-blast">
     <meta name="twitter:card" content="summary">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/css/tools/ki-blast.css?v=1">
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ki Blast VFX","url":"https://zakkmg.com/ki-blast","applicationCategory":"MultimediaApplication","operatingSystem":"Any (modern web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser anime energy beam effect with webcam hand tracking and video export.","author":{"@type":"Person","name":"Zakk M.G.","url":"https://zakkmg.com/"}}</script>
+    <link rel="stylesheet" href="/css/tools/ki-blast.css?v=2">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ki Blast VFX","url":"https://zakkmg.com/ki-blast","applicationCategory":"MultimediaApplication","operatingSystem":"Any (modern web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser anime energy effects (Kamehameha-style wave beam, Death Beam-style finger beam, ki blasts) with webcam hand tracking and video export.","author":{"@type":"Person","name":"Zakk M.G.","url":"https://zakkmg.com/"}}</script>
 
     <style>
         /* Custom font utilities and canvas glow treatments */
@@ -84,7 +84,7 @@
             <!-- Live Ki Power Meter -->
             <div class="flex-1 min-w-[180px] max-w-md mx-auto sm:mx-4">
                 <div class="flex justify-between items-center text-[11px] font-hud tracking-widest mb-1">
-                    <span id="poseStateLabel" class="text-cyan-400 font-bold">STANCE: READY</span>
+                    <span id="poseStateLabel" class="text-cyan-400 font-bold">READY • WAVE BEAM</span>
                     <span id="kiPercentLabel" class="text-slate-300">KI 0%</span>
                 </div>
                 <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/70">
@@ -100,6 +100,7 @@
                     <button data-theme="gold" class="theme-btn w-6 h-6 rounded-lg bg-amber-400 ml-1 opacity-70 hover:opacity-100 transition-all" aria-label="Gold energy" title="Gold" aria-pressed="false"></button>
                     <button data-theme="rose" class="theme-btn w-6 h-6 rounded-lg bg-rose-500 ml-1 opacity-70 hover:opacity-100 transition-all" aria-label="Rose energy" title="Rose" aria-pressed="false"></button>
                     <button data-theme="emerald" class="theme-btn w-6 h-6 rounded-lg bg-emerald-400 ml-1 opacity-70 hover:opacity-100 transition-all" aria-label="Emerald energy" title="Emerald" aria-pressed="false"></button>
+                    <button data-theme="violet" class="theme-btn w-6 h-6 rounded-lg bg-violet-500 ml-1 opacity-70 hover:opacity-100 transition-all" aria-label="Violet energy" title="Violet" aria-pressed="false"></button>
                 </div>
 
                 <!-- Sound Toggle Button -->
@@ -141,7 +142,7 @@
                 </div>
                 <h2 class="font-hud text-lg sm:text-2xl font-extrabold text-white tracking-wide mb-2">CHOOSE YOUR INPUT SOURCE</h2>
                 <p class="text-xs sm:text-sm text-slate-300 max-w-md mb-6">
-                    Use your webcam, upload a clip of yourself striking your best energy-wave pose, or try it with your mouse or finger first.
+                    Fire an energy wave, a finger beam or ki blasts with your own hands. Use your webcam, upload a clip, or try it with your mouse or finger first.
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-3">
                     <label for="videoFileInput" id="quickUploadBtn" tabindex="0" role="button" class="upload-trigger cursor-pointer px-5 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg shadow-cyan-500/30 transition-all flex items-center gap-2">
@@ -179,10 +180,12 @@
 
             <!-- Quick Gesture Guide Overlay (Top Right inside canvas) -->
             <div class="hidden md:flex flex-col gap-1 absolute top-3 right-3 bg-slate-950/75 backdrop-blur-md border border-slate-800/90 rounded-xl p-3 text-xs text-slate-300 max-w-xs pointer-events-none">
-                <div class="font-hud text-[10px] tracking-widest text-cyan-400 uppercase mb-0.5">How To Trigger</div>
-                <div>1. <strong class="text-white">Cup hands together</strong> near hip/chest to charge Ki.</div>
-                <div>2. <strong class="text-white">Thrust palms forward</strong> (or sideways) to fire!</div>
-                <div>3. No hands found? <strong class="text-white">Hold the button</strong> or the <strong class="text-white">Space bar</strong>.</div>
+                <div class="font-hud text-[10px] tracking-widest text-cyan-400 uppercase mb-0.5">How To Fire</div>
+                <div id="howToSteps" class="flex flex-col gap-1">
+                    <div>1. <strong class="text-white">Cup both hands together</strong> near your chest to charge.</div>
+                    <div>2. <strong class="text-white">Push them out.</strong> The beam goes where your fingers point.</div>
+                    <div>3. No hands found? <strong class="text-white">Hold the button</strong> or the <strong class="text-white">Space bar</strong>.</div>
+                </div>
             </div>
         </div>
     </main>
@@ -213,11 +216,18 @@
                 </button>
             </div>
 
+            <!-- Move picker (keys 1, 2, 3) -->
+            <div class="flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700/70" role="group" aria-label="Move">
+                <button data-move="wave" title="Wave Beam (key 1)" class="move-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors bg-cyan-500 text-slate-950" aria-pressed="true">Wave Beam</button>
+                <button data-move="finger" title="Finger Beam (key 2)" class="move-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors text-slate-300 hover:bg-slate-700 hover:text-white" aria-pressed="false">Finger Beam</button>
+                <button data-move="blast" title="Ki Blast (key 3)" class="move-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors text-slate-300 hover:bg-slate-700 hover:text-white" aria-pressed="false">Ki Blast</button>
+            </div>
+
             <!-- Sensitivity & Landmark Debug Toggle -->
             <div class="flex items-center gap-3">
                 <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                    <input id="showSkeletonCheck" type="checkbox" checked class="rounded bg-slate-800 border-slate-600 text-cyan-400 focus:ring-0">
-                    <span>Hand Aura Mesh</span>
+                    <input id="showSkeletonCheck" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-cyan-400 focus:ring-0">
+                    <span>Tracking dots</span>
                 </label>
 
                 <div class="hidden sm:flex items-center gap-2 text-xs text-slate-300">
@@ -244,16 +254,18 @@
 
     <section class="tool-about w-full bg-slate-950 border-t border-slate-800/80 px-4 sm:px-6 py-10">
         <div class="max-w-3xl mx-auto text-sm leading-relaxed text-slate-300 space-y-4">
-            <h2 class="font-hud text-base sm:text-lg font-bold tracking-wider text-white">Free anime energy beam effect, right in your browser</h2>
-            <p>Ki Blast VFX watches your hands and adds a glowing, charge-up-and-fire energy beam on top of your webcam or a video you upload. Cup your hands together to build up energy, then push them forward or out to the side to fire. The beam goes where your hands go.</p>
+            <h2 class="font-hud text-base sm:text-lg font-bold tracking-wider text-white">Anime energy attacks with your own hands, free in your browser</h2>
+            <p>Ki Blast VFX watches your hands and layers glowing energy effects over your webcam or a video you upload. Three moves: a Kamehameha-style <strong class="text-white">Wave Beam</strong>, a thin Death Beam-style <strong class="text-white">Finger Beam</strong>, and classic thrown <strong class="text-white">Ki Blasts</strong>. Beams go where your fingers point, and straight at the camera if that's where you aim.</p>
             <h3 class="font-semibold text-white">How to use it</h3>
             <ol class="list-decimal pl-5 space-y-1">
                 <li><strong class="text-white">Pick a source.</strong> Live Camera, Upload Video, or Mouse / Touch to try it without a camera.</li>
-                <li><strong class="text-white">Charge.</strong> Bring both palms close together near your hip or chest. The meter at the top fills up.</li>
-                <li><strong class="text-white">Fire.</strong> Thrust your hands forward (head-on blast) or sideways (beam across the screen).</li>
+                <li><strong class="text-white">Pick a move</strong> (or press 1, 2 or 3).</li>
+                <li><strong class="text-white">Wave Beam:</strong> cup both hands together to charge, then push them out. Point your fingers where the beam should go.</li>
+                <li><strong class="text-white">Finger Beam:</strong> point one finger with the others curled. Hold still to charge; it fires at full power, or flick to fire early.</li>
+                <li><strong class="text-white">Ki Blast:</strong> show an open palm to form the ball, then push your palm to throw it. Push at the camera and it flies at the lens.</li>
                 <li><strong class="text-white">Record.</strong> Press Record VFX, do your move, then Stop &amp; Save. Turn on sound first if you want the effects in your clip. An uploaded video keeps its own audio too.</li>
             </ol>
-            <p>In Mouse / Touch mode, press and hold to charge, drag to aim, and let go to fire. A short tap fires straight at the camera.</p>
+            <p>In Mouse / Touch mode, press and hold to charge, drag to aim, and let go to fire. A short tap fires straight at the camera (or throws a quick ki blast).</p>
             <h3 class="font-semibold text-white">Privacy</h3>
             <p>Everything runs on your device. Your camera feed and videos are never uploaded. The hand-tracking model (MediaPipe Hands by Google, Apache 2.0) is downloaded from the jsDelivr CDN the first time you choose Live Camera or Upload Video.</p>
             <p class="text-slate-500 text-xs">Recordings save as MP4 where your browser supports it (Chrome, Edge and Safari), otherwise WebM. A fan-made effect, not affiliated with any anime or studio.</p>
@@ -262,23 +274,38 @@
 
     <script>
         /**
-         * KI BLAST VFX — in-browser hand tracking + anime energy-beam effects
-         * 1. COLOR_THEMES   energy palettes
-         * 2. SoundEngine    plain Web Audio synth (no libraries); also feeds recordings
-         * 3. VFXRenderer    particles, shockwaves, lightning, energy sphere, beam
-         * 4. GestureEngine  MediaPipe Hands landmarks -> IDLE / CHARGING / FIRING
-         * 5. StudioApp      camera, uploaded video, mouse/touch mode, recording, UI
-         * All motion is scaled by real frame time, so speed is the same at 60, 120 or 144 Hz.
+         * KI BLAST VFX — in-browser hand tracking + anime energy effects
+         * Three moves: Wave Beam (two hands), Finger Beam (one pointing finger), Ki Blast (thrown ball).
+         *  1. helpers & palettes
+         *  2. SoundEngine   plain Web Audio synth; also feeds recordings
+         *  3. VFXRenderer   beams, balls, lightning, particles, light, flash, shake
+         *  4. HandReader    MediaPipe landmarks -> smoothed measurements (3D finger directions)
+         *  5. GestureEngine IDLE -> CHARGING -> FIRING per move
+         *  6. StudioApp     camera, video, mouse/touch, recording, UI
+         * Everything is timed in seconds, so it runs the same at 60, 120 or 144 Hz.
          */
         'use strict';
 
+        // ---------------------------------------------------------------- 1. helpers
         const MEDIAPIPE_VERSION = '0.4.1675469240';
         const MEDIAPIPE_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@' + MEDIAPIPE_VERSION + '/';
-        const FIRE_DURATION = 0.95;     // seconds a beam lasts
-        const MAX_PARTICLES = 1400;
+        const MAX_PARTICLES = 1200;
 
-        // Per-frame smoothing factor `a` (tuned at 60 fps) adjusted for a frame that is k × 1/60 s long
-        const ease = (a, k) => 1 - Math.pow(1 - a, k);
+        const ease = (a, k) => 1 - Math.pow(1 - a, k);              // per-60fps-frame smoothing, any frame length
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        const len3 = (v) => Math.hypot(v.x, v.y, v.z || 0);
+        const norm3 = (v) => { const l = len3(v) || 1; return { x: v.x / l, y: v.y / l, z: (v.z || 0) / l }; };
+        const sub3 = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: (a.z || 0) - (b.z || 0) });
+        const add3 = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: (a.z || 0) + (b.z || 0) });
+        const dot3 = (a, b) => a.x * b.x + a.y * b.y + (a.z || 0) * (b.z || 0);
+        const cross3 = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+        const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        const dist3 = (a, b) => len3(sub3(a, b));
+        const noise = (x) => (Math.sin(x) + 0.5 * Math.sin(x * 2.17 + 1.3) + 0.25 * Math.sin(x * 4.31 + 2.1)) / 1.75;
+        function hexA(hex, a) {
+            const n = parseInt(hex.slice(1), 16);
+            return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+        }
 
         function loadScript(src, timeoutMs) {
             return new Promise((resolve, reject) => {
@@ -293,15 +320,36 @@
             });
         }
 
-        // 1. ENERGY PALETTES
-        const COLOR_THEMES = {
-            blue:    { core: '#ffffff', inner: '#7dd3fc', outer: '#0284c7', glow: 'rgba(56, 189, 248, 0.85)', spark: '#bae6fd', accentHex: '#38bdf8' },
-            gold:    { core: '#ffffff', inner: '#fde047', outer: '#d97706', glow: 'rgba(250, 204, 21, 0.85)', spark: '#fef08a', accentHex: '#facc15' },
-            rose:    { core: '#ffffff', inner: '#fda4af', outer: '#e11d48', glow: 'rgba(244, 63, 94, 0.85)',  spark: '#fecdd3', accentHex: '#f43f5e' },
-            emerald: { core: '#ffffff', inner: '#6ee7b7', outer: '#059669', glow: 'rgba(16, 185, 129, 0.85)', spark: '#a7f3d0', accentHex: '#10b981' }
+        const MOVES = {
+            wave:   { name: 'Wave Beam',   duration: 1.5,  cooldown: 0.4,  manualRate: 1.5, fireLabel: 'HAAAAAA!!', chargeLabel: 'GATHERING ENERGY…' },
+            finger: { name: 'Finger Beam', duration: 0.7,  cooldown: 0.35, manualRate: 2.4, fireLabel: 'ZAP!',      chargeLabel: 'FOCUSING…' },
+            blast:  { name: 'Ki Blast',    duration: 0.25, cooldown: 0.1,  manualRate: 3.0, fireLabel: 'HA!',       chargeLabel: 'CHARGING…' }
         };
 
-        // 2. SOUND (Web Audio). Everything goes to the speakers AND to a recording tap.
+        const HOW_TO = {
+            wave: [
+                '<strong class="text-white">Cup both hands together</strong> near your chest to charge.',
+                '<strong class="text-white">Push them out.</strong> The beam goes where your fingers point (at the camera for a head-on blast).'
+            ],
+            finger: [
+                '<strong class="text-white">Point one finger</strong>, other fingers curled, and hold still to charge.',
+                'It fires at full power, or <strong class="text-white">flick your finger</strong> to fire early. Aim with your finger.'
+            ],
+            blast: [
+                '<strong class="text-white">Show an open palm</strong> to form an energy ball.',
+                '<strong class="text-white">Push your palm</strong> any direction, or at the camera, to throw it. Again for rapid fire.'
+            ]
+        };
+
+        const COLOR_THEMES = {
+            blue:    { core: '#ffffff', inner: '#7dd3fc', outer: '#0284c7', spark: '#bae6fd', accentHex: '#38bdf8' },
+            gold:    { core: '#ffffff', inner: '#fde047', outer: '#d97706', spark: '#fef08a', accentHex: '#facc15' },
+            rose:    { core: '#ffffff', inner: '#fda4af', outer: '#e11d48', spark: '#fecdd3', accentHex: '#f43f5e' },
+            emerald: { core: '#ffffff', inner: '#6ee7b7', outer: '#059669', spark: '#a7f3d0', accentHex: '#10b981' },
+            violet:  { core: '#ffffff', inner: '#d8b4fe', outer: '#7c3aed', spark: '#e9d5ff', accentHex: '#a855f7' }
+        };
+
+        // ---------------------------------------------------------------- 2. sound
         class SoundEngine {
             constructor() {
                 this.enabled = false;
@@ -321,12 +369,11 @@
                 if (!AC) return false;
                 try {
                     const ctx = this.ctx = new AC();
-                    this.out = ctx.createGain();                 // final mix
+                    this.out = ctx.createGain();
                     this.out.connect(ctx.destination);
                     this.recDest = ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
                     if (this.recDest) this.out.connect(this.recDest);
 
-                    // SFX bus with a gentle limiter so the impact + roar never clip
                     this.comp = ctx.createDynamicsCompressor();
                     this.comp.threshold.value = -10;
                     this.comp.ratio.value = 8;
@@ -336,6 +383,10 @@
                     this.sfxBus = ctx.createGain();
                     this.sfxBus.gain.value = this.enabled ? 1 : 0;
                     this.sfxBus.connect(this.comp);
+
+                    this.pinkBuf = this.noiseBuffer('pink');
+                    this.brownBuf = this.noiseBuffer('brown');
+                    this.whiteBuf = this.noiseBuffer('white');
 
                     // Charge hum: three detuned saws through a lowpass
                     this.chargeFilter = ctx.createBiquadFilter();
@@ -355,25 +406,23 @@
                     this.chargeFilter.connect(this.chargeGain);
                     this.chargeGain.connect(this.sfxBus);
 
-                    // Electric crackle: pink noise through a bandpass
-                    const crackle = this.noiseSource('pink');
+                    // Electric crackle
                     this.crackleFilter = ctx.createBiquadFilter();
                     this.crackleFilter.type = 'bandpass';
                     this.crackleFilter.frequency.value = 1800;
                     this.crackleGain = ctx.createGain();
                     this.crackleGain.gain.value = 0;
-                    crackle.connect(this.crackleFilter);
+                    this.loop(this.pinkBuf).connect(this.crackleFilter);
                     this.crackleFilter.connect(this.crackleGain);
                     this.crackleGain.connect(this.sfxBus);
 
-                    // Beam roar: brown noise through a sweeping lowpass
-                    const roar = this.noiseSource('brown');
+                    // Beam roar
                     this.beamFilter = ctx.createBiquadFilter();
                     this.beamFilter.type = 'lowpass';
                     this.beamFilter.frequency.value = 600;
                     this.beamGain = ctx.createGain();
                     this.beamGain.gain.value = 0;
-                    roar.connect(this.beamFilter);
+                    this.loop(this.brownBuf).connect(this.beamFilter);
                     this.beamFilter.connect(this.beamGain);
                     this.beamGain.connect(this.sfxBus);
                     return true;
@@ -384,7 +433,7 @@
                 }
             }
 
-            noiseSource(kind) {
+            noiseBuffer(kind) {
                 const ctx = this.ctx;
                 const len = ctx.sampleRate * 2;
                 const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -402,18 +451,31 @@
                         d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
                         b6 = white * 0.115926;
                     }
-                } else {
+                } else if (kind === 'brown') {
                     let last = 0;
                     for (let i = 0; i < len; i++) {
-                        const white = Math.random() * 2 - 1;
-                        last = (last + 0.02 * white) / 1.02;
+                        last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
                         d[i] = last * 3.5;
                     }
+                } else {
+                    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
                 }
-                const src = ctx.createBufferSource();
+                return buf;
+            }
+
+            loop(buf) {
+                const src = this.ctx.createBufferSource();
                 src.buffer = buf;
                 src.loop = true;
                 src.start();
+                return src;
+            }
+
+            oneShot(buf, t, dur) {
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                src.start(t, Math.random());
+                src.stop(t + dur);
                 return src;
             }
 
@@ -422,6 +484,15 @@
                 param.cancelScheduledValues(t);
                 param.setTargetAtTime(value, t, Math.max(0.005, seconds / 3));
             }
+
+            env(gainNode, t, peak, attack, release) {
+                const g = gainNode.gain;
+                g.setValueAtTime(0.0001, t);
+                g.linearRampToValueAtTime(peak, t + attack);
+                g.exponentialRampToValueAtTime(0.0001, t + attack + release);
+            }
+
+            ready() { return this.enabled && !!this.ctx; }
 
             setEnabled(flag) {
                 this.enabled = flag;
@@ -439,56 +510,124 @@
                 this.isFiringSoundActive = false;
             }
 
-            updateCharge(level) {
-                if (!this.enabled || !this.ctx) return;
-                const freq = 95 + level * 290;
+            updateCharge(level, move) {
+                if (!this.ready()) return;
+                const pitch = move === 'finger' ? 2.4 : move === 'blast' ? 1.5 : 1;
+                const vol = move === 'finger' ? 0.55 : move === 'blast' ? 0.7 : 1;
+                const freq = (95 + level * 290) * pitch;
                 this.chargeOscs.forEach((o) => this.glide(o.frequency, freq, 0.06));
-                this.glide(this.chargeFilter.frequency, 300 + level * 1900, 0.06);
-                this.glide(this.chargeGain.gain, 0.14 + level * 0.16, 0.06);
-                this.glide(this.crackleGain.gain, 0.04 + level * 0.12, 0.06);
+                this.glide(this.chargeFilter.frequency, (300 + level * 1900) * Math.min(pitch, 1.8), 0.06);
+                this.glide(this.chargeGain.gain, (0.14 + level * 0.16) * vol, 0.06);
+                this.glide(this.crackleGain.gain, (0.04 + level * 0.12) * vol, 0.06);
                 this.isChargingSoundActive = true;
             }
 
-            triggerFireBlast() {
-                if (!this.enabled || !this.ctx) return;
+            // Wave beam: roar + sub-bass impact
+            beam(duration) {
+                if (!this.ready()) return;
                 const ctx = this.ctx;
                 const t = ctx.currentTime;
                 this.glide(this.chargeGain.gain, 0, 0.05);
-
                 const cg = this.crackleGain.gain;
                 cg.cancelScheduledValues(t);
                 cg.setTargetAtTime(0.18, t, 0.015);
-                cg.setTargetAtTime(0, t + FIRE_DURATION * 0.75, 0.1);
-
+                cg.setTargetAtTime(0, t + duration * 0.75, 0.1);
                 const bg = this.beamGain.gain;
                 bg.cancelScheduledValues(t);
                 bg.setTargetAtTime(0.45, t, 0.013);
-                bg.setTargetAtTime(0, t + FIRE_DURATION * 0.7, 0.12);
-
+                bg.setTargetAtTime(0, t + duration * 0.72, 0.15);
                 const bf = this.beamFilter.frequency;
                 bf.cancelScheduledValues(t);
                 bf.setValueAtTime(1400, t);
-                bf.exponentialRampToValueAtTime(380, t + 1.4);
-
-                // Sub-bass impact: a pitch-dropping sine "membrane" hit
-                const osc = ctx.createOscillator();
-                const env = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(32.7 * 64, t);
-                osc.frequency.exponentialRampToValueAtTime(32.7, t + 0.08);
-                env.gain.setValueAtTime(0.0001, t);
-                env.gain.linearRampToValueAtTime(0.9, t + 0.005);
-                env.gain.exponentialRampToValueAtTime(0.09, t + 0.6);
-                env.gain.setValueAtTime(0.09, t + 0.7);
-                env.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
-                osc.connect(env);
-                env.connect(this.sfxBus);
-                osc.start(t);
-                osc.stop(t + 1.6);
+                bf.exponentialRampToValueAtTime(380, t + duration);
+                this.sub(t, 32.7 * 64, 32.7, 0.08, 0.9, 1.4);
                 this.isFiringSoundActive = true;
             }
 
-            // Route an uploaded video's own sound through the graph so recordings include it.
+            // Finger beam: sharp descending zap + thin whine
+            zap(duration) {
+                if (!this.ready()) return;
+                const ctx = this.ctx;
+                const t = ctx.currentTime;
+                this.glide(this.chargeGain.gain, 0, 0.03);
+                this.glide(this.crackleGain.gain, 0, 0.2);
+                const o = ctx.createOscillator();
+                o.type = 'sawtooth';
+                o.frequency.setValueAtTime(2600, t);
+                o.frequency.exponentialRampToValueAtTime(700, t + 0.18);
+                const bp = ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.value = 1800;
+                bp.Q.value = 2;
+                const g = ctx.createGain();
+                this.env(g, t, 0.3, 0.004, 0.35);
+                o.connect(bp); bp.connect(g); g.connect(this.sfxBus);
+                o.start(t); o.stop(t + 0.4);
+
+                const w = ctx.createOscillator();
+                w.type = 'sine';
+                w.frequency.setValueAtTime(1500, t);
+                w.frequency.linearRampToValueAtTime(1250, t + duration);
+                const wg = ctx.createGain();
+                wg.gain.setValueAtTime(0.0001, t);
+                wg.gain.linearRampToValueAtTime(0.07, t + 0.02);
+                wg.gain.setValueAtTime(0.07, t + duration * 0.7);
+                wg.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+                w.connect(wg); wg.connect(this.sfxBus);
+                w.start(t); w.stop(t + duration + 0.05);
+                this.isFiringSoundActive = true;
+            }
+
+            // Ki blast: filtered whoosh + thump
+            whoosh(power) {
+                if (!this.ready()) return;
+                const ctx = this.ctx;
+                const t = ctx.currentTime;
+                this.glide(this.chargeGain.gain, 0, 0.03);
+                this.glide(this.crackleGain.gain, 0, 0.1);
+                const src = this.oneShot(this.whiteBuf, t, 0.5);
+                const bp = ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.Q.value = 1.2;
+                bp.frequency.setValueAtTime(500, t);
+                bp.frequency.exponentialRampToValueAtTime(2600, t + 0.12);
+                bp.frequency.exponentialRampToValueAtTime(700, t + 0.45);
+                const g = ctx.createGain();
+                this.env(g, t, 0.32 * (0.6 + power * 0.4), 0.02, 0.43);
+                src.connect(bp); bp.connect(g); g.connect(this.sfxBus);
+                this.sub(t, 140, 55, 0.12, 0.5, 0.25);
+            }
+
+            // Ki blast hitting the camera
+            boom(power) {
+                if (!this.ready()) return;
+                const ctx = this.ctx;
+                const t = ctx.currentTime;
+                const src = this.oneShot(this.brownBuf, t, 1.6);
+                const lp = ctx.createBiquadFilter();
+                lp.type = 'lowpass';
+                lp.frequency.setValueAtTime(1200, t);
+                lp.frequency.exponentialRampToValueAtTime(120, t + 1.4);
+                const g = ctx.createGain();
+                this.env(g, t, 0.7 * (0.6 + power * 0.4), 0.01, 1.4);
+                src.connect(lp); lp.connect(g); g.connect(this.sfxBus);
+                this.sub(t, 70, 28, 0.5, 0.8, 0.9);
+            }
+
+            sub(t, from, to, sweep, peak, release) {
+                const ctx = this.ctx;
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(from, t);
+                osc.frequency.exponentialRampToValueAtTime(to, t + sweep);
+                this.env(g, t, peak, 0.005, release);
+                osc.connect(g);
+                g.connect(this.sfxBus);
+                osc.start(t);
+                osc.stop(t + release + 0.1);
+            }
+
             attachVideo(videoEl) {
                 if (!this.ctx || this.videoSource) return;
                 try {
@@ -504,103 +643,183 @@
             }
         }
 
-        // 3. VFX CANVAS RENDERER (all motion scaled by k = frame length in 60 fps frames)
+        // ---------------------------------------------------------------- 3. visuals
         class VFXRenderer {
             constructor() {
                 this.particles = [];
                 this.shockwaves = [];
-                this.time = 0;
-                this.dpr = 1;
+                this.blasts = [];
+                this.bolts = [];
+                this.boltAt = -1;
+                this.sizeScale = 1;
                 this.spawnCarry = 0;
-            }
-
-            blur(v) { return v * this.dpr; }
-
-            spawnCount(perFrame, k) {
-                this.spawnCarry += perFrame * k;
-                const n = Math.floor(this.spawnCarry);
-                this.spawnCarry -= n;
-                return Math.min(n, MAX_PARTICLES - this.particles.length);
-            }
-
-            spawnChargeParticles(x, y, chargeLevel, theme, k) {
-                const count = this.spawnCount(2 + chargeLevel * 6, k);
-                for (let i = 0; i < count; i++) {
-                    const angle = Math.random() * Math.PI * 2;
-                    const dist = 55 + Math.random() * (95 + chargeLevel * 90);
-                    const speed = 2.5 + Math.random() * 4.5;
-                    this.particles.push({
-                        x: x + Math.cos(angle) * dist,
-                        y: y + Math.sin(angle) * dist,
-                        vx: -Math.cos(angle) * speed,
-                        vy: -Math.sin(angle) * speed,
-                        size: 1.5 + Math.random() * 3,
-                        life: 1.0,
-                        decay: 0.035 + Math.random() * 0.03,
-                        color: Math.random() > 0.35 ? theme.inner : theme.core
-                    });
-                }
-            }
-
-            spawnBeamParticles(originX, originY, dirX, dirY, spreadScale, theme, k) {
-                const count = this.spawnCount(10, k);
-                const base = Math.atan2(dirY, dirX);
-                for (let i = 0; i < count; i++) {
-                    const angle = base + (Math.random() - 0.5) * 0.7;
-                    const speed = (6 + Math.random() * 14) * spreadScale;
-                    this.particles.push({
-                        x: originX + (Math.random() - 0.5) * 40,
-                        y: originY + (Math.random() - 0.5) * 40,
-                        vx: Math.cos(angle) * speed,
-                        vy: Math.sin(angle) * speed,
-                        size: 2 + Math.random() * 4.5,
-                        life: 1.0,
-                        decay: 0.025 + Math.random() * 0.03,
-                        color: Math.random() > 0.4 ? theme.spark : theme.core
-                    });
-                }
-            }
-
-            addShockwave(x, y, maxRadius, theme) {
-                this.shockwaves.push({ x, y, radius: 12, maxRadius, life: 1.0, color: theme.inner });
+                this.flashA = 0;
+                this.flashColor = '#ffffff';
+                this.shakeAmp = 0;
+                this.onBoom = null;
             }
 
             clear() {
                 this.particles.length = 0;
                 this.shockwaves.length = 0;
+                this.blasts.length = 0;
+                this.flashA = 0;
+                this.shakeAmp = 0;
             }
 
-            updateAndDrawParticles(ctx, k) {
+            spawnCount(perSecond, dt) {
+                this.spawnCarry += perSecond * dt;
+                const n = Math.floor(this.spawnCarry);
+                this.spawnCarry -= n;
+                return Math.min(n, MAX_PARTICLES - this.particles.length);
+            }
+
+            flash(a, color) {
+                if (a >= this.flashA) this.flashColor = color;
+                this.flashA = Math.max(this.flashA, a);
+            }
+            kick(a) { this.shakeAmp = Math.max(this.shakeAmp, a); }
+            shakeOffset(t) { return { x: this.shakeAmp * noise(t * 41), y: this.shakeAmp * noise(t * 37 + 7) }; }
+            decay(dt) {
+                this.flashA = Math.max(0, this.flashA - dt * 4);
+                this.shakeAmp *= Math.exp(-dt * 7);
+                if (this.shakeAmp < 0.05) this.shakeAmp = 0;
+            }
+
+            glow(ctx, x, y, r, color, alpha) {
+                if (r <= 0 || alpha <= 0) return;
+                const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+                g.addColorStop(0, hexA(color, alpha));
+                g.addColorStop(0.4, hexA(color, alpha * 0.45));
+                g.addColorStop(1, hexA(color, 0));
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            noisyCircle(ctx, x, y, r, t, amount, points) {
+                ctx.beginPath();
+                for (let i = 0; i <= points; i++) {
+                    const a = (i / points) * Math.PI * 2;
+                    const rr = r * (1 + amount * noise(a * 3 + t * 7) + amount * 0.5 * noise(a * 7 - t * 11));
+                    const px = x + Math.cos(a) * rr;
+                    const py = y + Math.sin(a) * rr;
+                    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+            }
+
+            // The scene darkens around gathering energy and lights up around released energy
+            darken(ctx, x, y, w, h, amount) {
+                if (amount <= 0.01) return;
+                const g = ctx.createRadialGradient(x, y, Math.min(w, h) * 0.08, x, y, Math.hypot(w, h));
+                g.addColorStop(0, 'rgba(0,0,0,0)');
+                g.addColorStop(1, `rgba(0,0,0,${amount})`);
+                ctx.save();
+                ctx.fillStyle = g;
+                ctx.fillRect(-20, -20, w + 40, h + 40);
+                ctx.restore();
+            }
+
+            sceneLight(ctx, x, y, w, h, theme, amount) {
+                if (amount <= 0.01) return;
                 ctx.save();
                 ctx.globalCompositeOperation = 'lighter';
+                this.glow(ctx, x, y, Math.max(w, h) * 0.7, theme.outer, 0.2 * amount);
+                ctx.restore();
+            }
+
+            drawFlash(ctx, w, h) {
+                if (this.flashA <= 0) return;
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                ctx.fillStyle = hexA(this.flashColor, Math.min(0.85, this.flashA));
+                ctx.fillRect(-20, -20, w + 40, h + 40);
+                ctx.restore();
+            }
+
+            // ---- particles (positions in px, velocities in px/s) ----
+            spawnChargeStreaks(x, y, level, R, theme, dt, rate) {
+                const ss = this.sizeScale;
+                const n = this.spawnCount(rate * (0.3 + level), dt);
+                for (let i = 0; i < n; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    const d = R * (1.8 + Math.random() * 2.2) + 20 * ss;
+                    const speed = (260 + Math.random() * 420) * ss * (0.6 + level);
+                    this.particles.push({
+                        x: x + Math.cos(a) * d, y: y + Math.sin(a) * d,
+                        vx: -Math.cos(a) * speed, vy: -Math.sin(a) * speed,
+                        size: (1 + Math.random() * 2.2) * ss, life: 1, decay: (speed / d) * 1.05,
+                        color: Math.random() > 0.4 ? theme.inner : theme.core, streak: true, drag: 0
+                    });
+                }
+            }
+
+            spawnSparks(x, y, dx, dy, spread, count, speedMin, speedMax, theme, decay) {
+                const ss = this.sizeScale;
+                const base = Math.atan2(dy, dx);
+                count = Math.min(count, MAX_PARTICLES - this.particles.length);
+                for (let i = 0; i < count; i++) {
+                    const a = base + (Math.random() - 0.5) * spread;
+                    const speed = (speedMin + Math.random() * (speedMax - speedMin)) * ss;
+                    this.particles.push({
+                        x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+                        size: (1.2 + Math.random() * 2.6) * ss, life: 1, decay: decay * (0.7 + Math.random() * 0.6),
+                        color: Math.random() > 0.45 ? theme.spark : theme.core, streak: true, drag: 2.2
+                    });
+                }
+            }
+
+            addShockwave(x, y, maxRadius, theme) {
+                this.shockwaves.push({ x, y, radius: 12, maxRadius, life: 1, color: theme.inner });
+            }
+
+            updateParticles(ctx, dt) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.lineCap = 'round';
                 for (let i = this.particles.length - 1; i >= 0; i--) {
                     const p = this.particles[i];
-                    p.x += p.vx * k;
-                    p.y += p.vy * k;
-                    p.life -= p.decay * k;
+                    if (p.drag) {
+                        const f = Math.exp(-p.drag * dt);
+                        p.vx *= f;
+                        p.vy *= f;
+                    }
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.life -= p.decay * dt;
                     if (p.life <= 0) {
                         this.particles.splice(i, 1);
                         continue;
                     }
-                    ctx.globalAlpha = p.life;
-                    ctx.fillStyle = p.color;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.globalAlpha = Math.min(1, p.life);
+                    if (p.streak) {
+                        ctx.strokeStyle = p.color;
+                        ctx.lineWidth = p.size * (0.4 + 0.6 * p.life);
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035);
+                        ctx.stroke();
+                    } else {
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
                 }
-
-                const grow = ease(0.16, k);
+                const grow = 1 - Math.exp(-dt * 9.6);
                 for (let i = this.shockwaves.length - 1; i >= 0; i--) {
                     const sw = this.shockwaves[i];
                     sw.radius += (sw.maxRadius - sw.radius) * grow;
-                    sw.life -= 0.045 * k;
+                    sw.life -= dt * 2.7;
                     if (sw.life <= 0) {
                         this.shockwaves.splice(i, 1);
                         continue;
                     }
-                    ctx.globalAlpha = sw.life * 0.8;
+                    ctx.globalAlpha = sw.life * 0.7;
                     ctx.strokeStyle = sw.color;
-                    ctx.lineWidth = 4 * sw.life;
+                    ctx.lineWidth = 6 * sw.life * this.sizeScale;
                     ctx.beginPath();
                     ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
                     ctx.stroke();
@@ -608,176 +827,334 @@
                 ctx.restore();
             }
 
-            drawLightningArcs(ctx, cx, cy, radius, count, theme) {
+            // ---- lightning: branching bolts, re-shaped ~20 times a second (not every frame) ----
+            fractal(x1, y1, x2, y2, disp, depth, out) {
+                if (depth === 0) {
+                    out.push(x2, y2);
+                    return;
+                }
+                const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * disp;
+                const my = (y1 + y2) / 2 + (Math.random() - 0.5) * disp;
+                this.fractal(x1, y1, mx, my, disp / 2, depth - 1, out);
+                this.fractal(mx, my, x2, y2, disp / 2, depth - 1, out);
+            }
+
+            drawBolts(ctx, x, y, R, count, theme, t) {
+                if (t - this.boltAt > 0.05 || this.bolts.length !== count) {
+                    this.boltAt = t;
+                    this.bolts = [];
+                    for (let i = 0; i < count; i++) {
+                        const a = Math.random() * Math.PI * 2;
+                        const a2 = a + (Math.random() - 0.5) * 0.9;
+                        const r2 = R * (1.5 + Math.random() * 1.3);
+                        const pts = [Math.cos(a) * R * 0.45, Math.sin(a) * R * 0.45];
+                        this.fractal(pts[0], pts[1], Math.cos(a2) * r2, Math.sin(a2) * r2, R * 0.55, 4, pts);
+                        this.bolts.push(pts);
+                    }
+                }
                 ctx.save();
                 ctx.globalCompositeOperation = 'lighter';
-                ctx.strokeStyle = theme.core;
-                ctx.shadowColor = theme.outer;
-                ctx.shadowBlur = this.blur(14);
-                for (let b = 0; b < count; b++) {
-                    let angle = Math.random() * Math.PI * 2;
-                    let dist = radius * 0.4;
-                    let px = cx + Math.cos(angle) * dist;
-                    let py = cy + Math.sin(angle) * dist;
-                    ctx.lineWidth = 1.2 + Math.random() * 1.8;
+                ctx.lineJoin = 'round';
+                const ss = this.sizeScale;
+                for (const pts of this.bolts) {
                     ctx.beginPath();
-                    ctx.moveTo(px, py);
-                    for (let s = 0; s < 5; s++) {
-                        angle += (Math.random() - 0.5) * 1.1;
-                        dist += (radius * 0.35) + Math.random() * 14;
-                        px = cx + Math.cos(angle) * dist;
-                        py = cy + Math.sin(angle) * dist;
-                        ctx.lineTo(px, py);
-                    }
+                    ctx.moveTo(x + pts[0], y + pts[1]);
+                    for (let j = 2; j < pts.length; j += 2) ctx.lineTo(x + pts[j], y + pts[j + 1]);
+                    ctx.strokeStyle = hexA(theme.inner, 0.35);
+                    ctx.lineWidth = 4.5 * ss;
+                    ctx.stroke();
+                    ctx.strokeStyle = theme.core;
+                    ctx.lineWidth = 1.4 * ss;
                     ctx.stroke();
                 }
                 ctx.restore();
             }
 
-            drawEnergySphere(ctx, x, y, chargeLevel, scaleFactor, theme, k) {
-                this.time += 0.14 * k;
-                const pulse = 1 + Math.sin(this.time * 2.5) * 0.12;
-                const baseRadius = Math.max(1, (18 + chargeLevel * 58) * scaleFactor * pulse);
-
+            // ---- charge looks ----
+            drawEnergySphere(ctx, x, y, level, scale, theme, t) {
+                const pulse = 1 + Math.sin(t * 15) * 0.05 + Math.sin(t * 23) * 0.03;
+                const R = Math.max(2, (14 + level * 52) * scale * pulse);
                 ctx.save();
                 ctx.globalCompositeOperation = 'lighter';
-
-                const outerGrad = ctx.createRadialGradient(x, y, baseRadius * 0.1, x, y, baseRadius * 2.4);
-                outerGrad.addColorStop(0, theme.core);
-                outerGrad.addColorStop(0.28, theme.inner);
-                outerGrad.addColorStop(0.62, theme.outer);
-                outerGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = outerGrad;
-                ctx.beginPath();
-                ctx.arc(x, y, baseRadius * 2.4, 0, Math.PI * 2);
+                this.glow(ctx, x, y, R * 3.4, theme.outer, 0.45);
+                this.noisyCircle(ctx, x, y, R * 1.3, t, 0.12, 48);
+                const g = ctx.createRadialGradient(x, y, R * 0.15, x, y, R * 1.5);
+                g.addColorStop(0, theme.core);
+                g.addColorStop(0.42, hexA(theme.inner, 0.95));
+                g.addColorStop(0.8, hexA(theme.outer, 0.6));
+                g.addColorStop(1, hexA(theme.outer, 0));
+                ctx.fillStyle = g;
                 ctx.fill();
-
-                ctx.strokeStyle = theme.spark;
-                ctx.lineWidth = 2.2;
+                this.glow(ctx, x, y, R * 0.7, theme.core, 1);
+                // two faint orbiting rings
+                ctx.strokeStyle = hexA(theme.spark, 0.45);
+                ctx.lineWidth = 1.6 * this.sizeScale;
                 for (let r = 0; r < 2; r++) {
                     ctx.save();
                     ctx.translate(x, y);
-                    ctx.rotate(this.time * (r === 0 ? 1.4 : -1.8));
-                    ctx.scale(1, 0.42);
+                    ctx.rotate(t * (r === 0 ? 1.4 : -1.8));
+                    ctx.scale(1, 0.38);
                     ctx.beginPath();
-                    ctx.arc(0, 0, baseRadius * (1.25 + r * 0.25), 0, Math.PI * 2);
+                    ctx.arc(0, 0, R * (1.35 + r * 0.25), 0, Math.PI * 2);
                     ctx.stroke();
                     ctx.restore();
                 }
-
-                ctx.fillStyle = theme.core;
-                ctx.shadowColor = theme.inner;
-                ctx.shadowBlur = this.blur(25);
-                ctx.beginPath();
-                ctx.arc(x, y, baseRadius * 0.48, 0, Math.PI * 2);
-                ctx.fill();
                 ctx.restore();
-
-                if (chargeLevel > 0.15) {
-                    this.drawLightningArcs(ctx, x, y, baseRadius * 1.1, Math.ceil(chargeLevel * 5), theme);
-                }
+                if (level > 0.15) this.drawBolts(ctx, x, y, R * 1.1, Math.ceil(level * 5), theme, t);
             }
 
-            // dir: unit vector in canvas pixels, or null for a head-on blast toward the camera
-            drawEnergyBeam(ctx, canvasW, canvasH, originX, originY, dir, fireProgress, theme, k) {
-                this.time += 0.25 * k;
-                const envelope = fireProgress < 0.8 ? 1.0 : Math.max(0, (1 - fireProgress) * 5);
-                const beamWidth = (65 + Math.sin(this.time * 4) * 10) * envelope;
+            drawStar(ctx, x, y, length, width, rot, count, color, alpha) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rot);
+                for (let i = 0; i < count; i++) {
+                    ctx.rotate((Math.PI * 2) / count);
+                    const g = ctx.createLinearGradient(0, 0, length, 0);
+                    g.addColorStop(0, hexA(color, alpha));
+                    g.addColorStop(1, hexA(color, 0));
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -width);
+                    ctx.lineTo(length, 0);
+                    ctx.lineTo(0, width);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
 
+            drawFingerCharge(ctx, x, y, level, theme, t) {
+                const ss = this.sizeScale;
                 ctx.save();
                 ctx.globalCompositeOperation = 'lighter';
+                this.glow(ctx, x, y, (12 + level * 50) * ss, theme.outer, 0.5);
+                this.glow(ctx, x, y, (6 + level * 18) * ss, theme.inner, 0.9);
+                this.glow(ctx, x, y, (3 + level * 6) * ss, theme.core, 1);
+                const len = (8 + level * 70) * ss * (0.9 + 0.1 * Math.sin(t * 30));
+                this.drawStar(ctx, x, y, len, 1.6 * ss, t * 0.8, 4, theme.core, 0.95);
+                this.drawStar(ctx, x, y, len * 0.45, 1.1 * ss, t * 0.8 + Math.PI / 4, 4, theme.inner, 0.8);
+                ctx.restore();
+            }
 
-                if (!dir) {
-                    // Head-on blast: radial burst with rings rushing at the viewer
-                    const maxR = Math.max(10, Math.max(canvasW, canvasH) * 0.85 * envelope);
-                    const grad = ctx.createRadialGradient(originX, originY, Math.min(10, maxR * 0.5), originX, originY, maxR);
-                    grad.addColorStop(0, theme.core);
-                    grad.addColorStop(0.22, theme.core);
-                    grad.addColorStop(0.45, theme.inner);
-                    grad.addColorStop(0.75, theme.outer);
-                    grad.addColorStop(1, 'rgba(0,0,0,0)');
-                    ctx.fillStyle = grad;
+            drawBall(ctx, x, y, r, theme, t, alpha) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = alpha == null ? 1 : alpha;
+                this.glow(ctx, x, y, r * 3, theme.outer, 0.4);
+                this.noisyCircle(ctx, x, y, r * 1.2, t, 0.14, 36);
+                const g = ctx.createRadialGradient(x, y, r * 0.1, x, y, r * 1.4);
+                g.addColorStop(0, theme.core);
+                g.addColorStop(0.4, hexA(theme.inner, 0.95));
+                g.addColorStop(0.85, hexA(theme.outer, 0.7));
+                g.addColorStop(1, hexA(theme.outer, 0));
+                ctx.fillStyle = g;
+                ctx.fill();
+                this.glow(ctx, x, y, r * 0.7, theme.core, 1);
+                ctx.restore();
+            }
+
+            // Anamorphic streak through a bright light, like a camera lens sees it
+            drawFlare(ctx, x, y, intensity, width, theme) {
+                if (intensity <= 0.02) return;
+                const ss = this.sizeScale;
+                const L = width * 0.9 * intensity;
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const g = ctx.createLinearGradient(x - L, y, x + L, y);
+                g.addColorStop(0, hexA(theme.inner, 0));
+                g.addColorStop(0.35, hexA(theme.inner, 0.45 * intensity));
+                g.addColorStop(0.5, hexA(theme.core, 0.95 * intensity));
+                g.addColorStop(0.65, hexA(theme.inner, 0.45 * intensity));
+                g.addColorStop(1, hexA(theme.inner, 0));
+                ctx.fillStyle = g;
+                ctx.fillRect(x - L, y - 1.5 * ss, L * 2, 3 * ss);
+                ctx.translate(x, y);
+                ctx.scale(1, 0.08);
+                this.glow(ctx, 0, 0, L * 0.6, theme.inner, 0.35 * intensity);
+                ctx.restore();
+            }
+
+            // ---- beams: wavy-edged layers with a cross-wise gradient, drawn along the aim ----
+            drawBeam(ctx, ox, oy, dir, len, W, theme, t, kind, maxLen) {
+                if (len <= 1 || W <= 0.2) return;
+                const ss = this.sizeScale;
+                ctx.save();
+                ctx.translate(ox, oy);
+                ctx.rotate(Math.atan2(dir.y, dir.x));
+                ctx.globalCompositeOperation = 'lighter';
+                const steps = clamp(Math.ceil(len / 28), 6, 90);
+                const edge = (x, scale, phase, wob) => {
+                    const taper = Math.min(1, 0.45 + x / (W * 2.5));
+                    const n = 1 + wob * (noise(x * 0.012 - t * 10 + phase) * 0.7 + noise(x * 0.041 - t * 23 + phase * 1.7) * 0.3);
+                    return W * scale * taper * n;
+                };
+                const layer = (scale, stops, phase, wob) => {
+                    const H = W * scale * 1.35;
+                    const g = ctx.createLinearGradient(0, -H, 0, H);
+                    for (const [o, c] of stops) g.addColorStop(o, c);
+                    ctx.fillStyle = g;
                     ctx.beginPath();
-                    ctx.arc(originX, originY, maxR, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    for (let n = 0; n < 4; n++) {
-                        const ringPhase = ((this.time * 0.35 + n * 0.25) % 1);
-                        ctx.strokeStyle = theme.core;
-                        ctx.globalAlpha = (1 - ringPhase) * 0.85 * envelope;
-                        ctx.lineWidth = (1 - ringPhase) * 14;
-                        ctx.beginPath();
-                        ctx.arc(originX, originY, 25 + ringPhase * maxR * 0.9, 0, Math.PI * 2);
-                        ctx.stroke();
+                    ctx.moveTo(0, -edge(0, scale, phase, wob));
+                    for (let i = 1; i <= steps; i++) {
+                        const x = (len * i) / steps;
+                        ctx.lineTo(x, -edge(x, scale, phase, wob));
                     }
-                    ctx.globalAlpha = 1;
-                } else {
-                    const nx = dir.x;
-                    const ny = dir.y;
-                    const beamLen = Math.max(canvasW, canvasH) * 1.4;
-                    const endX = originX + nx * beamLen;
-                    const endY = originY + ny * beamLen;
+                    ctx.quadraticCurveTo(len + W * scale * 0.9, 0, len, edge(len, scale, phase + 11.3, wob));
+                    for (let i = steps; i >= 0; i--) {
+                        const x = (len * i) / steps;
+                        ctx.lineTo(x, edge(x, scale, phase + 11.3, wob));
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                };
+                const clear = (c) => hexA(c, 0);
+                layer(kind === 'finger' ? 5 : 2.8, [[0, clear(theme.outer)], [0.5, hexA(theme.outer, 0.32)], [1, clear(theme.outer)]], 0, 0.18);
+                layer(1.3, [
+                    [0, clear(theme.outer)], [0.16, hexA(theme.outer, 0.7)], [0.34, hexA(theme.inner, 0.95)], [0.5, theme.core],
+                    [0.66, hexA(theme.inner, 0.95)], [0.84, hexA(theme.outer, 0.7)], [1, clear(theme.outer)]
+                ], 3, 0.12);
+                layer(0.5, [[0, clear(theme.core)], [0.3, hexA(theme.core, 0.95)], [0.7, hexA(theme.core, 0.95)], [1, clear(theme.core)]], 7, 0.08);
 
-                    ctx.lineCap = 'round';
-                    ctx.strokeStyle = theme.outer;
-                    ctx.shadowColor = theme.outer;
-                    ctx.shadowBlur = this.blur(45);
-                    ctx.lineWidth = beamWidth * 2.1;
+                // plasma flowing down the beam
+                const flows = kind === 'finger' ? 4 : 12;
+                const flowSpeed = kind === 'finger' ? 6000 : 2200;
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = hexA(theme.core, 0.55);
+                ctx.lineWidth = (kind === 'finger' ? 1 : 1.6) * ss;
+                for (let i = 0; i < flows; i++) {
+                    const x = ((t * flowSpeed + i * 397) % (len + 200)) - 100;
+                    const y = noise(i * 7.1) * 0.55 * W;
+                    const l = (80 + ((i * 53) % 120)) * ss;
                     ctx.beginPath();
-                    ctx.moveTo(originX, originY);
-                    ctx.lineTo(endX, endY);
+                    ctx.moveTo(Math.max(0, x), y);
+                    ctx.lineTo(Math.min(len, x + l), y);
                     ctx.stroke();
-
-                    ctx.strokeStyle = theme.inner;
-                    ctx.lineWidth = beamWidth * 1.25;
-                    ctx.beginPath();
-                    ctx.moveTo(originX, originY);
-                    ctx.lineTo(endX, endY);
-                    ctx.stroke();
-
-                    ctx.strokeStyle = theme.core;
-                    ctx.lineWidth = beamWidth * 0.62;
-                    ctx.beginPath();
-                    ctx.moveTo(originX, originY);
-                    ctx.lineTo(endX, endY);
-                    ctx.stroke();
-
-                    for (let r = 0; r < 5; r++) {
-                        const distAlong = ((this.time * 45 + r * 140) % (beamLen * 0.75));
+                }
+                if (kind === 'wave') {
+                    ctx.strokeStyle = hexA(theme.core, 0.3);
+                    ctx.lineWidth = 2.5 * ss;
+                    for (let i = 0; i < 4; i++) {
+                        const x = (t * 900 + (i * len) / 4) % len;
                         ctx.save();
-                        ctx.translate(originX + nx * distAlong, originY + ny * distAlong);
-                        ctx.rotate(Math.atan2(ny, nx));
-                        ctx.scale(0.32, 1);
-                        ctx.strokeStyle = theme.core;
-                        ctx.lineWidth = 4 * envelope;
+                        ctx.translate(x, 0);
+                        ctx.scale(0.28, 1);
                         ctx.beginPath();
-                        ctx.arc(0, 0, Math.max(1, beamWidth * 1.2), 0, Math.PI * 2);
+                        ctx.arc(0, 0, W * 1.15, 0, Math.PI * 2);
                         ctx.stroke();
                         ctx.restore();
                     }
                 }
-
-                this.drawEnergySphere(ctx, originX, originY, envelope, 1.35, theme, k);
-                this.drawSpeedLines(ctx, canvasW, canvasH, originX, originY, envelope, theme);
+                if (len < maxLen) { // the leading edge while the beam is still travelling
+                    this.glow(ctx, len, 0, W * 2.4, theme.inner, 0.7);
+                    this.glow(ctx, len, 0, W * 1.0, theme.core, 0.9);
+                }
                 ctx.restore();
             }
 
-            drawSpeedLines(ctx, w, h, cx, cy, alpha, theme) {
+            // Wave beam fired straight at the camera
+            drawHeadOn(ctx, x, y, R, theme, t, env, width) {
+                if (R <= 1) return;
+                const ss = this.sizeScale;
                 ctx.save();
                 ctx.globalCompositeOperation = 'lighter';
-                ctx.strokeStyle = theme.spark;
-                ctx.globalAlpha = 0.45 * alpha;
-                const maxDim = Math.hypot(w, h);
-                const lineCount = 36;
-                for (let i = 0; i < lineCount; i++) {
-                    const angle = (i / lineCount) * Math.PI * 2 + Math.sin(this.time + i) * 0.04;
-                    const innerR = maxDim * (0.32 + (i % 3) * 0.06);
-                    const outerR = maxDim * 0.95;
-                    ctx.lineWidth = 1.5 + (i % 3) * 1.5;
+                this.glow(ctx, x, y, R * 1.8, theme.outer, 0.3 * env);
+                this.noisyCircle(ctx, x, y, R, t * 1.3, 0.1, 72);
+                const g = ctx.createRadialGradient(x, y, 0, x, y, R * 1.15);
+                g.addColorStop(0, theme.core);
+                g.addColorStop(0.16, theme.core);
+                g.addColorStop(0.38, hexA(theme.inner, 0.85));
+                g.addColorStop(0.7, hexA(theme.outer, 0.5));
+                g.addColorStop(1, hexA(theme.outer, 0));
+                ctx.fillStyle = g;
+                ctx.fill();
+                ctx.strokeStyle = theme.core;
+                for (let i = 0; i < 4; i++) {
+                    const phase = (t * 1.1 + i * 0.25) % 1;
+                    ctx.globalAlpha = (1 - phase) * 0.6 * env;
+                    ctx.lineWidth = (1 - phase) * 10 * ss;
                     ctx.beginPath();
-                    ctx.moveTo(cx + Math.cos(angle) * innerR, cy + Math.sin(angle) * innerR);
-                    ctx.lineTo(cx + Math.cos(angle) * outerR, cy + Math.sin(angle) * outerR);
+                    ctx.arc(x, y, R * (0.2 + phase * 1.1), 0, Math.PI * 2);
                     ctx.stroke();
+                }
+                ctx.restore();
+                this.drawFlare(ctx, x, y, env, width * 1.2, theme);
+            }
+
+            // Finger beam fired straight at the camera: a piercing star
+            drawPierce(ctx, x, y, size, theme, t, env) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                this.glow(ctx, x, y, size * 6, theme.outer, 0.5 * env);
+                this.glow(ctx, x, y, size * 2, theme.inner, 0.95 * env);
+                this.glow(ctx, x, y, size * 0.9, theme.core, 1);
+                this.drawStar(ctx, x, y, size * 14 * env, size * 0.45, t * 2, 4, theme.core, 0.95);
+                this.drawStar(ctx, x, y, size * 7 * env, size * 0.3, t * 2 + Math.PI / 4, 4, theme.inner, 0.8);
+                ctx.restore();
+            }
+
+            // ---- thrown ki blasts ----
+            spawnBlast(x, y, dir, power, theme) {
+                const ss = this.sizeScale;
+                this.blasts.push({
+                    x, y, dx: dir ? dir.x : 0, dy: dir ? dir.y : 0, headOn: !dir,
+                    r: (14 + power * 20) * ss, speed: (1300 + power * 600) * ss,
+                    power, theme, age: 0, trail: [], seed: Math.random() * 100
+                });
+                this.spawnSparks(x, y, dir ? dir.x : 0, dir ? dir.y : -1, dir ? 1.2 : Math.PI * 2, 18, 200, 700, theme, 3);
+            }
+
+            explode(x, y, R, theme, power, headOn) {
+                this.flash(headOn ? 0.9 : 0.4, theme.spark);
+                this.kick(headOn ? 22 : 8);
+                this.addShockwave(x, y, R * (headOn ? 6 : 3), theme);
+                this.spawnSparks(x, y, 1, 0, Math.PI * 2, 70, 300, 1100, theme, 1.6);
+                if (this.onBoom) this.onBoom(power, headOn);
+            }
+
+            updateBlasts(ctx, dt, t, w, h) {
+                for (let i = this.blasts.length - 1; i >= 0; i--) {
+                    const b = this.blasts[i];
+                    b.age += dt;
+                    if (b.headOn) {
+                        const p = b.age / 0.45; // flies at the lens and grows until it hits
+                        this.drawBall(ctx, b.x, b.y, b.r * (1 + p * p * 10), b.theme, t + b.seed, 1);
+                        if (p >= 1) {
+                            this.explode(b.x, b.y, b.r * 3, b.theme, b.power, true);
+                            this.blasts.splice(i, 1);
+                        }
+                        continue;
+                    }
+                    b.x += b.dx * b.speed * dt;
+                    b.y += b.dy * b.speed * dt;
+                    b.trail.push(b.x, b.y);
+                    if (b.trail.length > 28) b.trail.splice(0, 2);
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    const n = b.trail.length / 2;
+                    for (let j = 0; j < n - 1; j++) {
+                        const f = j / n;
+                        this.glow(ctx, b.trail[j * 2], b.trail[j * 2 + 1], b.r * (0.5 + 0.7 * f), b.theme.inner, 0.3 * f);
+                    }
+                    ctx.restore();
+                    this.drawBall(ctx, b.x, b.y, b.r, b.theme, t + b.seed, 1);
+                    if (Math.random() < dt * 40) this.spawnSparks(b.x, b.y, -b.dx, -b.dy, 0.9, 1, 60, 220, b.theme, 2.5);
+                    const m = b.r * 4;
+                    if (b.x < -m || b.y < -m || b.x > w + m || b.y > h + m) this.blasts.splice(i, 1);
+                }
+            }
+
+            // Soft light on the hands while they hold energy
+            drawHandAura(ctx, hands, toCanvas, handPx, theme, intensity) {
+                if (!hands || intensity <= 0.02) return;
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                for (const h of hands) {
+                    const p = toCanvas(h.palm);
+                    this.glow(ctx, p.x, p.y, handPx * h.size * 1.4, theme.inner, 0.22 * intensity);
+                    for (const tip of h.tips) {
+                        const q = toCanvas(tip);
+                        this.glow(ctx, q.x, q.y, handPx * h.size * 0.45, theme.inner, 0.3 * intensity);
+                    }
                 }
                 ctx.restore();
             }
@@ -785,19 +1162,14 @@
             drawHandMesh(ctx, handsLandmarks, mapPointFn, theme) {
                 if (!handsLandmarks || handsLandmarks.length === 0) return;
                 const connections = [
-                    [0, 1], [1, 2], [2, 3], [3, 4],
-                    [0, 5], [5, 6], [6, 7], [7, 8],
-                    [5, 9], [9, 10], [10, 11], [11, 12],
-                    [9, 13], [13, 14], [14, 15], [15, 16],
+                    [0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8],
+                    [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16],
                     [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]
                 ];
                 ctx.save();
-                ctx.globalCompositeOperation = 'lighter';
-                ctx.strokeStyle = theme.inner;
+                ctx.strokeStyle = hexA(theme.inner, 0.8);
                 ctx.fillStyle = theme.core;
-                ctx.shadowColor = theme.outer;
-                ctx.shadowBlur = this.blur(8);
-                ctx.lineWidth = 1.8;
+                ctx.lineWidth = 1.5;
                 for (const landmarks of handsLandmarks) {
                     for (const [a, b] of connections) {
                         const p1 = mapPointFn(landmarks[a]);
@@ -818,52 +1190,220 @@
             }
         }
 
-        // 4. POSE & GESTURE STATE MACHINE (IDLE -> CHARGING -> FIRING)
+        // ---------------------------------------------------------------- 4. hand reading
+        // One-Euro filter: smooth when still, responsive when moving fast (no lag on a quick flick).
+        class OneEuro {
+            constructor(minCutoff, beta, dCutoff) {
+                this.minCutoff = minCutoff;
+                this.beta = beta;
+                this.dCutoff = dCutoff || 1;
+                this.reset();
+            }
+            reset() { this.x = null; this.dx = null; this.t = 0; }
+            static alpha(cutoff, dt) { return 1 / (1 + 1 / (2 * Math.PI * cutoff * dt)); }
+            filter(v, t) {
+                if (!this.x) {
+                    this.x = v.slice();
+                    this.dx = v.map(() => 0);
+                    this.t = t;
+                    return this.x.slice();
+                }
+                const dt = Math.max(1e-3, t - this.t);
+                this.t = t;
+                const ad = OneEuro.alpha(this.dCutoff, dt);
+                let speed = 0;
+                for (let i = 0; i < v.length; i++) {
+                    this.dx[i] += ad * ((v[i] - this.x[i]) / dt - this.dx[i]);
+                    speed += this.dx[i] * this.dx[i];
+                }
+                const a = OneEuro.alpha(this.minCutoff + this.beta * Math.sqrt(speed), dt);
+                for (let i = 0; i < v.length; i++) this.x[i] += a * (v[i] - this.x[i]);
+                return this.x.slice();
+            }
+        }
+
+        class HandReader {
+            constructor() {
+                this.fCenter = new OneEuro(1.6, 6);
+                this.fTip = new OneEuro(2.0, 8);
+                this.fPalm = new OneEuro(1.6, 6);
+                this.fIndexDir = new OneEuro(1.4, 3);
+                this.fSize = new OneEuro(1.5, 4);
+                this.prev = null;
+                this.lastT = 0;
+            }
+
+            reset() {
+                [this.fCenter, this.fTip, this.fPalm, this.fIndexDir, this.fSize].forEach((f) => f.reset());
+                this.prev = null;
+            }
+
+            // One hand. 2D points are 0..1 of the video (already mirrored for the webcam);
+            // 3D directions use MediaPipe's real-world landmarks (metres), so angles are true.
+            measure(lm, wl, mirrored, aspect) {
+                const P = (i) => ({ x: mirrored ? 1 - lm[i].x : lm[i].x, y: lm[i].y });
+                const W = [];
+                for (let i = 0; i < 21; i++) {
+                    W.push(wl
+                        ? { x: mirrored ? -wl[i].x : wl[i].x, y: wl[i].y, z: wl[i].z }
+                        : { x: (mirrored ? 1 - lm[i].x : lm[i].x) * aspect, y: lm[i].y, z: (lm[i].z || 0) * aspect });
+                }
+                // A finger is straight when its tip is well past its middle joint, measured from the wrist
+                const ratio = (pip, tip) => dist3(W[0], W[tip]) / Math.max(1e-6, dist3(W[0], W[pip]));
+                const ratios = [ratio(6, 8), ratio(10, 12), ratio(14, 16), ratio(18, 20)];
+                const ext = ratios.map((r) => r > 1.15);
+                const extCount = ext.filter(Boolean).length;
+                const pts = [0, 5, 9, 17].map(P);
+                const palm = { x: pts.reduce((s, p) => s + p.x, 0) / 4, y: pts.reduce((s, p) => s + p.y, 0) / 4 };
+                return {
+                    palm,
+                    wrist: P(0),
+                    tip: P(8),
+                    tips: [4, 8, 12, 16, 20].map(P),
+                    size: dist2(P(0), P(9)),
+                    ext,
+                    extCount,
+                    curled: !ext[1],
+                    open: extCount >= 4 || (extCount >= 3 && ext[0] && ext[1]),
+                    pointing: ratios[0] > 1.2 && ratios[1] < 1.05 && ratios[2] < 1.05 && ratios[3] < 1.1,
+                    handDir: norm3(ext[1] ? sub3(W[12], W[0]) : sub3(W[9], W[0])),
+                    indexDir: norm3(sub3(W[8], W[5])),
+                    normal: norm3(cross3(sub3(W[5], W[0]), sub3(W[17], W[0])))
+                };
+            }
+
+            read(lms, worlds, mirrored, aspect, t) {
+                if (!lms || !lms.length) return null;
+                if (this.lastT && t - this.lastT > 0.6) this.reset(); // hands were gone a while: start fresh
+                this.lastT = t;
+                const hands = lms.slice(0, 2).map((lm, i) => this.measure(lm, worlds && worlds[i], mirrored, aspect));
+                const n = hands.length;
+                const avg = (key) => ({
+                    x: hands.reduce((s, h) => s + h[key].x, 0) / n,
+                    y: hands.reduce((s, h) => s + h[key].y, 0) / n
+                });
+                const rawCenter = avg('palm');
+                let palmDistance = 1;
+                let wristDistance = 1;
+                if (n >= 2) {
+                    palmDistance = dist2(hands[0].palm, hands[1].palm);
+                    wristDistance = dist2(hands[0].wrist, hands[1].wrist);
+                }
+                const biggest = (list) => list.sort((a, b) => b.size - a.size)[0] || null;
+                const pointing = biggest(hands.filter((h) => h.pointing));
+                const open = biggest(hands.filter((h) => h.open));
+
+                const c = this.fCenter.filter([rawCenter.x, rawCenter.y], t);
+                const tip = pointing ? this.fTip.filter([pointing.tip.x, pointing.tip.y], t) : null;
+                const palm = open ? this.fPalm.filter([open.palm.x, open.palm.y], t) : null;
+                const iDir = pointing ? this.fIndexDir.filter([pointing.indexDir.x, pointing.indexDir.y, pointing.indexDir.z], t) : null;
+                const size = this.fSize.filter([hands.reduce((s, h) => s + h.size, 0) / n], t)[0];
+
+                const prev = this.prev;
+                const dt = prev ? t - prev.t : 0;
+                const ok = prev && dt > 0 && dt < 0.3;
+                const vel = (a, b) => (ok && a && b ? { x: (a[0] - b[0]) / dt, y: (a[1] - b[1]) / dt } : { x: 0, y: 0 });
+                const data = {
+                    t, aspect, hands, handCount: n,
+                    center: { x: c[0], y: c[1] },
+                    palmDistance, wristDistance,
+                    avgSize: size,
+                    isCurledCup: hands.some((h) => h.curled),
+                    pointing, open,
+                    tip: tip && { x: tip[0], y: tip[1] },
+                    palm: palm && { x: palm[0], y: palm[1] },
+                    indexDir: iDir && norm3({ x: iDir[0], y: iDir[1], z: iDir[2] }),
+                    centerVel: vel(c, prev && prev.raw.c),
+                    tipVel: vel(tip, prev && prev.raw.tip),
+                    palmVel: vel(palm, prev && prev.raw.palm),
+                    sizeRate: ok ? (size - prev.avgSize) / dt / Math.max(0.03, size) : 0,
+                    raw: { c, tip, palm }
+                };
+                this.prev = data;
+                return data;
+            }
+        }
+
+        // ---------------------------------------------------------------- 5. gestures
         class GestureEngine {
             constructor() {
-                this.state = 'IDLE';
-                this.chargeLevel = 0;
-                this.fireProgress = 0;
-                this.sensitivity = 1.0;
-                this.focalNorm = { x: 0.5, y: 0.5 };
-                this.chargeAnchorNorm = { x: 0.5, y: 0.5 };
-                this.prevFocalNorm = { x: 0.5, y: 0.5 };
-                this.aimVec = { x: 0, y: 0 };
-                this.handScale = 0.12;
-                this.chargeBaselineScale = 0.12;
-                this.noHandsTime = 0;
-                this.manualCharging = false;
-                this.justFired = false;
-            }
-
-            fire() {
-                this.state = 'FIRING';
-                this.fireProgress = 0;
-                this.justFired = true;
-            }
-
-            // Hold released (button, Space, or mouse/touch). Returns true if a beam fired.
-            releaseManual() {
-                if (!this.manualCharging) return false;
-                this.manualCharging = false;
-                if (this.state === 'FIRING') return false;
-                if (this.chargeLevel < 0.3) this.chargeLevel = 0.85; // a quick tap still gives a proper blast
-                this.fire();
-                return true;
-            }
-
-            cancelManual() {
-                this.manualCharging = false;
+                this.move = 'wave';
+                this.sensitivity = 1;
+                this.origin = { x: 0.5, y: 0.5 };
+                this.reset();
             }
 
             reset() {
                 this.state = 'IDLE';
                 this.chargeLevel = 0;
-                this.fireProgress = 0;
+                this.fireTime = 0;
+                this.fireDuration = 1;
+                this.cooldown = 0;
                 this.manualCharging = false;
                 this.justFired = false;
+                this.anchor = { x: this.origin.x, y: this.origin.y };
+                this.baseSize = 0.12;
+                this.aim = { x: 0, y: 0, z: -1 };
+                this.headOn = true;
                 this.noHandsTime = 0;
+                this.settle = 0;
+                this.power = 0;
             }
+
+            setMove(move) {
+                if (!MOVES[move]) return;
+                this.move = move;
+                this.reset();
+            }
+
+            get fireProgress() {
+                return this.state === 'FIRING' ? Math.min(1, this.fireTime / this.fireDuration) : 0;
+            }
+
+            fire() {
+                this.state = 'FIRING';
+                this.fireTime = 0;
+                this.fireDuration = MOVES[this.move].duration;
+                this.justFired = true;
+                this.settle = 0.18;
+                this.power = Math.max(0.3, this.chargeLevel);
+            }
+
+            // aim: 3D direction, x right, y down, z negative = toward the camera
+            setAim(v) {
+                const a = norm3(v);
+                this.aim = a;
+                this.headOn = a.z < -0.8 || Math.hypot(a.x, a.y) < 0.2;
+            }
+
+            // Ease toward a new direction; head-on switches with a margin so it can't flicker
+            steerAim(v, amount) {
+                const t = norm3(v);
+                this.aim = norm3({
+                    x: this.aim.x + (t.x - this.aim.x) * amount,
+                    y: this.aim.y + (t.y - this.aim.y) * amount,
+                    z: this.aim.z + (t.z - this.aim.z) * amount
+                });
+                const flat = Math.hypot(this.aim.x, this.aim.y);
+                this.headOn = this.headOn ? (this.aim.z < -0.6 || flat < 0.3) : (this.aim.z < -0.8 || flat < 0.2);
+            }
+
+            screenDir() {
+                if (this.headOn) return null;
+                const l = Math.hypot(this.aim.x, this.aim.y) || 1;
+                return { x: this.aim.x / l, y: this.aim.y / l };
+            }
+
+            releaseManual() {
+                if (!this.manualCharging) return false;
+                this.manualCharging = false;
+                if (this.state === 'FIRING') return false;
+                if (this.chargeLevel < 0.3) this.chargeLevel = this.move === 'blast' ? 0.45 : 0.85;
+                this.fire();
+                return true;
+            }
+
+            cancelManual() { this.manualCharging = false; }
 
             result() {
                 const justFired = this.justFired;
@@ -871,169 +1411,187 @@
                 return { state: this.state, chargeLevel: this.chargeLevel, justFired };
             }
 
-            // k = this frame's length in 60 fps frames (1 at 60 Hz, 0.5 at 120 Hz)
-            update(multiHandLandmarks, isMirrored, k) {
-                const hasHands = multiHandLandmarks && multiHandLandmarks.length > 0;
+            follow(p, a) {
+                if (!p) return;
+                this.origin.x += (p.x - this.origin.x) * a;
+                this.origin.y += (p.y - this.origin.y) * a;
+            }
 
-                // A beam in flight always finishes; presses during it wait their turn.
+            // Where the wave beam should go: along the fingers. With the classic heel-to-heel pose
+            // (one hand's fingers up, the other's down) the fingers cancel out, so use the palms instead.
+            waveAim(d, camThrust) {
+                const thrust = { x: (d.center.x - this.anchor.x) * d.aspect, y: d.center.y - this.anchor.y, z: 0 };
+                const tl = Math.hypot(thrust.x, thrust.y);
+                const toCamera = { x: 0, y: 0, z: -1 };
+                if (d.hands.length >= 2) {
+                    const [a, b] = d.hands;
+                    if (a.curled && b.curled) return camThrust ? toCamera : (tl > 0.04 ? thrust : null);
+                    const sum = add3(a.handDir, b.handDir);
+                    if (len3(sum) > 1.2) return sum;
+                    let m = b.normal;
+                    if (dot3(a.normal, m) < 0) m = { x: -m.x, y: -m.y, z: -m.z };
+                    let n = norm3(add3(a.normal, m));
+                    if (Math.abs(n.z) > 0.7 || camThrust) return toCamera;
+                    const ref = tl > 0.04 ? thrust : { x: d.center.x - 0.5, y: 0 };
+                    if (n.x * ref.x + n.y * ref.y < 0) n = { x: -n.x, y: -n.y, z: n.z };
+                    return { x: n.x, y: n.y, z: -Math.abs(n.z) };
+                }
+                const h = d.hands[0];
+                if (!h.curled) return h.handDir;
+                if (camThrust) return toCamera;
+                return tl > 0.04 ? thrust : null;
+            }
+
+            update(d, k, dt) {
+                const cfg = MOVES[this.move];
+                if (this.cooldown > 0) this.cooldown = Math.max(0, this.cooldown - dt);
+
+                // A shot in progress always finishes; it can be steered but not interrupted.
                 if (this.state === 'FIRING') {
-                    this.fireProgress += (k / 60) / FIRE_DURATION;
-                    if (hasHands) {
-                        const info = this.extractHandsMetrics(multiHandLandmarks, isMirrored);
-                        const a = ease(0.35, k);
-                        this.focalNorm.x += (info.center.x - this.focalNorm.x) * a;
-                        this.focalNorm.y += (info.center.y - this.focalNorm.y) * a;
-                        const thrustDx = (this.focalNorm.x - this.chargeAnchorNorm.x) * 4.5;
-                        const thrustDy = (this.focalNorm.y - this.chargeAnchorNorm.y) * 4.5;
-                        this.aimVec = Math.hypot(thrustDx, thrustDy) > 0.35 ? { x: thrustDx, y: thrustDy } : info.aimVec;
-                    }
-                    if (this.fireProgress >= 1.0) {
+                    this.fireTime += dt;
+                    this.settle -= dt;
+                    if (d) this.trackWhileFiring(d, k);
+                    if (this.fireTime >= this.fireDuration) {
                         this.state = 'IDLE';
                         this.chargeLevel = 0;
-                        this.fireProgress = 0;
+                        this.cooldown = cfg.cooldown;
                     }
                     return this.result();
                 }
 
-                // Manual hold (button, Space bar, or mouse/touch): charges up, then holds
-                // at full power until you let go, so there's time to aim.
+                // Holding the button, Space or the stage: charge, then wait at full power for the release
                 if (this.manualCharging) {
                     this.state = 'CHARGING';
-                    this.chargeLevel = Math.min(1.0, this.chargeLevel + 0.025 * k);
+                    this.chargeLevel = Math.min(1, this.chargeLevel + cfg.manualRate * dt);
+                    if (d) this.trackManual(d, k);
                     return this.result();
                 }
 
-                if (!hasHands) {
-                    this.noHandsTime += k / 60;
-                    if (this.noHandsTime > 0.3) {
-                        this.chargeLevel = Math.max(0, this.chargeLevel - 0.035 * k);
-                        if (this.chargeLevel === 0) this.state = 'IDLE';
-                    }
+                if (!d) {
+                    this.noHandsTime += dt;
+                    if (this.noHandsTime > 0.3) this.drain(2.1 * dt);
                     return this.result();
                 }
-
                 this.noHandsTime = 0;
-                const metrics = this.extractHandsMetrics(multiHandLandmarks, isMirrored);
+                if (this.cooldown > 0) return this.result();
 
-                this.prevFocalNorm = { x: this.focalNorm.x, y: this.focalNorm.y };
-                const follow = ease(0.45, k);
-                this.focalNorm.x += (metrics.center.x - this.focalNorm.x) * follow;
-                this.focalNorm.y += (metrics.center.y - this.focalNorm.y) * follow;
-                // Movement per 60 fps frame, so the thresholds mean the same thing at any refresh rate
-                const frameVelocity = Math.hypot(
-                    this.focalNorm.x - this.prevFocalNorm.x,
-                    this.focalNorm.y - this.prevFocalNorm.y
-                ) / Math.max(0.1, k);
-
-                this.aimVec = metrics.aimVec;
-                this.handScale = metrics.avgSize;
-
-                const chargeDistThreshold = 0.28 * this.sensitivity;
-                const isCuppedTwoHands = metrics.handCount >= 2 && metrics.palmDistance < chargeDistThreshold;
-                const isCuppedSingleHand = metrics.handCount === 1 && metrics.isCurledCup;
-
-                if (this.state === 'IDLE') {
-                    if (isCuppedTwoHands || isCuppedSingleHand) {
-                        this.state = 'CHARGING';
-                        this.chargeAnchorNorm = { x: this.focalNorm.x, y: this.focalNorm.y };
-                        this.chargeBaselineScale = metrics.avgSize;
-                        this.chargeLevel = Math.min(1.0, this.chargeLevel + 0.024 * this.sensitivity * k);
-                    }
-                    return this.result();
-                }
-
-                if (this.state === 'CHARGING') {
-                    const thrustDisplacement = Math.hypot(
-                        this.focalNorm.x - this.chargeAnchorNorm.x,
-                        this.focalNorm.y - this.chargeAnchorNorm.y
-                    );
-                    const scaleGrowthRatio = metrics.avgSize / Math.max(0.035, this.chargeBaselineScale);
-                    const flaredOpen = metrics.handCount >= 2 &&
-                        metrics.palmDistance >= chargeDistThreshold &&
-                        metrics.wristDistance < chargeDistThreshold * 1.65;
-                    const hasThrustMotion = (thrustDisplacement > (0.14 / this.sensitivity) && frameVelocity > 0.018) ||
-                        thrustDisplacement > (0.22 / this.sensitivity);
-                    const hasCameraThrust = scaleGrowthRatio > (1.20 / this.sensitivity);
-
-                    if (this.chargeLevel >= 0.22 && (hasThrustMotion || hasCameraThrust || flaredOpen)) {
-                        if (thrustDisplacement > 0.12) {
-                            this.aimVec = {
-                                x: (this.focalNorm.x - this.chargeAnchorNorm.x) * 4.5,
-                                y: (this.focalNorm.y - this.chargeAnchorNorm.y) * 4.5
-                            };
-                        }
-                        this.fire();
-                        return this.result();
-                    }
-
-                    if (isCuppedTwoHands || isCuppedSingleHand || frameVelocity < 0.025) {
-                        this.chargeLevel = Math.min(1.0, this.chargeLevel + 0.022 * this.sensitivity * k);
-                        const drift = ease(0.06, k);
-                        this.chargeAnchorNorm.x += (this.focalNorm.x - this.chargeAnchorNorm.x) * drift;
-                        this.chargeAnchorNorm.y += (this.focalNorm.y - this.chargeAnchorNorm.y) * drift;
-                    } else {
-                        this.chargeLevel = Math.max(0, this.chargeLevel - 0.025 * k);
-                        if (this.chargeLevel === 0) this.state = 'IDLE';
-                    }
-                }
+                if (this.move === 'wave') this.updateWave(d, k, dt);
+                else if (this.move === 'finger') this.updateFinger(d, k, dt);
+                else this.updateBlast(d, k, dt);
                 return this.result();
             }
 
-            extractHandsMetrics(multiHandLandmarks, isMirrored) {
-                const mapX = (x) => (isMirrored ? 1 - x : x);
-                const palms = [];
-                const wrists = [];
-                const tips = [];
-                const sizes = [];
-                let curledCount = 0;
+            drain(amount) {
+                this.chargeLevel = Math.max(0, this.chargeLevel - amount);
+                if (this.chargeLevel === 0) this.state = 'IDLE';
+            }
 
-                for (const lm of multiHandLandmarks) {
-                    const wrist = { x: mapX(lm[0].x), y: lm[0].y };
-                    const indexMcp = { x: mapX(lm[5].x), y: lm[5].y };
-                    const middleMcp = { x: mapX(lm[9].x), y: lm[9].y };
-                    const pinkyMcp = { x: mapX(lm[17].x), y: lm[17].y };
-                    const middleTip = { x: mapX(lm[12].x), y: lm[12].y };
-                    const palmCenter = {
-                        x: (wrist.x + indexMcp.x + middleMcp.x + pinkyMcp.x) / 4,
-                        y: (wrist.y + indexMcp.y + middleMcp.y + pinkyMcp.y) / 4
-                    };
-                    const handSize = Math.hypot(middleMcp.x - wrist.x, middleMcp.y - wrist.y);
-                    const tipToWrist = Math.hypot(middleTip.x - wrist.x, middleTip.y - wrist.y);
-                    if (tipToWrist < handSize * 1.85) curledCount++;
-                    palms.push(palmCenter);
-                    wrists.push(wrist);
-                    tips.push(middleTip);
-                    sizes.push(handSize);
+            trackWhileFiring(d, k) {
+                const quick = this.settle > 0; // the first moment: let the aim settle as the hands open
+                if (this.move === 'wave') {
+                    this.follow(d.center, ease(0.2, k));
+                    const target = this.waveAim(d, false);
+                    if (target) this.steerAim(target, ease(quick ? 0.35 : 0.06, k));
+                } else if (this.move === 'finger' && d.pointing) {
+                    this.follow(d.tip, ease(0.5, k));
+                    this.steerAim(d.indexDir, ease(quick ? 0.5 : 0.25, k));
                 }
+            }
 
-                const avg = (arr, key) => arr.reduce((s, p) => s + p[key], 0) / arr.length;
-                const center = { x: avg(palms, 'x'), y: avg(palms, 'y') };
-                const avgWrist = { x: avg(wrists, 'x'), y: avg(wrists, 'y') };
-                const avgTip = { x: avg(tips, 'x'), y: avg(tips, 'y') };
-                const aimVec = { x: (avgTip.x - avgWrist.x) * 3.5, y: (avgTip.y - avgWrist.y) * 3.5 };
-
-                let palmDistance = 1.0;
-                let wristDistance = 1.0;
-                if (palms.length >= 2) {
-                    palmDistance = Math.hypot(palms[0].x - palms[1].x, palms[0].y - palms[1].y);
-                    wristDistance = Math.hypot(wrists[0].x - wrists[1].x, wrists[0].y - wrists[1].y);
+            trackManual(d, k) {
+                if (this.move === 'finger' && d.pointing) {
+                    this.follow(d.tip, ease(0.5, k));
+                    this.steerAim(d.indexDir, ease(0.3, k));
+                } else if (this.move === 'blast' && d.open) {
+                    this.follow(d.palm, ease(0.45, k));
+                } else {
+                    this.follow(d.center, ease(0.45, k));
+                    const target = this.move === 'wave' ? this.waveAim(d, false) : null;
+                    if (target) this.steerAim(target, ease(0.15, k));
                 }
+            }
 
-                return {
-                    handCount: palms.length,
-                    center,
-                    aimVec,
-                    palmDistance,
-                    wristDistance,
-                    avgSize: sizes.reduce((a, b) => a + b, 0) / sizes.length,
-                    isCurledCup: curledCount > 0
-                };
+            updateWave(d, k, dt) {
+                const s = this.sensitivity;
+                const thr = 0.28 * s;
+                const cupped = (d.handCount >= 2 && d.palmDistance < thr) || (d.handCount === 1 && d.isCurledCup);
+                this.follow(d.center, ease(0.45, k));
+                const speed = Math.hypot(d.centerVel.x, d.centerVel.y);
+
+                if (this.state === 'IDLE') {
+                    if (cupped) {
+                        this.state = 'CHARGING';
+                        this.anchor = { x: d.center.x, y: d.center.y };
+                        this.baseSize = d.avgSize;
+                        this.chargeLevel = Math.min(1, this.chargeLevel + 1.44 * s * dt);
+                    }
+                    return;
+                }
+                const disp = dist2(d.center, this.anchor);
+                const growth = d.avgSize / Math.max(0.035, this.baseSize);
+                const flared = d.handCount >= 2 && d.palmDistance >= thr && d.wristDistance < thr * 1.65;
+                const thrust = (disp > 0.14 / s && speed > 1.08) || disp > 0.22 / s;
+                const camThrust = growth > 1.2 / s;
+                if (this.chargeLevel >= 0.22 && (thrust || camThrust || flared)) {
+                    this.setAim(this.waveAim(d, camThrust) || { x: 0, y: 0, z: -1 });
+                    this.fire();
+                    return;
+                }
+                if (cupped || speed < 1.5) {
+                    this.chargeLevel = Math.min(1, this.chargeLevel + 1.32 * s * dt);
+                    const drift = ease(0.06, k);
+                    this.anchor.x += (d.center.x - this.anchor.x) * drift;
+                    this.anchor.y += (d.center.y - this.anchor.y) * drift;
+                } else {
+                    this.drain(1.5 * dt);
+                }
+            }
+
+            updateFinger(d, k, dt) {
+                if (!d.pointing || !d.tip) {
+                    this.drain(3 * dt);
+                    return;
+                }
+                this.follow(d.tip, ease(0.6, k));
+                if (this.state !== 'CHARGING') this.setAim(d.indexDir);
+                else this.steerAim(d.indexDir, ease(0.35, k));
+                this.state = 'CHARGING';
+                this.chargeLevel = Math.min(1, this.chargeLevel + 1.7 * this.sensitivity * dt);
+                const flick = Math.hypot(d.tipVel.x * d.aspect, d.tipVel.y) > 1.4 / this.sensitivity;
+                if (this.chargeLevel >= 1 || (this.chargeLevel >= 0.35 && flick)) {
+                    this.steerAim(d.indexDir, 1);
+                    this.fire();
+                }
+            }
+
+            updateBlast(d, k, dt) {
+                if (!d.open || !d.palm) {
+                    this.drain(3 * dt);
+                    return;
+                }
+                this.follow(d.palm, ease(0.5, k));
+                this.state = 'CHARGING';
+                this.chargeLevel = Math.min(1, this.chargeLevel + 2.6 * this.sensitivity * dt);
+                if (this.chargeLevel < 0.3) return;
+                const s = this.sensitivity;
+                const vx = d.palmVel.x * d.aspect;
+                const vy = d.palmVel.y;
+                const speed = Math.hypot(vx, vy);
+                if (d.sizeRate > 1.8 / s && d.sizeRate * 0.6 > speed) {
+                    this.setAim({ x: 0, y: 0, z: -1 }); // pushed at the camera
+                    this.fire();
+                } else if (speed > 1.1 / s) {
+                    this.setAim({ x: vx, y: vy, z: 0 }); // thrown the way the palm moved
+                    this.fire();
+                }
             }
         }
 
-        // 5. MAIN APP
+        // ---------------------------------------------------------------- 6. the app
         const BTN_ACTIVE = 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25';
         const BTN_IDLE = 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700';
+        const MOVE_ACTIVE = 'bg-cyan-500 text-slate-950';
+        const MOVE_IDLE = 'text-slate-300 hover:bg-slate-700 hover:text-white';
         const PLAY_PATH = 'M8 5v14l11-7z';
         const PAUSE_PATH = 'M6 5h4v14H6zM14 5h4v14h-4z';
 
@@ -1050,11 +1608,17 @@
                 this.sound = new SoundEngine();
                 this.vfx = new VFXRenderer();
                 this.gesture = new GestureEngine();
+                this.reader = new HandReader();
+                this.vfx.onBoom = (power) => this.sound.boom(power);
 
-                this.mode = 'DEMO'; // 'WEBCAM' | 'UPLOAD' | 'DEMO'
+                this.mode = 'DEMO';
                 this.themeKey = 'blue';
-                this.showMesh = true;
+                this.showMesh = false;
                 this.latestLandmarks = [];
+                this.latestWorld = null;
+                this.landmarkSeq = 0;
+                this.readSeq = -1;
+                this.handData = null;
                 this.hands = null;
                 this.handsPromise = null;
                 this.aiReady = false;
@@ -1070,7 +1634,8 @@
                 this.dpr = 1;
                 this.pendingResize = false;
                 this.lastFrame = 0;
-                this.scaleCap = 2;          // drops to 1.5 or 1 if this device can't keep up
+                this.clock = 0;
+                this.scaleCap = 2;
                 this.perf = { frames: 0, time: 0, startedAt: performance.now() };
                 this.drawRect = { x: 0, y: 0, w: 320, h: 240 };
                 this.held = { button: false, key: false, pointer: false };
@@ -1080,6 +1645,7 @@
                 this.initCanvasResize();
                 this.bindEvents();
                 this.updateModeButtons();
+                this.setMove('wave', true);
                 this.startRenderLoop();
             }
 
@@ -1103,50 +1669,61 @@
                 document.getElementById('trackerStatusText').textContent = text;
             }
 
-            // Sharp on high-DPI screens; even pixel sizes so MP4 encoders accept the recording.
+            setMove(move, quiet) {
+                if (!MOVES[move]) return;
+                this.gesture.setMove(move);
+                this.endHold('button', false);
+                this.endHold('key', false);
+                this.endHold('pointer', false);
+                this.demo.dragging = false;
+                this.sound.silenceAll();
+                this.hud.state = '';
+                document.querySelectorAll('.move-btn').forEach((b) => {
+                    const on = b.dataset.move === move;
+                    b.className = `move-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${on ? MOVE_ACTIVE : MOVE_IDLE}`;
+                    b.setAttribute('aria-pressed', String(on));
+                });
+                const steps = document.getElementById('howToSteps');
+                if (steps) {
+                    steps.innerHTML = HOW_TO[move].map((s, i) => `<div>${i + 1}. ${s}</div>`).join('') +
+                        '<div>3. No hands found? <strong class="text-white">Hold the button</strong> or the <strong class="text-white">Space bar</strong>.</div>';
+                }
+                if (!quiet) this.showToast(`${MOVES[move].name}: ${HOW_TO[move][0].replace(/<[^>]+>/g, '')}`);
+            }
+
             initCanvasResize() {
                 const resize = () => {
                     if (this.isRecording) {
-                        this.pendingResize = true; // changing size mid-recording breaks some encoders
+                        this.pendingResize = true;
                         return;
                     }
                     const rect = this.stageContainer.getBoundingClientRect();
                     this.cssW = Math.max(320, Math.floor(rect.width));
                     this.cssH = Math.max(240, Math.floor(rect.height));
                     this.dpr = Math.min(this.scaleCap, window.devicePixelRatio || 1);
-                    this.vfx.dpr = this.dpr;
                     this.canvas.width = Math.round((this.cssW * this.dpr) / 2) * 2;
                     this.canvas.height = Math.round((this.cssH * this.dpr) / 2) * 2;
                 };
                 this.resize = resize;
                 resize();
-                if (typeof ResizeObserver !== 'undefined') {
-                    new ResizeObserver(resize).observe(this.stageContainer);
-                } else {
-                    window.addEventListener('resize', resize);
-                }
+                if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(this.stageContainer);
+                else window.addEventListener('resize', resize);
             }
 
-            // MediaPipe Hands is only downloaded when a camera or video is chosen.
             ensureHandTracking() {
                 if (this.aiReady) return Promise.resolve(true);
                 if (this.handsPromise) return this.handsPromise;
                 this.handsPromise = (async () => {
                     this.setTracker('loading', 'Loading hand tracking…');
                     try {
-                        if (typeof window.Hands === 'undefined') {
-                            await loadScript(MEDIAPIPE_BASE + 'hands.js', 20000);
-                        }
+                        if (typeof window.Hands === 'undefined') await loadScript(MEDIAPIPE_BASE + 'hands.js', 20000);
                         if (typeof window.Hands === 'undefined') throw new Error('MediaPipe Hands did not load');
                         const hands = new window.Hands({ locateFile: (file) => MEDIAPIPE_BASE + file });
-                        hands.setOptions({
-                            maxNumHands: 2,
-                            modelComplexity: 1,
-                            minDetectionConfidence: 0.55,
-                            minTrackingConfidence: 0.5
-                        });
+                        hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.55, minTrackingConfidence: 0.5 });
                         hands.onResults((results) => {
                             this.latestLandmarks = results.multiHandLandmarks || [];
+                            this.latestWorld = results.multiHandWorldLandmarks || null;
+                            this.landmarkSeq++;
                             this.isProcessingAI = false;
                         });
                         if (typeof hands.initialize === 'function') {
@@ -1162,7 +1739,7 @@
                     } catch (err) {
                         console.warn('Hand tracking unavailable:', err);
                         this.aiReady = false;
-                        this.handsPromise = null; // let a later camera/video pick try again
+                        this.handsPromise = null;
                         this.setTracker('failed', 'No hand tracking • use Hold to Charge or Space');
                         this.showToast("Hand tracking couldn't load (offline or blocked). You can still fire with HOLD TO CHARGE or the Space bar.");
                         return false;
@@ -1188,7 +1765,7 @@
                     this.webcamVideo.srcObject = stream;
                     await this.webcamVideo.play();
                     this.switchMode('WEBCAM');
-                    this.showToast('Camera on. Cup both hands together to charge, then push them forward to fire.');
+                    this.showToast(`Camera on. ${HOW_TO[this.gesture.move][0].replace(/<[^>]+>/g, '')}`);
                     this.ensureHandTracking();
                 } catch (err) {
                     const name = err && err.name;
@@ -1220,10 +1797,8 @@
                     this.showToast("That doesn't look like a video. Try MP4, MOV or WebM.");
                     return;
                 }
-                // Still inside the file-picker's gesture: start audio and route the video's sound
                 this.sound.init();
                 this.sound.attachVideo(this.uploadedVideo);
-
                 this.dismissWelcomeOverlay();
                 this.stopWebcamStream();
                 if (this.uploadedVideoUrl) URL.revokeObjectURL(this.uploadedVideoUrl);
@@ -1232,11 +1807,10 @@
                 this.uploadedVideo.loop = true;
                 this.uploadedVideo.muted = false;
                 this.uploadedVideo.load();
-
                 try {
                     await this.uploadedVideo.play();
                 } catch (err) {
-                    this.uploadedVideo.muted = true; // autoplay with sound refused; play silently
+                    this.uploadedVideo.muted = true;
                     try {
                         await this.uploadedVideo.play();
                     } catch (err2) {
@@ -1244,7 +1818,6 @@
                         return;
                     }
                 }
-
                 this.switchMode('UPLOAD');
                 document.getElementById('videoPlaybackControls').classList.remove('hidden');
                 const shortName = file.name.length > 40 ? file.name.slice(0, 37) + '…' : file.name;
@@ -1257,20 +1830,23 @@
                 this.stopWebcamStream();
                 this.stopVideoPlayback();
                 this.switchMode('DEMO');
-                this.showToast('Press and hold on the stage to charge. Drag to aim, let go to fire.');
+                this.showToast(this.gesture.move === 'blast'
+                    ? 'Tap the stage to throw a ki blast. Hold for a bigger one, drag to aim.'
+                    : 'Press and hold on the stage to charge. Drag to aim, let go to fire.');
             }
 
             switchMode(mode) {
                 this.mode = mode;
                 this.latestLandmarks = [];
+                this.latestWorld = null;
+                this.handData = null;
+                this.reader.reset();
                 this.isProcessingAI = false;
                 this.gesture.reset();
                 this.vfx.clear();
                 this.sound.silenceAll();
                 this.demo.dragging = false;
-                if (mode === 'DEMO' && !this.aiReady && !this.handsPromise) {
-                    this.setTracker('idle', 'Mouse / touch mode');
-                }
+                if (mode === 'DEMO' && !this.aiReady && !this.handsPromise) this.setTracker('idle', 'Mouse / touch mode');
                 this.updateModeButtons();
             }
 
@@ -1287,16 +1863,10 @@
             pickRecorderFormat() {
                 if (typeof MediaRecorder === 'undefined') return null;
                 const candidates = [
-                    'video/mp4;codecs=avc1,mp4a.40.2',
-                    'video/mp4;codecs=avc1',
-                    'video/mp4',
-                    'video/webm;codecs=vp9,opus',
-                    'video/webm;codecs=vp8,opus',
-                    'video/webm'
+                    'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4',
+                    'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'
                 ];
-                for (const mime of candidates) {
-                    if (MediaRecorder.isTypeSupported(mime)) return mime;
-                }
+                for (const mime of candidates) if (MediaRecorder.isTypeSupported(mime)) return mime;
                 return '';
             }
 
@@ -1316,16 +1886,14 @@
                     const stream = this.canvas.captureStream(30);
                     const audioTrack = this.sound.recordingTrack();
                     if (audioTrack) stream.addTrack(audioTrack);
-
                     let recorder;
                     try {
                         recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8000000 } : { videoBitsPerSecond: 8000000 });
                     } catch (err) {
-                        recorder = new MediaRecorder(stream); // let the browser pick
+                        recorder = new MediaRecorder(stream);
                     }
                     this.mediaRecorder = recorder;
                     this.recordedChunks = [];
-
                     recorder.ondataavailable = (e) => {
                         if (e.data && e.data.size > 0) this.recordedChunks.push(e.data);
                     };
@@ -1341,7 +1909,7 @@
                         document.body.appendChild(a);
                         a.click();
                         a.remove();
-                        setTimeout(() => URL.revokeObjectURL(url), 60000); // give slow machines time to save
+                        setTimeout(() => URL.revokeObjectURL(url), 60000);
                         stream.getVideoTracks().forEach((t) => t.stop());
                         this.showToast(`Saved your clip (.${ext}).`);
                         if (this.pendingResize) {
@@ -1349,7 +1917,6 @@
                             this.resize();
                         }
                     };
-
                     recorder.start(250);
                     this.isRecording = true;
                     document.getElementById('recordingBadge').classList.remove('hidden');
@@ -1374,7 +1941,6 @@
                 }
             }
 
-            // ----- holding to charge: button, Space bar, or mouse/touch on the stage -----
             startHold(source) {
                 this.sound.init();
                 this.held[source] = true;
@@ -1384,7 +1950,7 @@
             endHold(source, fire) {
                 if (!this.held[source]) return;
                 this.held[source] = false;
-                if (this.held.button || this.held.key || this.held.pointer) return; // something else still holding
+                if (this.held.button || this.held.key || this.held.pointer) return;
                 if (fire) this.gesture.releaseManual();
                 else this.gesture.cancelManual();
             }
@@ -1392,14 +1958,18 @@
             pointerNorm(e) {
                 const rect = this.canvas.getBoundingClientRect();
                 return {
-                    x: Math.max(0.03, Math.min(0.97, (e.clientX - rect.left) / Math.max(1, rect.width))),
-                    y: Math.max(0.03, Math.min(0.97, (e.clientY - rect.top) / Math.max(1, rect.height)))
+                    x: clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0.03, 0.97),
+                    y: clamp((e.clientY - rect.top) / Math.max(1, rect.height), 0.03, 0.97)
                 };
             }
 
-            demoAimVec() {
+            // Mouse/touch aim: the drag direction, or straight at the camera for a short drag
+            demoAim() {
                 const d = this.demo;
-                return { x: (d.pointer.x - d.anchor.x) * 4.5, y: (d.pointer.y - d.anchor.y) * 4.5 };
+                const dx = (d.pointer.x - d.anchor.x) * this.drawRect.w;
+                const dy = (d.pointer.y - d.anchor.y) * this.drawRect.h;
+                if (Math.hypot(dx, dy) < Math.min(this.cssW, this.cssH) * 0.06) return { x: 0, y: 0, z: -1 };
+                return { x: dx, y: dy, z: 0 };
             }
 
             bindEvents() {
@@ -1413,9 +1983,8 @@
                 fileInput.addEventListener('change', (e) => {
                     const file = e.target.files && e.target.files[0];
                     if (file) this.handleVideoUpload(file);
-                    e.target.value = ''; // picking the same file again still works
+                    e.target.value = '';
                 });
-                // The upload "buttons" are <label>s; make them keyboard-friendly
                 document.querySelectorAll('.upload-trigger').forEach((el) => {
                     el.addEventListener('keydown', (e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
@@ -1425,7 +1994,10 @@
                     });
                 });
 
-                // Sound toggle
+                document.querySelectorAll('.move-btn').forEach((b) => {
+                    b.addEventListener('click', () => this.setMove(b.dataset.move));
+                });
+
                 const soundBtn = document.getElementById('soundToggleBtn');
                 soundBtn.addEventListener('click', () => {
                     this.sound.init();
@@ -1437,7 +2009,6 @@
                     this.showToast(next ? 'Sound effects on' : 'Sound effects off');
                 });
 
-                // Energy colors
                 document.querySelectorAll('.theme-btn').forEach((btn) => {
                     btn.addEventListener('click', () => {
                         this.themeKey = btn.dataset.theme;
@@ -1459,17 +2030,15 @@
                     this.gesture.sensitivity = parseFloat(e.target.value) || 1;
                 });
 
-                // Hold-to-charge button (mouse, touch and pen all via Pointer Events)
                 this.triggerBtn.addEventListener('pointerdown', (e) => {
                     if (e.button > 0) return;
                     e.preventDefault();
                     this.startHold('button');
                 });
-                this.triggerBtn.addEventListener('contextmenu', (e) => e.preventDefault()); // long-press menu on phones
+                this.triggerBtn.addEventListener('contextmenu', (e) => e.preventDefault());
                 window.addEventListener('pointerup', () => this.endHold('button', true));
                 window.addEventListener('pointercancel', () => this.endHold('button', false));
 
-                // Space bar: hold to charge, let go to fire. Leaves typing, checkboxes and other buttons alone.
                 const isOtherControl = (t) => {
                     if (!t || t === document.body || t === this.triggerBtn || t === this.canvas) return false;
                     if (t.isContentEditable) return true;
@@ -1478,9 +2047,15 @@
                     return tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || tag === 'LABEL' || tag === 'SUMMARY';
                 };
                 window.addEventListener('keydown', (e) => {
-                    if (e.code !== 'Space' || e.ctrlKey || e.metaKey || e.altKey) return;
-                    if (isOtherControl(e.target)) return;
-                    e.preventDefault(); // no page scroll, no button click
+                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+                    const t = e.target;
+                    const typing = t && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox'));
+                    if (!typing && !e.repeat && (e.key === '1' || e.key === '2' || e.key === '3')) {
+                        this.setMove(['wave', 'finger', 'blast'][Number(e.key) - 1]);
+                        return;
+                    }
+                    if (e.code !== 'Space' || isOtherControl(t)) return;
+                    e.preventDefault();
                     if (e.repeat || this.held.key) return;
                     this.startHold('key');
                 });
@@ -1496,7 +2071,6 @@
                     this.demo.dragging = false;
                 });
 
-                // Mouse / Touch mode: press to charge, drag to aim, let go to fire
                 this.canvas.addEventListener('pointerdown', (e) => {
                     if (this.mode !== 'DEMO' || e.button > 0) return;
                     e.preventDefault();
@@ -1507,8 +2081,8 @@
                     this.demo.anchor = p;
                     this.demo.pointer = { x: p.x, y: p.y };
                     if (this.gesture.state !== 'FIRING') {
-                        this.gesture.focalNorm = { x: p.x, y: p.y };
-                        this.gesture.aimVec = { x: 0, y: 0 };
+                        this.gesture.origin = { x: p.x, y: p.y };
+                        this.gesture.setAim({ x: 0, y: 0, z: -1 });
                     }
                     this.startHold('pointer');
                 });
@@ -1519,14 +2093,13 @@
                 const endDrag = (fire) => (e) => {
                     if (!this.demo.dragging || e.pointerId !== this.demo.pointerId) return;
                     this.demo.pointer = this.pointerNorm(e);
-                    this.gesture.aimVec = this.demoAimVec();
+                    if (this.gesture.state !== 'FIRING') this.gesture.setAim(this.demoAim());
                     this.demo.dragging = false;
                     this.endHold('pointer', fire);
                 };
                 this.canvas.addEventListener('pointerup', endDrag(true));
                 this.canvas.addEventListener('pointercancel', endDrag(false));
 
-                // Uploaded video controls
                 const playPauseBtn = document.getElementById('playPauseVideoBtn');
                 const playIcon = document.getElementById('playPauseIcon');
                 const seekSlider = document.getElementById('videoSeekSlider');
@@ -1554,7 +2127,6 @@
                 });
 
                 document.getElementById('recordExportBtn').addEventListener('click', () => this.toggleRecording());
-
                 window.addEventListener('pagehide', () => {
                     this.stopWebcamStream();
                     if (this.isRecording) this.stopRecording();
@@ -1564,7 +2136,7 @@
             processVisionFrame(videoEl) {
                 if (!this.aiReady || !this.hands) return;
                 if (this.isProcessingAI) {
-                    if (performance.now() - this.aiSendTimestamp > 1200) this.isProcessingAI = false; // watchdog
+                    if (performance.now() - this.aiSendTimestamp > 1200) this.isProcessingAI = false;
                     else return;
                 }
                 if (videoEl.readyState >= 2 && videoEl.videoWidth > 0 && !videoEl.paused) {
@@ -1579,8 +2151,7 @@
                 bgGrad.addColorStop(0, '#0f172a');
                 bgGrad.addColorStop(1, '#020617');
                 ctx.fillStyle = bgGrad;
-                ctx.fillRect(0, 0, w, h);
-
+                ctx.fillRect(-20, -20, w + 40, h + 40);
                 ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
                 ctx.lineWidth = 1;
                 ctx.beginPath();
@@ -1588,15 +2159,18 @@
                 for (let y = 0; y < h; y += 42) { ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); }
                 ctx.stroke();
 
-                if (this.gesture.state === 'IDLE' && this.mode === 'DEMO') {
+                if (this.gesture.state === 'IDLE' && this.mode === 'DEMO' && !this.vfx.blasts.length) {
                     const small = w < 560;
+                    const blast = this.gesture.move === 'blast';
                     ctx.textAlign = 'center';
                     ctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
                     ctx.font = `600 ${small ? 13 : 15}px Inter, system-ui, sans-serif`;
-                    ctx.fillText(small ? 'Press & hold anywhere to charge' : 'Press and hold anywhere on the stage to charge', w / 2, h * 0.22);
+                    ctx.fillText(blast
+                        ? (small ? 'Tap anywhere to throw' : 'Tap anywhere on the stage to throw a ki blast')
+                        : (small ? 'Press & hold anywhere to charge' : 'Press and hold anywhere on the stage to charge'), w / 2, h * 0.22);
                     ctx.fillStyle = theme.accentHex;
                     ctx.font = `700 ${small ? 10 : 12}px Orbitron, sans-serif`;
-                    ctx.fillText('DRAG TO AIM  •  LET GO TO FIRE', w / 2, h * 0.22 + 24);
+                    ctx.fillText(blast ? 'HOLD FOR POWER  •  DRAG TO AIM' : 'DRAG TO AIM  •  LET GO TO FIRE', w / 2, h * 0.22 + 24);
                 }
             }
 
@@ -1604,13 +2178,13 @@
                 const r = this.drawRect;
                 const px = r.x + this.demo.pointer.x * r.w;
                 const py = r.y + this.demo.pointer.y * r.h;
-                const aim = this.demoAimVec();
+                const aim = this.demoAim();
                 ctx.save();
                 ctx.globalAlpha = 0.85;
                 ctx.strokeStyle = theme.spark;
                 ctx.fillStyle = theme.spark;
                 ctx.lineWidth = 2;
-                if (Math.hypot(aim.x, aim.y) < 0.28) {
+                if (aim.z < 0) {
                     ctx.setLineDash([4, 6]);
                     ctx.beginPath();
                     ctx.arc(fx, fy, 95, 0, Math.PI * 2);
@@ -1618,7 +2192,7 @@
                     ctx.setLineDash([]);
                     ctx.font = '600 11px Inter, system-ui, sans-serif';
                     ctx.textAlign = 'center';
-                    ctx.fillText('let go for a head-on blast • drag out to aim', fx, fy + 118);
+                    ctx.fillText('let go for a head-on shot • drag out to aim', fx, fy + 118);
                 } else {
                     const ang = Math.atan2(py - fy, px - fx);
                     ctx.setLineDash([10, 8]);
@@ -1637,129 +2211,41 @@
                 ctx.restore();
             }
 
-            startRenderLoop() {
-                const loop = (now) => {
-                    const dt = this.lastFrame ? Math.min(0.05, Math.max(0.001, (now - this.lastFrame) / 1000)) : 1 / 60;
-                    const rawDt = this.lastFrame ? (now - this.lastFrame) / 1000 : 0;
-                    this.lastFrame = now;
-                    const k = dt * 60;
-                    this.watchPerformance(rawDt, now);
-
-                    const w = this.cssW;
-                    const h = this.cssH;
-                    const theme = COLOR_THEMES[this.themeKey];
-                    const ctx = this.ctx;
-                    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-                    ctx.clearRect(0, 0, w, h);
-
-                    let activeVideo = null;
-                    let isMirrored = false;
-                    if (this.mode === 'WEBCAM' && this.webcamVideo.readyState >= 2) {
-                        activeVideo = this.webcamVideo;
-                        isMirrored = true;
-                    } else if (this.mode === 'UPLOAD' && this.uploadedVideo.readyState >= 2) {
-                        activeVideo = this.uploadedVideo;
-                    }
-
-                    const drawRect = this.drawRect;
-                    drawRect.x = 0; drawRect.y = 0; drawRect.w = w; drawRect.h = h;
-
-                    ctx.save();
-                    if (activeVideo) {
-                        this.processVisionFrame(activeVideo);
-                        const vRatio = activeVideo.videoWidth / Math.max(1, activeVideo.videoHeight);
-                        const cRatio = w / Math.max(1, h);
-                        if (vRatio > cRatio) {
-                            drawRect.h = w / vRatio;
-                            drawRect.y = (h - drawRect.h) / 2;
-                        } else {
-                            drawRect.w = h * vRatio;
-                            drawRect.x = (w - drawRect.w) / 2;
-                        }
-
-                        // Screen shake while firing or at high charge
-                        if (this.gesture.state === 'FIRING') {
-                            const shake = 10 * (1 - this.gesture.fireProgress);
-                            ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-                        } else if (this.gesture.state === 'CHARGING' && this.gesture.chargeLevel > 0.5) {
-                            const shake = 3.5 * this.gesture.chargeLevel;
-                            ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-                        }
-
-                        ctx.fillStyle = '#020617';
-                        ctx.fillRect(-12, -12, w + 24, h + 24);
-                        ctx.save();
-                        if (isMirrored) {
-                            ctx.translate(drawRect.x + drawRect.w, drawRect.y);
-                            ctx.scale(-1, 1);
-                            ctx.drawImage(activeVideo, 0, 0, drawRect.w, drawRect.h);
-                        } else {
-                            ctx.drawImage(activeVideo, drawRect.x, drawRect.y, drawRect.w, drawRect.h);
-                        }
-                        ctx.restore();
-                    } else {
-                        this.renderDemoBackdrop(ctx, w, h, theme);
-                    }
-
-                    // Mouse/touch aim follows the drag, even mid-beam
-                    if (this.mode === 'DEMO' && this.demo.dragging) {
-                        this.gesture.aimVec = this.demoAimVec();
-                    }
-
-                    const status = this.gesture.update(this.latestLandmarks, isMirrored, k);
-
-                    const normToCanvas = (pt) => ({
-                        x: drawRect.x + (isMirrored ? 1 - pt.x : pt.x) * drawRect.w,
-                        y: drawRect.y + pt.y * drawRect.h
-                    });
-
-                    if (this.showMesh && activeVideo && this.latestLandmarks.length > 0) {
-                        this.vfx.drawHandMesh(ctx, this.latestLandmarks, normToCanvas, theme);
-                    }
-
-                    const fx = drawRect.x + this.gesture.focalNorm.x * drawRect.w;
-                    const fy = drawRect.y + this.gesture.focalNorm.y * drawRect.h;
-
-                    if (status.state === 'CHARGING') {
-                        const scaleFactor = Math.max(0.75, Math.min(1.6, drawRect.w / 640));
-                        this.vfx.spawnChargeParticles(fx, fy, status.chargeLevel, theme, k);
-                        this.vfx.drawEnergySphere(ctx, fx, fy, status.chargeLevel, scaleFactor, theme, k);
-                        this.sound.updateCharge(status.chargeLevel);
-                        if (this.mode === 'DEMO' && this.demo.dragging) this.drawAimGuide(ctx, fx, fy, theme);
-                    } else if (status.state === 'FIRING') {
-                        if (status.justFired) {
-                            this.sound.triggerFireBlast();
-                            this.vfx.addShockwave(fx, fy, Math.max(w, h) * 0.65, theme);
-                        }
-                        // Aim is in video-normalized units; convert to a true on-screen direction
-                        const aim = this.gesture.aimVec;
-                        const head = Math.hypot(aim.x, aim.y) < 0.28;
-                        let dir = null;
-                        if (!head) {
-                            const px = aim.x * drawRect.w;
-                            const py = aim.y * drawRect.h;
-                            const len = Math.hypot(px, py) || 1;
-                            dir = { x: px / len, y: py / len };
-                        }
-                        this.vfx.spawnBeamParticles(fx, fy, dir ? dir.x : 0, dir ? dir.y : 0, 1.2, theme, k);
-                        this.vfx.drawEnergyBeam(ctx, w, h, fx, fy, dir, this.gesture.fireProgress, theme, k);
-                    } else if (this.sound.isChargingSoundActive || this.sound.isFiringSoundActive) {
-                        this.sound.silenceAll();
-                    }
-
-                    this.vfx.updateAndDrawParticles(ctx, k);
-                    ctx.restore();
-
-                    this.updateHUD(status);
-                    requestAnimationFrame(loop);
-                };
-                requestAnimationFrame(loop);
+            // Swell, hold with a flicker, then fade
+            beamEnvelope(p, t) {
+                let e;
+                if (p < 0.07) e = (p / 0.07) * 1.18;
+                else if (p < 0.15) e = 1.18 - ((p - 0.07) / 0.08) * 0.18;
+                else if (p > 0.8) e = (1 - p) / 0.2;
+                else e = 1;
+                return Math.max(0, e) * (0.94 + 0.06 * noise(t * 30));
             }
 
-            // High-DPI drawing is sharp but costs 4x the pixels. If frames get slow
-            // (under ~35 fps for a second or so), step the resolution down.
+            onFire(ox, oy, theme, w, h) {
+                const g = this.gesture;
+                const vfx = this.vfx;
+                const dir = g.screenDir();
+                if (g.move === 'wave') {
+                    this.sound.beam(MOVES.wave.duration);
+                    vfx.flash(dir ? 0.4 : 0.3, theme.spark);
+                    vfx.kick(14);
+                    vfx.addShockwave(ox, oy, Math.max(w, h) * 0.6, theme);
+                    vfx.spawnSparks(ox, oy, dir ? dir.x : 1, dir ? dir.y : 0, dir ? 1.4 : Math.PI * 2, 40, 300, 1200, theme, 1.8);
+                } else if (g.move === 'finger') {
+                    this.sound.zap(MOVES.finger.duration);
+                    vfx.flash(0.2, theme.spark);
+                    vfx.kick(4);
+                    vfx.addShockwave(ox, oy, 90 * vfx.sizeScale, theme);
+                } else {
+                    this.sound.whoosh(g.power);
+                    vfx.spawnBlast(ox, oy, dir, g.power, theme);
+                    vfx.kick(5);
+                    vfx.flash(0.12, theme.spark);
+                }
+            }
+
             watchPerformance(rawDt, now) {
-                if (rawDt <= 0 || rawDt > 0.25 || document.hidden) return; // ignore tab switches and hiccups
+                if (rawDt <= 0 || rawDt > 0.25 || document.hidden) return;
                 if (now - this.perf.startedAt < 2500 || this.isRecording) return;
                 const perf = this.perf;
                 perf.frames++;
@@ -1774,8 +2260,163 @@
                 }
             }
 
-            // Only touch the DOM when something actually changed
+            startRenderLoop() {
+                const loop = (now) => {
+                    const rawDt = this.lastFrame ? (now - this.lastFrame) / 1000 : 0;
+                    const dt = this.lastFrame ? clamp(rawDt, 0.001, 0.05) : 1 / 60;
+                    this.lastFrame = now;
+                    this.clock += dt;
+                    const k = dt * 60;
+                    const t = this.clock;
+                    this.watchPerformance(rawDt, now);
+
+                    const w = this.cssW;
+                    const h = this.cssH;
+                    const theme = COLOR_THEMES[this.themeKey];
+                    const ctx = this.ctx;
+                    const vfx = this.vfx;
+                    const g = this.gesture;
+                    vfx.sizeScale = clamp(Math.min(w, h) / 600, 0.7, 1.6);
+                    const ss = vfx.sizeScale;
+                    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+                    ctx.clearRect(0, 0, w, h);
+
+                    let activeVideo = null;
+                    let isMirrored = false;
+                    if (this.mode === 'WEBCAM' && this.webcamVideo.readyState >= 2) {
+                        activeVideo = this.webcamVideo;
+                        isMirrored = true;
+                    } else if (this.mode === 'UPLOAD' && this.uploadedVideo.readyState >= 2) {
+                        activeVideo = this.uploadedVideo;
+                    }
+
+                    const drawRect = this.drawRect;
+                    drawRect.x = 0; drawRect.y = 0; drawRect.w = w; drawRect.h = h;
+                    let aspect = 16 / 9;
+
+                    ctx.save();
+                    const shake = vfx.shakeOffset(t);
+                    ctx.translate(shake.x, shake.y);
+                    if (activeVideo) {
+                        this.processVisionFrame(activeVideo);
+                        aspect = activeVideo.videoWidth / Math.max(1, activeVideo.videoHeight);
+                        if (aspect > w / Math.max(1, h)) {
+                            drawRect.h = w / aspect;
+                            drawRect.y = (h - drawRect.h) / 2;
+                        } else {
+                            drawRect.w = h * aspect;
+                            drawRect.x = (w - drawRect.w) / 2;
+                        }
+                        ctx.fillStyle = '#020617';
+                        ctx.fillRect(-30, -30, w + 60, h + 60);
+                        ctx.save();
+                        if (isMirrored) {
+                            ctx.translate(drawRect.x + drawRect.w, drawRect.y);
+                            ctx.scale(-1, 1);
+                            ctx.drawImage(activeVideo, 0, 0, drawRect.w, drawRect.h);
+                        } else {
+                            ctx.drawImage(activeVideo, drawRect.x, drawRect.y, drawRect.w, drawRect.h);
+                        }
+                        ctx.restore();
+                    } else {
+                        this.renderDemoBackdrop(ctx, w, h, theme);
+                    }
+
+                    // New hand-tracking result? Read it once (results arrive slower than frames).
+                    if (this.landmarkSeq !== this.readSeq) {
+                        this.readSeq = this.landmarkSeq;
+                        this.handData = activeVideo
+                            ? this.reader.read(this.latestLandmarks, this.latestWorld, isMirrored, aspect, now / 1000)
+                            : null;
+                    }
+                    if (!activeVideo) this.handData = null;
+
+                    if (this.mode === 'DEMO' && this.demo.dragging) g.setAim(this.demoAim());
+
+                    const status = g.update(this.handData, k, dt);
+                    const toCanvas = (p) => ({ x: drawRect.x + p.x * drawRect.w, y: drawRect.y + p.y * drawRect.h });
+                    const o = toCanvas(g.origin);
+
+                    if (status.justFired) this.onFire(o.x, o.y, theme, w, h);
+
+                    if (this.showMesh && activeVideo && this.latestLandmarks.length > 0) {
+                        this.vfx.drawHandMesh(ctx, this.latestLandmarks, (pt) => ({
+                            x: drawRect.x + (isMirrored ? 1 - pt.x : pt.x) * drawRect.w,
+                            y: drawRect.y + pt.y * drawRect.h
+                        }), theme);
+                    }
+
+                    if (status.state === 'CHARGING') {
+                        const lvl = status.chargeLevel;
+                        vfx.darken(ctx, o.x, o.y, w, h, (g.move === 'finger' ? 0.3 : 0.45) * lvl);
+                        vfx.sceneLight(ctx, o.x, o.y, w, h, theme, 0.7 * lvl);
+                        if (this.handData) vfx.drawHandAura(ctx, this.handData.hands, toCanvas, drawRect.h, theme, lvl);
+                        if (g.move === 'wave') {
+                            const R = (14 + lvl * 52) * ss;
+                            vfx.spawnChargeStreaks(o.x, o.y, lvl, R, theme, dt, 150);
+                            vfx.drawEnergySphere(ctx, o.x, o.y, lvl, ss, theme, t);
+                            vfx.kick(2.2 * lvl);
+                        } else if (g.move === 'finger') {
+                            vfx.spawnChargeStreaks(o.x, o.y, lvl, 10 * ss, theme, dt, 60);
+                            vfx.drawFingerCharge(ctx, o.x, o.y, lvl, theme, t);
+                        } else {
+                            vfx.spawnChargeStreaks(o.x, o.y, lvl, 16 * ss, theme, dt, 80);
+                            vfx.drawBall(ctx, o.x, o.y, (8 + lvl * 24) * ss, theme, t, 1);
+                        }
+                        this.sound.updateCharge(lvl, g.move);
+                        if (this.mode === 'DEMO' && this.demo.dragging) this.drawAimGuide(ctx, o.x, o.y, theme);
+                    } else if (status.state === 'FIRING') {
+                        const p = g.fireProgress;
+                        const env = this.beamEnvelope(p, t);
+                        const dir = g.screenDir();
+                        const maxLen = Math.hypot(w, h) * 1.3;
+                        if (g.move === 'wave') {
+                            vfx.sceneLight(ctx, o.x, o.y, w, h, theme, env);
+                            if (this.handData) vfx.drawHandAura(ctx, this.handData.hands, toCanvas, drawRect.h, theme, env);
+                            if (dir) {
+                                const W = clamp(Math.min(w, h) * 0.07, 26, 80) * env;
+                                vfx.drawBeam(ctx, o.x, o.y, dir, Math.min(maxLen, g.fireTime * 4200 * ss), W, theme, t, 'wave', maxLen);
+                                if (Math.random() < dt * 30) vfx.spawnSparks(o.x, o.y, dir.x, dir.y, 0.9, 2, 500, 1400, theme, 2.2);
+                            } else {
+                                vfx.drawHeadOn(ctx, o.x, o.y, Math.max(w, h) * 0.36 * Math.min(1, g.fireTime / 0.22) * env, theme, t, env, w);
+                            }
+                            vfx.drawEnergySphere(ctx, o.x, o.y, env, ss * 1.2, theme, t);
+                            vfx.drawFlare(ctx, o.x, o.y, env, w, theme);
+                            vfx.kick(6 * env);
+                        } else if (g.move === 'finger') {
+                            vfx.sceneLight(ctx, o.x, o.y, w, h, theme, 0.5 * env);
+                            if (dir) {
+                                const W = clamp(Math.min(w, h) * 0.009, 3, 8) * env;
+                                vfx.drawBeam(ctx, o.x, o.y, dir, Math.min(maxLen, g.fireTime * 12000 * ss), W, theme, t, 'finger', maxLen);
+                                vfx.drawFingerCharge(ctx, o.x, o.y, env, theme, t);
+                            } else {
+                                vfx.drawPierce(ctx, o.x, o.y, 7 * ss, theme, t, env);
+                            }
+                            vfx.drawFlare(ctx, o.x, o.y, env * 0.7, w * 0.6, theme);
+                        } else {
+                            ctx.save();
+                            ctx.globalCompositeOperation = 'lighter';
+                            vfx.glow(ctx, o.x, o.y, 50 * ss * (1 - p), theme.inner, 0.6 * (1 - p));
+                            ctx.restore();
+                        }
+                    } else if (this.sound.isChargingSoundActive || this.sound.isFiringSoundActive) {
+                        this.sound.silenceAll();
+                    }
+
+                    vfx.updateBlasts(ctx, dt, t, w, h);
+                    vfx.updateParticles(ctx, dt);
+                    vfx.drawFlash(ctx, w, h);
+                    vfx.decay(dt);
+                    ctx.restore();
+
+                    this.updateHUD(status);
+                    requestAnimationFrame(loop);
+                };
+                requestAnimationFrame(loop);
+            }
+
             updateHUD(status) {
+                const g = this.gesture;
                 const pct = Math.round(status.chargeLevel * 100);
                 if (pct !== this.hud.pct) {
                     this.hud.pct = pct;
@@ -1784,15 +2425,19 @@
                 }
 
                 if (this.aiReady && (this.mode === 'WEBCAM' || this.mode === 'UPLOAD')) {
-                    const count = this.latestLandmarks.length;
-                    const text = count > 0
-                        ? `Tracking • ${count} hand${count > 1 ? 's' : ''} found`
-                        : 'Looking for hands… (or Hold to Charge)';
+                    const d = this.handData;
+                    let text = 'Looking for hands… (or Hold to Charge)';
+                    if (d) {
+                        const pose = g.move === 'finger' ? (d.pointing ? ' • pointing' : ' • point one finger')
+                            : g.move === 'blast' ? (d.open ? ' • open palm' : ' • open your palm') : '';
+                        text = `Tracking • ${d.handCount} hand${d.handCount > 1 ? 's' : ''}${pose}`;
+                    }
                     if (text !== this.hud.status) this.setTracker('ready', text);
                 }
 
-                const full = status.state === 'CHARGING' && this.gesture.manualCharging && pct >= 100;
-                const stateKey = status.state + (full ? '+full' : '');
+                const cfg = MOVES[g.move];
+                const full = status.state === 'CHARGING' && g.manualCharging && pct >= 100;
+                const stateKey = g.move + status.state + (full ? '+full' : '');
                 if (stateKey !== this.hud.state) {
                     this.hud.state = stateKey;
                     const label = document.getElementById('poseStateLabel');
@@ -1800,18 +2445,18 @@
                         label.textContent = 'FULL POWER • LET GO!';
                         label.className = 'text-white font-extrabold animate-pulse';
                     } else if (status.state === 'CHARGING') {
-                        label.textContent = 'STANCE: CHARGING KI…';
+                        label.textContent = cfg.chargeLabel;
                         label.className = 'text-amber-300 font-bold animate-pulse';
                     } else if (status.state === 'FIRING') {
-                        label.textContent = 'HAAAAAA!!';
+                        label.textContent = cfg.fireLabel;
                         label.className = 'text-white font-extrabold tracking-widest';
                     } else {
-                        label.textContent = 'STANCE: READY';
+                        label.textContent = 'READY • ' + cfg.name.toUpperCase();
                         label.className = 'text-cyan-400 font-bold';
                     }
                 }
 
-                const trig = status.state === 'FIRING' ? 'FIRING!' : (this.gesture.manualCharging ? 'CHARGING…' : 'HOLD TO CHARGE');
+                const trig = status.state === 'FIRING' ? 'FIRING!' : (g.manualCharging ? 'CHARGING…' : (g.move === 'blast' ? 'HOLD TO THROW' : 'HOLD TO CHARGE'));
                 if (trig !== this.hud.trigger) {
                     this.hud.trigger = trig;
                     this.triggerBtn.textContent = trig;
