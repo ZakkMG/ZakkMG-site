@@ -144,7 +144,7 @@ window.TOOLS = [
     where: "here",
     name: "CRT Glitch Studio",
     status: "video effect · free",
-    text: "Turn any clip into an old CRT TV: scanlines, screen curve, VHS tracking and glitch bursts. Save it as a video, or as an overlay layer for your editor.",
+    text: "Turn any clip into an old CRT TV: scanlines, VHS tracking, dot crawl, rainbowing, a magnet on the screen, a TV you have to slap, and scrambled-cable squiggly vision. Save it as a video or an overlay layer.",
     link: "/crt-glitch-studio",
     button: "Open the studio"
   },

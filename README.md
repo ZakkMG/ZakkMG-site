@@ -81,6 +81,10 @@ The settings are in `tools-src/`; ask Claude, or with the `tailwindcss` program
     tailwindcss -c tools-src/ki.tailwind.js -i tools-src/ki.in.css -o site/css/tools/ki-blast.css --minify
     tailwindcss -c tools-src/crt.tailwind.js -i tools-src/crt.in.css -o site/css/tools/crt-glitch-studio.css --minify
 
+CRT Glitch Studio's test card is our own (the bars start at electric violet,
+#8F00FF, and step round the colour wheel). Its 1 kHz tone, the slap and the
+degauss sounds are made in the browser and go into recordings.
+
 Ki Blast's hand tracking (Google's MediaPipe Hands, version pinned in the
 page) loads from the jsDelivr CDN only when someone picks Live Camera or
 Upload Video. Without it, the hold-to-charge button and the Space bar still

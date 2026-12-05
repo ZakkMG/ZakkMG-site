@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CRT Glitch Studio — Free Online CRT, VHS &amp; Glitch Video Effect | Zakk M.G.</title>
-  <meta name="description" content="Free browser tool that turns any video into a retro CRT TV: scanlines, screen curvature, VHS tracking, chromatic aberration and glitch bursts. Export MP4/WebM, or a black-background overlay layer to blend in your editor. Nothing is uploaded." />
+  <meta name="description" content="Free browser tool that turns any video into an old CRT TV: scanlines, curvature, VHS tracking, glitch bursts, plus real analog faults like dot crawl, rainbowing, chroma smear, a magnet on the screen, screen breathing and scrambled-cable squiggly vision. Export MP4/WebM. Nothing is uploaded." />
   <link rel="canonical" href="https://zakkmg.com/crt-glitch-studio" />
   <meta name="theme-color" content="#0d0f14" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ZakkMG.com" />
   <meta property="og:title" content="CRT Glitch Studio — free CRT &amp; VHS glitch effect in your browser" />
-  <meta property="og:description" content="Scanlines, curvature, VHS tracking and glitch bursts for any video. Runs in your browser; nothing is uploaded." />
+  <meta property="og:description" content="Scanlines, VHS tracking, dot crawl, rainbowing, a magnet on the screen and scrambled-cable squiggly vision for any video. Runs in your browser; nothing is uploaded." />
   <meta property="og:url" content="https://zakkmg.com/crt-glitch-studio" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/css/tools/crt-glitch-studio.css?v=1" />
+  <link rel="stylesheet" href="/css/tools/crt-glitch-studio.css?v=2" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CRT Glitch Studio","url":"https://zakkmg.com/crt-glitch-studio","applicationCategory":"MultimediaApplication","operatingSystem":"Any (modern web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser CRT, VHS and glitch video effect with MP4/WebM export.","author":{"@type":"Person","name":"Zakk M.G.","url":"https://zakkmg.com/"}}</script>
   <style>
     /* Custom sleek scrollbars and range slider styling */
@@ -66,6 +66,40 @@
     input[type="range"].magenta-slider::-webkit-slider-thumb:hover {
       background: #ffffff;
     }
+    input[type="range"].violet-slider::-webkit-slider-thumb {
+      background: #a855f7;
+      box-shadow: 0 0 8px rgba(143, 0, 255, 0.75);
+    }
+    input[type="range"].violet-slider::-webkit-slider-thumb:hover {
+      background: #ffffff;
+    }
+
+    /* Slapping the TV */
+    @keyframes tv-slap {
+      0% { transform: translate(0, 0) rotate(0); }
+      15% { transform: translate(-9px, 4px) rotate(-1.2deg); }
+      35% { transform: translate(7px, -3px) rotate(0.9deg); }
+      55% { transform: translate(-4px, 2px) rotate(-0.5deg); }
+      75% { transform: translate(2px, -1px) rotate(0.2deg); }
+      100% { transform: none; }
+    }
+    .slap-shake { animation: tv-slap 0.38s ease-out; }
+    @media (prefers-reduced-motion: reduce) { .slap-shake { animation-duration: 0.01s; } }
+
+    /* The draggable magnet */
+    .magnet-handle {
+      position: absolute;
+      z-index: 15;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      line-height: 1;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+    }
+    .magnet-handle:active { cursor: grabbing; }
+    .magnet-handle:focus-visible { outline: 2px solid #a855f7; outline-offset: 4px; border-radius: 6px; }
 
     /* Subtle CRT monitor casing highlight */
     .monitor-casing {
@@ -122,11 +156,11 @@
       <!-- Source Badge -->
       <div id="sourceStatusBadge" class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md bg-studio-card border border-studio-border text-xs font-mono text-slate-300">
         <span id="sourceDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        <span id="sourceLabel">LIVE TEST SIGNAL (SMPTE)</span>
+        <span id="sourceLabel">ZMG TEST CARD</span>
       </div>
 
       <!-- Revert to Test Signal Button (visible when video uploaded) -->
-      <button id="resetSignalBtn" class="hidden px-3 py-1.5 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-xs font-medium text-slate-300 transition flex items-center gap-1.5" title="Switch back to built-in SMPTE test generator">
+      <button id="resetSignalBtn" class="hidden px-3 py-1.5 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-xs font-medium text-slate-300 transition flex items-center gap-1.5" title="Switch back to the built-in ZMG test card">
         <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
         </svg>
@@ -207,6 +241,9 @@
             <!-- WebGL Output Canvas -->
             <canvas id="crtCanvas" class="block max-w-full max-h-[56vh] lg:max-h-[62vh] w-auto h-auto object-contain"></canvas>
 
+            <!-- Draggable magnet (only shown when the Magnet slider is up) -->
+            <div id="magnetHandle" class="magnet-handle hidden" tabindex="0" role="button" aria-label="Magnet: drag it around the screen, or use the arrow keys" title="Drag me around the screen">🧲</div>
+
             <!-- Recording Indicator Pill on Canvas -->
             <div id="recIndicator" class="hidden absolute top-3 right-3 z-10 flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/80 border border-red-500/60 backdrop-blur-sm">
               <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-rec"></span>
@@ -271,13 +308,27 @@
               </svg>
               <span id="muteLabel">Audio On</span>
             </button>
+
+            <!-- Test card tone (only on the test card) -->
+            <button id="toneToggleBtn" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 border border-studio-border text-slate-300 text-xs font-mono flex items-center gap-1.5 transition" title="Play the test card's 1 kHz tone" aria-pressed="false">
+              <span aria-hidden="true">♪</span>
+              <span id="toneLabel">1 kHz Tone: Off</span>
+            </button>
           </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+          <!-- Slap the TV -->
+          <button class="slap-btn px-3 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 border border-violet-500/50 hover:border-violet-400 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-2" title="Slap the TV (S)">
+            <span aria-hidden="true">👋</span><span>Slap the TV</span>
+            <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-black/30 rounded border border-white/20">S</kbd>
+          </button>
 
           <!-- Prominent Trigger Glitch Burst Button -->
           <button id="triggerGlitchBtn" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-studio-magenta to-purple-600 hover:from-pink-500 hover:to-purple-500 active:scale-95 text-white font-bold text-xs sm:text-sm tracking-wide shadow-[0_0_20px_rgba(255,42,133,0.45)] transition flex items-center gap-2">
             <span>⚡ Trigger Glitch Burst</span>
             <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-black/30 rounded border border-white/20">G / Space</kbd>
           </button>
+          </div>
         </div>
       </div>
     </section>
@@ -295,6 +346,14 @@
           <span id="activePresetLabel" class="text-[11px] font-mono text-studio-cyan">90s Broadcast</span>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2" id="presetsGrid">
+          <button data-preset="grandmasTv" class="preset-btn px-2.5 py-2 rounded-lg text-left border border-studio-border bg-studio-panel hover:border-violet-500/60 text-slate-200 transition">
+            <div class="text-xs font-semibold">Grandma's TV</div>
+            <div class="text-[10px] text-slate-400 truncate">Dot crawl, magnet, bad solder</div>
+          </button>
+          <button data-preset="scrambledCable" class="preset-btn px-2.5 py-2 rounded-lg text-left border border-studio-border bg-studio-panel hover:border-violet-500/60 text-slate-200 transition">
+            <div class="text-xs font-semibold">Scrambled Cable</div>
+            <div class="text-[10px] text-slate-400 truncate">Squiggly vision, no sync</div>
+          </button>
           <button data-preset="broadcast90s" class="preset-btn active px-2.5 py-2 rounded-lg text-left border border-studio-cyan bg-studio-cyan/10 text-white transition">
             <div class="text-xs font-semibold">90s Broadcast</div>
             <div class="text-[10px] text-slate-400 truncate">Balanced CRT + bleed</div>
@@ -464,6 +523,84 @@
         </div>
       </div>
 
+      <!-- 3b. OLD TV FAULTS -->
+      <div class="bg-studio-card/70 border border-violet-500/30 rounded-xl p-3.5 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-studio-border pb-2">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-violet-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/>
+            </svg>
+            Old TV Faults
+          </h2>
+          <span class="text-[10px] font-mono text-slate-500">COMPOSITE / TUBE / CABLE</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="dotCrawlSlider" class="text-slate-300 font-medium">Dot Crawl</label>
+            <span id="dotCrawlVal" class="font-mono text-violet-300">20%</span>
+          </div>
+          <input id="dotCrawlSlider" type="range" min="0" max="1" step="0.01" value="0.2" class="w-full violet-slider" aria-describedby="dotCrawlHint" />
+          <p id="dotCrawlHint" class="text-[10px] text-slate-500 leading-snug">Tiny crawling dots along the edges of colors, like composite video.</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="rainbowSlider" class="text-slate-300 font-medium">Rainbowing (Cross-Color)</label>
+            <span id="rainbowVal" class="font-mono text-violet-300">12%</span>
+          </div>
+          <input id="rainbowSlider" type="range" min="0" max="1" step="0.01" value="0.12" class="w-full violet-slider" aria-describedby="rainbowHint" />
+          <p id="rainbowHint" class="text-[10px] text-slate-500 leading-snug">Rainbow shimmer on fine stripes and detail. Try it on the stripes of the test card.</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="chromaSmearSlider" class="text-slate-300 font-medium">Chroma Smear</label>
+            <span id="chromaSmearVal" class="font-mono text-violet-300">18%</span>
+          </div>
+          <input id="chromaSmearSlider" type="range" min="0" max="1" step="0.01" value="0.18" class="w-full violet-slider" aria-describedby="chromaSmearHint" />
+          <p id="chromaSmearHint" class="text-[10px] text-slate-500 leading-snug">Color bleeds and lags to the right of where it belongs.</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="breathingSlider" class="text-slate-300 font-medium">Screen Breathing &amp; Blooming</label>
+            <span id="breathingVal" class="font-mono text-violet-300">15%</span>
+          </div>
+          <input id="breathingSlider" type="range" min="0" max="1" step="0.01" value="0.15" class="w-full violet-slider" aria-describedby="breathingHint" />
+          <p id="breathingHint" class="text-[10px] text-slate-500 leading-snug">Bright scenes make the picture swell and glow, like a tired high-voltage supply.</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="magnetSlider" class="text-slate-300 font-medium">Magnet 🧲</label>
+            <span id="magnetVal" class="font-mono text-violet-300">0%</span>
+          </div>
+          <input id="magnetSlider" type="range" min="0" max="1" step="0.01" value="0.0" class="w-full violet-slider" aria-describedby="magnetHint" />
+          <p id="magnetHint" class="text-[10px] text-slate-500 leading-snug">Raise it, then drag the 🧲 around the screen. Degauss to clear the stain.</p>
+          <button id="degaussBtn" class="mt-1 w-full py-1.5 rounded-lg bg-studio-panel hover:bg-slate-800 border border-studio-border hover:border-violet-400 text-xs font-semibold text-slate-200 transition" title="Degauss (D)">⟳ Degauss <kbd class="ml-1 px-1 text-[10px] font-mono bg-black/30 rounded border border-white/15">D</kbd></button>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="solderSlider" class="text-slate-300 font-medium">Cold Solder Joint</label>
+            <span id="solderVal" class="font-mono text-violet-300">0%</span>
+          </div>
+          <input id="solderSlider" type="range" min="0" max="1" step="0.01" value="0.0" class="w-full violet-slider" aria-describedby="solderHint" />
+          <p id="solderHint" class="text-[10px] text-slate-500 leading-snug">The color cuts out and the picture goes green or purple. Slap the TV to fix it… for a while.</p>
+          <button class="slap-btn mt-1 w-full py-1.5 rounded-lg bg-studio-panel hover:bg-slate-800 border border-studio-border hover:border-violet-400 text-xs font-semibold text-slate-200 transition" title="Slap the TV (S)">👋 Slap the TV <kbd class="ml-1 px-1 text-[10px] font-mono bg-black/30 rounded border border-white/15">S</kbd></button>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs gap-2">
+            <label for="scrambleSlider" class="text-slate-300 font-medium">Sync Suppression (Squiggly Vision)</label>
+            <span id="scrambleVal" class="font-mono text-violet-300">0%</span>
+          </div>
+          <input id="scrambleSlider" type="range" min="0" max="1" step="0.01" value="0.0" class="w-full violet-slider" aria-describedby="scrambleHint" />
+          <p id="scrambleHint" class="text-[10px] text-slate-500 leading-snug">The scrambled-channel look: the picture can’t lock, so it squiggles, rolls and loses color.</p>
+        </div>
+      </div>
+
       <!-- 4. EXPORT & RECORDING SECTION -->
       <div class="bg-studio-card border border-studio-border rounded-xl p-3.5 space-y-3">
         <div class="flex items-center justify-between border-b border-studio-border pb-2">
@@ -524,6 +661,9 @@
       // =========================================================================
       // 1. STATE & PRESETS CONFIGURATION
       // =========================================================================
+      // Old TV faults default to off unless a preset turns them on
+      const FAULT_DEFAULTS = { dotCrawl: 0, rainbow: 0, chromaSmear: 0, breathing: 0, magnet: 0, solder: 0, scramble: 0 };
+
       const PRESETS = {
         broadcast90s: {
           name: '90s Broadcast',
@@ -540,6 +680,10 @@
           vsyncSpeed: 0.25,
           vsyncOpacity: 0.20,
           flicker: 0.15,
+          dotCrawl: 0.20,
+          rainbow: 0.12,
+          chromaSmear: 0.18,
+          breathing: 0.15,
         },
         brokenVhs: {
           name: 'Broken VHS',
@@ -556,6 +700,9 @@
           vsyncSpeed: 0.62,
           vsyncOpacity: 0.58,
           flicker: 0.38,
+          dotCrawl: 0.10,
+          chromaSmear: 0.65,
+          breathing: 0.25,
         },
         arcadeTube: {
           name: 'Arcade Tube',
@@ -572,6 +719,7 @@
           vsyncSpeed: 0.12,
           vsyncOpacity: 0.10,
           flicker: 0.22,
+          breathing: 0.35,
         },
         signalMeltdown: {
           name: 'Signal Meltdown',
@@ -588,6 +736,9 @@
           vsyncSpeed: 0.80,
           vsyncOpacity: 0.50,
           flicker: 0.55,
+          chromaSmear: 0.50,
+          solder: 0.30,
+          scramble: 0.45,
         },
         cleanOverlay: {
           name: 'Clean Overlay',
@@ -604,10 +755,23 @@
           vsyncSpeed: 0.30,
           vsyncOpacity: 0.35,
           flicker: 0.12,
+        },
+        grandmasTv: {
+          name: "Grandma's TV",
+          curvature: 0.35, scanlineIntensity: 0.50, scanlineDensity: 300, phosphorMask: 0.35, bloom: 0.50, vignette: 0.55,
+          rgbShift: 0.12, glitchFreq: 0.05, tearIntensity: 0.10, staticNoise: 0.20, vsyncSpeed: 0.15, vsyncOpacity: 0.12, flicker: 0.20,
+          dotCrawl: 0.55, rainbow: 0.45, chromaSmear: 0.55, breathing: 0.60, magnet: 0.55, solder: 0.45, scramble: 0,
+        },
+        scrambledCable: {
+          name: 'Scrambled Cable',
+          curvature: 0.20, scanlineIntensity: 0.50, scanlineDensity: 320, phosphorMask: 0.25, bloom: 0.40, vignette: 0.40,
+          rgbShift: 0.20, glitchFreq: 0.10, tearIntensity: 0.20, staticNoise: 0.30, vsyncSpeed: 0.20, vsyncOpacity: 0.15, flicker: 0.10,
+          dotCrawl: 0.30, rainbow: 0.30, chromaSmear: 0.30, breathing: 0.20, magnet: 0, solder: 0, scramble: 0.85,
         }
       };
 
       const state = {
+        ...FAULT_DEFAULTS,
         ...PRESETS.broadcast90s,
         overlayOnly: false,
         tvFrame: true,
@@ -622,6 +786,22 @@
         canvasWidth: 1280,
         canvasHeight: 720,
       };
+
+      // Live state of the TV's faults (the sliders say how bad; this says what's happening now)
+      const tv = {
+        apl: 0.35,            // average picture brightness, for breathing
+        magnetX: 0.72,        // magnet position on screen, 0..1
+        magnetY: 0.32,
+        degauss: 0,           // 1 -> 0 while the degauss coil runs
+        jolt: 0,              // 1 -> 0 after a slap
+        solderBroken: false,  // is the bad joint open right now?
+        solderMode: 0,        // 0 = greening, 1 = purpling
+        solderLevel: 0,       // how much colour is lost, smoothed
+        crackleUntil: 0,      // brief cut-outs while the joint crackles
+        fixedUntil: 0,        // a good slap holds for a while
+        toneOn: false,
+      };
+      window.__crt = { state, tv }; // handy for testing
 
       // =========================================================================
       // 2. DOM REFERENCES
@@ -700,121 +880,159 @@
       }
 
       // =========================================================================
-      // 4. BUILT-IN LIVE SMPTE TEST SIGNAL GENERATOR (OFFSCREEN 2D CANVAS)
+      // 4. ZMG TEST CARD (OFFSCREEN 2D CANVAS)
+      // Our own card: the bars start at Zakk's electric violet (#8F00FF) and step
+      // round the colour wheel from there. Plus a grey step wedge, a fine-stripe
+      // "multiburst" (shows off rainbowing and dot crawl), a geometry circle and
+      // near-black PLUGE steps.
       // =========================================================================
       const testCanvas = document.createElement('canvas');
       testCanvas.width = 1280;
       testCanvas.height = 720;
       const testCtx = testCanvas.getContext('2d');
+      const BAR_COLORS = ['#e6dcff'].concat([273.6, 333.6, 33.6, 93.6, 153.6, 213.6].map((hue, i) => `hsl(${hue} 100% ${i === 0 ? 50 : 46}%)`));
 
       function renderTestCard(timeSec) {
         const w = testCanvas.width;
         const h = testCanvas.height;
         const ctx = testCtx;
-
-        // Top 67%: Classic 75% SMPTE Color Bars
-        const topH = Math.floor(h * 0.67);
-        const barColors = [
-          '#c0c0c0', // 75% White
-          '#c0c000', // Yellow
-          '#00c0c0', // Cyan
-          '#00c000', // Green
-          '#c000c0', // Magenta
-          '#c00000', // Red
-          '#0000c0', // Blue
-        ];
-        const barW = w / 7;
-        for (let i = 0; i < 7; i++) {
-          ctx.fillStyle = barColors[i];
-          ctx.fillRect(Math.floor(i * barW), 0, Math.ceil(barW), topH);
-        }
-
-        // Middle 8%: Reverse Castellations
-        const midY = topH;
-        const midH = Math.floor(h * 0.08);
-        const midColors = ['#0000c0', '#131313', '#c000c0', '#131313', '#00c0c0', '#131313', '#c0c0c0'];
-        for (let i = 0; i < 7; i++) {
-          ctx.fillStyle = midColors[i];
-          ctx.fillRect(Math.floor(i * barW), midY, Math.ceil(barW), midH);
-        }
-
-        // Bottom 25%: PLUGE & Reference Blocks
-        const botY = midY + midH;
-        const botH = h - botY;
-        ctx.fillStyle = '#090b10';
-        ctx.fillRect(0, botY, w, botH);
-
-        // In-phase / Quadrature blocks
-        ctx.fillStyle = '#00214c';
-        ctx.fillRect(0, botY, w * 0.18, botH);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(w * 0.18, botY, w * 0.22, botH);
-        ctx.fillStyle = '#32006a';
-        ctx.fillRect(w * 0.40, botY, w * 0.18, botH);
-
-        // Moving Radar / Pulse Line across bottom strip
-        const pulseX = ((timeSec * 260) % (w * 0.42)) + w * 0.58;
-        ctx.fillStyle = '#181d28';
-        ctx.fillRect(w * 0.58, botY, w * 0.42, botH);
-        ctx.fillStyle = '#00f0ff';
-        ctx.fillRect(pulseX - 3, botY + 8, 6, botH - 16);
-
-        // Subtle Broadcast Grid Lines
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-        ctx.lineWidth = 1;
-        for (let gx = 80; gx < w; gx += 80) {
-          ctx.beginPath();
-          ctx.moveTo(gx, 0);
-          ctx.lineTo(gx, h);
-          ctx.stroke();
-        }
-        for (let gy = 80; gy < h; gy += 80) {
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.lineTo(w, gy);
-          ctx.stroke();
-        }
-
-        // Center Broadcast Station Slate Box
-        const boxW = 460;
-        const boxH = 148;
-        const bx = (w - boxW) / 2;
-        const by = (topH - boxH) / 2 + 12;
-
-        ctx.fillStyle = 'rgba(10, 12, 18, 0.88)';
-        ctx.fillRect(bx, by, boxW, boxH);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(bx, by, boxW, boxH);
-
-        // Station ID Typography
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 30px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('CRT GLITCH STUDIO', w / 2, by + 46);
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#06030b';
+        ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = '#00f0ff';
+        // Colour bars
+        const topH = Math.round(h * 0.56);
+        const barW = w / BAR_COLORS.length;
+        BAR_COLORS.forEach((c, i) => {
+          ctx.fillStyle = c;
+          ctx.fillRect(Math.floor(i * barW), 0, Math.ceil(barW) + 1, topH);
+        });
+
+        // Grey step wedge (black to white in 11 steps)
+        const wedgeY = topH;
+        const wedgeH = Math.round(h * 0.07);
+        for (let i = 0; i < 11; i++) {
+          const v = Math.round((i / 10) * 255);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.fillRect(Math.floor((i * w) / 11), wedgeY, Math.ceil(w / 11) + 1, wedgeH);
+        }
+
+        // Multiburst: stripes getting finer left to right
+        const burstY = wedgeY + wedgeH;
+        const burstH = Math.round(h * 0.09);
+        const periods = [24, 14, 10, 7, 5, 4, 3, 2];
+        const groupW = w / periods.length;
+        periods.forEach((period, g) => {
+          const x0 = Math.floor(g * groupW);
+          const x1 = Math.floor((g + 1) * groupW);
+          ctx.fillStyle = '#101010';
+          ctx.fillRect(x0, burstY, x1 - x0, burstH);
+          ctx.fillStyle = '#f0f0f0';
+          for (let x = x0; x < x1; x += period) ctx.fillRect(x, burstY, Math.max(1, Math.floor(period / 2)), burstH);
+        });
+
+        // Bottom strip: PLUGE | ident | tone + timecode
+        const botY = burstY + burstH;
+        const botH = h - botY;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, botY, w, botH);
+        // PLUGE: just-below-black, black, just-above-black
+        ['#000000', '#090909', '#161616'].forEach((c, i) => {
+          ctx.fillStyle = c;
+          ctx.fillRect(Math.round(w * (0.03 + i * 0.065)), botY + botH * 0.18, Math.round(w * 0.05), botH * 0.64);
+        });
+        // Ident block in electric violet
+        const idX = w * 0.26;
+        const idW = w * 0.44;
+        ctx.fillStyle = '#8f00ff';
+        ctx.fillRect(idX, botY, idW, botH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 44px "JetBrains Mono", monospace';
+        ctx.fillText('ZMG-TV', idX + idW / 2, botY + botH * 0.52);
         ctx.font = '600 16px "JetBrains Mono", monospace';
-        ctx.fillText('CH-03 NTSC // TEST PATTERN', w / 2, by + 76);
-
-        // Live Running SMPTE Timecode HH:MM:SS:FF
+        ctx.fillStyle = '#efe3ff';
+        ctx.fillText('ZAKKMG.COM  •  CH 03', idX + idW / 2, botY + botH * 0.82);
+        // Tone readout and timecode
+        const rx = w * 0.85;
+        ctx.font = '700 22px "JetBrains Mono", monospace';
         const totalFrames = Math.floor(timeSec * 30);
         const ff = String(totalFrames % 30).padStart(2, '0');
         const ss = String(Math.floor(timeSec) % 60).padStart(2, '0');
         const mm = String(Math.floor(timeSec / 60) % 60).padStart(2, '0');
-        const hh = '01';
-        const tc = `TC ${hh}:${mm}:${ss}:${ff}`;
+        ctx.fillStyle = '#e6dcff';
+        ctx.fillText(`01:${mm}:${ss}:${ff}`, rx, botY + botH * 0.42);
+        ctx.font = '600 14px "JetBrains Mono", monospace';
+        ctx.fillStyle = tv.toneOn ? '#c48bff' : '#5b5470';
+        ctx.fillText(tv.toneOn ? '♪ 1 kHz  −20 dBFS' : 'TONE OFF', rx, botY + botH * 0.72);
+        if (tv.toneOn) {
+          ctx.strokeStyle = '#c48bff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i <= 80; i++) {
+            const x = rx - 70 + i * 1.75;
+            const y = botY + botH * 0.9 + Math.sin(i * 0.9 + timeSec * 30) * 5;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
 
-        ctx.fillStyle = '#ffb800';
-        ctx.font = '700 24px "JetBrains Mono", monospace';
-        ctx.fillText(tc, w / 2, by + 116);
-
-        // Bouncing Sync Circle indicator
-        const bounceY = by + 108 + Math.sin(timeSec * 8) * 6;
-        ctx.fillStyle = '#ff2a85';
+        // Geometry: circle, crosshair and edge arrows (shows curvature and breathing)
+        const cx = w / 2;
+        const cy = topH * 0.5;
+        const r = topH * 0.43;
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(bx + 36, bounceY, 8, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.18, cy); ctx.lineTo(cx + r * 0.18, cy);
+        ctx.moveTo(cx, cy - r * 0.18); ctx.lineTo(cx, cy + r * 0.18);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        const arrow = (x, y, ang) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(-16, -11); ctx.lineTo(-16, 11);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+        arrow(w / 2, 2, -Math.PI / 2);
+        arrow(w / 2, h - 2, Math.PI / 2);
+        arrow(2, h / 2, Math.PI);
+        arrow(w - 2, h / 2, 0);
+
+        // Ident box in the middle of the bars
+        const boxW = 400;
+        const boxH = 112;
+        const bx = cx - boxW / 2;
+        const by = cy - boxH / 2;
+        ctx.fillStyle = 'rgba(8, 4, 16, 0.9)';
+        ctx.fillRect(bx, by, boxW, boxH);
+        ctx.strokeStyle = '#8f00ff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(bx, by, boxW, boxH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 30px "JetBrains Mono", monospace';
+        ctx.fillText('ZAKK M.G.', cx, by + 44);
+        ctx.fillStyle = '#c48bff';
+        ctx.font = '600 15px "JetBrains Mono", monospace';
+        ctx.fillText('TEST CARD  •  PLEASE STAND BY', cx, by + 74);
+        // blinking on-air dot
+        if (Math.floor(timeSec * 2) % 2 === 0) {
+          ctx.fillStyle = '#ff2a85';
+          ctx.beginPath();
+          ctx.arc(bx + 24, by + 94, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#e6dcff';
+        ctx.font = '600 13px "JetBrains Mono", monospace';
+        ctx.fillText('NTSC-ISH  •  4:3 SAFE  •  ' + (tv.toneOn ? 'TONE ON' : 'TONE OFF'), cx + 8, by + 99);
       }
 
       // =========================================================================
@@ -877,6 +1095,20 @@
         // Mode Uniform
         uniform float u_overlayOnly;
 
+        // Old TV faults
+        uniform float u_dotCrawl;
+        uniform float u_rainbow;
+        uniform float u_chromaSmear;
+        uniform float u_breath;       // raster size change from brightness (+ = bigger)
+        uniform float u_bloomBoost;   // extra glow on bright scenes
+        uniform float u_magnet;
+        uniform vec2 u_magnetPos;
+        uniform float u_degauss;
+        uniform float u_solder;       // 0..1 colour lost through the bad joint
+        uniform float u_solderMode;   // 0 = greening, 1 = purpling
+        uniform float u_jolt;
+        uniform float u_scramble;
+
         varying vec2 v_texCoord;
 
         // Pseudo-random hash functions
@@ -900,6 +1132,8 @@
           float u = f * f * (3.0 - 2.0 * f);
           return mix(hash11(i), hash11(i + 1.0), u);
         }
+
+        float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
         // Barrel distortion for CRT glass curvature
         vec2 curveUV(vec2 uv, float amount) {
@@ -942,8 +1176,50 @@
           float burstGate = step(1.0 - clamp(effectiveFreq * 0.72, 0.0, 0.96), hash11(tStep * 13.7));
           float activeGlitch = max(burstGate, u_burst);
 
+          // --- Old TV faults that move the raster (before sampling) ---
+          vec2 baseUV = uv;
+          vec2 aspectV = vec2(u_resolution.x / u_resolution.y, 1.0);
+
+          // Slap: the whole picture jumps and wobbles
+          if (u_jolt > 0.001) {
+            baseUV.x += sin(u_time * 47.0) * 0.012 * u_jolt;
+            baseUV.y += sin(u_time * 31.0 + 1.3) * 0.03 * u_jolt;
+          }
+
+          // Breathing: a weak high-voltage supply lets bright scenes swell the picture
+          baseUV = (baseUV - 0.5) / (1.0 + u_breath) + 0.5;
+          float inPicture = step(0.0, baseUV.x) * step(baseUV.x, 1.0) * step(0.0, baseUV.y) * step(baseUV.y, 1.0);
+
+          // Magnet: bends the raster near it (measured on the screen, so it sits under the 🧲)
+          float magField = 0.0;
+          if (u_magnet > 0.001) {
+            vec2 md = (v_texCoord - u_magnetPos) * aspectV;
+            float mr = length(md);
+            magField = u_magnet * exp(-mr * mr / (0.035 + u_magnet * 0.07));
+            baseUV -= (md / max(mr, 0.0001)) / aspectV * magField * 0.03;
+          }
+          // Degauss: the coil shakes the whole raster for a moment
+          if (u_degauss > 0.001) {
+            baseUV.x += sin(baseUV.y * 12.0 + u_time * 40.0) * 0.012 * u_degauss;
+            baseUV.y += sin(baseUV.x * 9.0 - u_time * 33.0) * 0.008 * u_degauss;
+          }
+
+          // Sync suppression: no sync pulses, so every line starts in the wrong place and the frame rolls
+          vec2 scrW = vec2(0.5);
+          if (u_scramble > 0.001) {
+            float sc = u_scramble;
+            float wave = sin(baseUV.y * 9.0 + u_time * 1.7) * 0.18
+                       + sin(baseUV.y * 23.0 - u_time * 3.1) * 0.07
+                       + sin(baseUV.y * 61.0 + u_time * 5.3) * 0.025
+                       + (noise1D(floor(baseUV.y * 240.0) * 0.37 + u_time * 7.0) - 0.5) * 0.012;
+            baseUV.x += (wave + u_time * 0.11) * sc;
+            baseUV.y += u_time * 0.07 * sc * sc + sin(u_time * 0.9) * 0.03 * sc;
+            baseUV = fract(baseUV);
+            scrW = baseUV;
+          }
+
           // 2. Horizontal Sync Tearing & Block Slice Displacement
-          vec2 sampleUV = uv;
+          vec2 sampleUV = baseUV;
 
           // Fine per-scanline VHS jitter
           float lineJitter = (noise1D(uv.y * 180.0 + u_time * 45.0) - 0.5) * 0.0045 * effectiveTear;
@@ -982,16 +1258,92 @@
             float b = texture2D(u_image, uvB).b;
             col = vec3(r, g, b);
 
-            // Simple horizontal phosphor bloom / glow
-            if (u_bloom > 0.01) {
+            // --- Composite-video faults (measured in standard-definition pixels) ---
+            float sdPx = 1.0 / 640.0;
+            float lineNo = floor(uvG.y * 480.0);
+            float frameNo = floor(u_time * 29.97);
+            // colour subcarrier phase: ~188 cycles a line, flipping each line and creeping each frame
+            float subPhase = uvG.x * 188.0 * 6.2831853 + lineNo * 3.14159265 + frameNo * 1.5707963;
+
+            // Chroma smear: colour is blurrier than brightness and lags to the right
+            if (u_chromaSmear > 0.001) {
+              vec3 cs = vec3(0.0);
+              float wsum = 0.0;
+              for (int i = 0; i < 6; i++) {
+                float fi = float(i);
+                float wgt = 1.0 - fi / 7.0;
+                vec3 sm = texture2D(u_image, clamp(uvG - vec2((fi * 1.6 + 1.0) * sdPx * (1.0 + u_chromaSmear * 5.0), 0.0), 0.001, 0.999)).rgb;
+                cs += (sm - luma(sm)) * wgt;
+                wsum += wgt;
+              }
+              cs /= wsum;
+              vec3 smeared = vec3(luma(col)) + cs * (1.0 + u_chromaSmear * 0.25);
+              col = mix(col, smeared, clamp(u_chromaSmear * 1.4, 0.0, 1.0));
+            }
+
+            if (u_dotCrawl > 0.001 || u_rainbow > 0.001) {
+              vec3 cl = texture2D(u_image, clamp(uvG - vec2(1.5 * sdPx, 0.0), 0.001, 0.999)).rgb;
+              vec3 cr = texture2D(u_image, clamp(uvG + vec2(1.5 * sdPx, 0.0), 0.001, 0.999)).rgb;
+              // Dot crawl: the subcarrier leaks into brightness wherever colour changes sharply
+              if (u_dotCrawl > 0.001) {
+                float chromaEdge = length((cr - luma(cr)) - (cl - luma(cl)));
+                col += vec3(sin(subPhase)) * chromaEdge * u_dotCrawl * 0.6;
+              }
+              // Rainbowing (cross-colour): fine brightness detail gets decoded as shimmering colour
+              if (u_rainbow > 0.001) {
+                vec3 cc = texture2D(u_image, uvG).rgb;
+                float hf = luma(cc) - 0.5 * (luma(cl) + luma(cr));
+                col += cos(subPhase * 0.5 + vec3(0.0, 2.094, 4.188)) * abs(hf) * u_rainbow * 2.6;
+              }
+            }
+
+            // Magnet: purity stain, a swirl of wrong colours around the magnet
+            if (magField > 0.001 || u_degauss > 0.001) {
+              vec2 pd = (v_texCoord - u_magnetPos) * aspectV;
+              vec3 swirl = 0.5 + 0.5 * cos(atan(pd.y, pd.x) * 2.0 + length(pd) * 14.0 - vec3(0.0, 2.094, 4.188) + u_time * 0.3);
+              col = mix(col, col * (0.35 + swirl * 1.5), clamp(magField * 1.6, 0.0, 0.9));
+              if (u_degauss > 0.001) {
+                vec3 dg = 0.5 + 0.5 * cos(uv.x * 9.0 + uv.y * 6.0 + u_time * 25.0 + vec3(0.0, 2.1, 4.2));
+                col = mix(col, col * (0.4 + dg * 1.3), u_degauss * 0.7);
+              }
+            }
+
+            // Cold solder joint: a colour gun cuts out (red + blue gone = green, green gone = purple)
+            if (u_solder > 0.001) {
+              vec3 faulty = u_solderMode < 0.5
+                ? vec3(col.r * 0.18, col.g * 1.05 + col.r * 0.12, col.b * 0.22)
+                : vec3(col.r * 1.05 + col.g * 0.08, col.g * 0.12, col.b * 1.1 + col.g * 0.1);
+              col = mix(col, faulty, clamp(u_solder, 0.0, 1.0));
+            }
+
+            // Sync suppression: colour drops out, some scramblers flip the picture negative,
+            // and the blanking intervals (normally hidden) slide into view
+            if (u_scramble > 0.001) {
+              col = mix(col, vec3(luma(col)), u_scramble * 0.55);
+              float inv = smoothstep(0.62, 0.7, noise1D(u_time * 0.45 + 3.0)) * step(0.45, u_scramble);
+              col = mix(col, vec3(1.0) - col, inv * 0.85);
+              float hb = 0.07 * smoothstep(0.0, 0.3, u_scramble);
+              if (scrW.x < hb) {
+                float burstStripe = step(0.015, scrW.x) * step(scrW.x, 0.03);
+                col = vec3(0.02) + vec3(0.28, 0.24, 0.34) * burstStripe;
+              }
+              if (scrW.y < 0.045 * smoothstep(0.0, 0.3, u_scramble)) {
+                float vbiLine = step(0.55, hash11(floor(scrW.y * 480.0) + 17.0)) * step(0.5, fract(scrW.x * 24.0 + hash11(floor(scrW.y * 480.0))));
+                col = vec3(0.02) + vec3(0.75) * vbiLine;
+              }
+            }
+
+            // Simple horizontal phosphor bloom / glow (plus extra when the screen "blooms" on bright scenes)
+            float bloomAmt = u_bloom + u_bloomBoost;
+            if (bloomAmt > 0.01) {
               vec3 blur = vec3(0.0);
-              float bOff = 0.0035 * (0.5 + u_bloom);
+              float bOff = 0.0035 * (0.5 + bloomAmt);
               blur += texture2D(u_image, clamp(uvG + vec2(bOff, 0.0), 0.001, 0.999)).rgb;
               blur += texture2D(u_image, clamp(uvG - vec2(bOff, 0.0), 0.001, 0.999)).rgb;
               blur += texture2D(u_image, clamp(uvG + vec2(0.0, bOff), 0.001, 0.999)).rgb;
               blur += texture2D(u_image, clamp(uvG - vec2(0.0, bOff), 0.001, 0.999)).rgb;
               blur *= 0.25;
-              col += max(blur - 0.35, 0.0) * u_bloom * 1.15;
+              col += max(blur - 0.35, 0.0) * bloomAmt * 1.15;
             }
           } else {
             // OVERLAY-ONLY MODE (Pure Black Background for Filmora Screen/Add Blend Mode)
@@ -1067,6 +1419,9 @@
             vig = pow(clamp(vig, 0.0, 1.0), u_vignette * 0.75);
             col *= vig;
           }
+
+          // Outside the raster (when breathing shrinks the picture) the tube is dark
+          if (u_overlayOnly < 0.5) col *= inPicture;
 
           // Apply bezel corner mask
           col *= mask;
@@ -1159,6 +1514,10 @@
         u_burst: gl.getUniformLocation(program, 'u_burst'),
         u_overlayOnly: gl.getUniformLocation(program, 'u_overlayOnly'),
       };
+      ['u_dotCrawl', 'u_rainbow', 'u_chromaSmear', 'u_breath', 'u_bloomBoost', 'u_magnet', 'u_magnetPos', 'u_degauss',
+       'u_solder', 'u_solderMode', 'u_jolt', 'u_scramble'].forEach((name) => {
+        uniforms[name] = gl.getUniformLocation(program, name);
+      });
 
       function setCanvasDimensions(rawW, rawH) {
         // Cap max dimension cleanly at 1080p (1920) for smooth 60fps real-time encoding
@@ -1192,6 +1551,77 @@
       let mediaSourceNode = null;
       let audioDestNode = null;
       let gainNode = null;
+      let fxBus = null;
+      let toneOsc = null;
+      let toneGain = null;
+
+      // 1 kHz at -20 dBFS: the classic line-up tone. Only plays on the test card.
+      function syncTone() {
+        if (!toneGain || !audioCtx) return;
+        const on = tv.toneOn && !state.usingVideo;
+        toneGain.gain.setTargetAtTime(on ? 0.1 : 0, audioCtx.currentTime, 0.01);
+      }
+
+      function noiseBurst(seconds) {
+        const len = Math.floor(audioCtx.sampleRate * seconds);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        return src;
+      }
+
+      function playSlapSound() {
+        ensureAudioGraph();
+        if (!audioCtx || !fxBus) return;
+        const t = audioCtx.currentTime;
+        const n = noiseBurst(0.12);
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 1400;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.6, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        n.connect(lp); lp.connect(g); g.connect(fxBus);
+        n.start(t);
+        const thump = audioCtx.createOscillator();
+        const tg = audioCtx.createGain();
+        thump.frequency.setValueAtTime(140, t);
+        thump.frequency.exponentialRampToValueAtTime(60, t + 0.15);
+        tg.gain.setValueAtTime(0.5, t);
+        tg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        thump.connect(tg); tg.connect(fxBus);
+        thump.start(t); thump.stop(t + 0.25);
+      }
+
+      // The classic degauss "thunk... bwommmm"
+      function playDegaussSound() {
+        ensureAudioGraph();
+        if (!audioCtx || !fxBus) return;
+        const t = audioCtx.currentTime;
+        const hum = audioCtx.createOscillator();
+        hum.type = 'sawtooth';
+        hum.frequency.value = 60;
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(900, t);
+        lp.frequency.exponentialRampToValueAtTime(120, t + 1.5);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.35, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
+        hum.connect(lp); lp.connect(g); g.connect(fxBus);
+        hum.start(t); hum.stop(t + 1.7);
+        const boing = audioCtx.createOscillator();
+        const bg = audioCtx.createGain();
+        boing.frequency.setValueAtTime(180, t);
+        boing.frequency.exponentialRampToValueAtTime(55, t + 0.6);
+        bg.gain.setValueAtTime(0.4, t);
+        bg.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+        boing.connect(bg); bg.connect(fxBus);
+        boing.start(t); boing.stop(t + 0.75);
+      }
 
       function ensureAudioGraph() {
         if (audioCtx) {
@@ -1213,6 +1643,19 @@
           gainNode.connect(audioCtx.destination);
           mediaSourceNode.connect(audioDestNode);
           gainNode.gain.value = state.isMuted ? 0 : 1;
+
+          // Test card tone and TV sound effects share one bus, heard and recorded like the video
+          fxBus = audioCtx.createGain();
+          fxBus.connect(gainNode);
+          fxBus.connect(audioDestNode);
+          toneOsc = audioCtx.createOscillator();
+          toneOsc.type = 'sine';
+          toneOsc.frequency.value = 1000;
+          toneGain = audioCtx.createGain();
+          toneGain.gain.value = 0;
+          toneOsc.connect(toneGain);
+          toneGain.connect(fxBus);
+          toneOsc.start();
         } catch (err) {
           console.warn('Web Audio routing note:', err);
         }
@@ -1262,6 +1705,8 @@
           sourceDot.classList.add('bg-emerald-400');
           sourceLabel.textContent = file.name.length > 26 ? file.name.slice(0, 23) + '...' : file.name;
           resetSignalBtn.classList.remove('hidden');
+          toneToggleBtn.classList.add('hidden');
+          syncTone();
 
           exportFullBtn.disabled = false;
           exportFullBtnText.textContent = 'Export Full Video';
@@ -1328,13 +1773,15 @@
 
         sourceDot.classList.remove('bg-emerald-400');
         sourceDot.classList.add('bg-amber-400');
-        sourceLabel.textContent = 'LIVE TEST SIGNAL (SMPTE)';
+        sourceLabel.textContent = 'ZMG TEST CARD';
         resetSignalBtn.classList.add('hidden');
+        toneToggleBtn.classList.remove('hidden');
+        syncTone();
 
         exportFullBtn.disabled = true;
         exportFullBtnText.textContent = 'Export Full Video (Upload Video First)';
         updatePlayPauseUI(true);
-        showToast('Switched to built-in SMPTE test pattern generator.', 'info');
+        showToast('Back to the ZMG test card.', 'info');
       });
 
       function formatTime(sec) {
@@ -1423,7 +1870,9 @@
         { id: 'vsyncSpeedSlider', valId: 'vsyncSpeedVal', key: 'vsyncSpeed', fmt: v => `${Math.round(v * 100)}%` },
         { id: 'vsyncOpacitySlider', valId: 'vsyncOpacityVal', key: 'vsyncOpacity', fmt: v => `${Math.round(v * 100)}%` },
         { id: 'flickerSlider', valId: 'flickerVal', key: 'flicker', fmt: v => `${Math.round(v * 100)}%` },
-      ];
+      ].concat(Object.keys(FAULT_DEFAULTS).map((key) => (
+        { id: `${key}Slider`, valId: `${key}Val`, key, fmt: v => `${Math.round(v * 100)}%` }
+      )));
 
       sliderConfigs.forEach(cfg => {
         const el = document.getElementById(cfg.id);
@@ -1439,9 +1888,11 @@
       function applyPreset(presetKey) {
         const preset = PRESETS[presetKey];
         if (!preset) return;
-        Object.keys(preset).forEach(k => {
-          if (k !== 'name') state[k] = preset[k];
+        const values = { ...FAULT_DEFAULTS, ...preset };
+        Object.keys(values).forEach(k => {
+          if (k !== 'name') state[k] = values[k];
         });
+        updateMagnetHandle();
         sliderConfigs.forEach(cfg => {
           const el = document.getElementById(cfg.id);
           const valEl = document.getElementById(cfg.valId);
@@ -1451,6 +1902,7 @@
         document.getElementById('activePresetLabel').textContent = preset.name;
 
         document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.preset === presetKey));
           if (btn.dataset.preset === presetKey) {
             btn.classList.add('border-studio-cyan', 'bg-studio-cyan/10', 'text-white');
             btn.classList.remove('border-studio-border', 'bg-studio-panel', 'text-slate-200');
@@ -1479,6 +1931,7 @@
           modeBadgeChin.textContent = 'COMPOSITE + RGB';
           modeBadgeChin.className = 'hidden sm:inline text-studio-cyan';
         }
+        updateMagnetHandle();
       });
 
       // Monitor Casing Frame Toggle
@@ -1504,6 +1957,103 @@
 
       triggerGlitchBtn.addEventListener('click', () => triggerGlitchBurst(1.0));
 
+      // ---- Slap the TV: everyone's favourite repair method ----
+      function slapTV() {
+        tv.jolt = 1;
+        monitorFrame.classList.remove('slap-shake');
+        void monitorFrame.offsetWidth; // restart the shake animation
+        monitorFrame.classList.add('slap-shake');
+        playSlapSound();
+        if (state.solder > 0.001 && (tv.solderBroken || tv.solderLevel > 0.1)) {
+          if (Math.random() < 0.8) {
+            tv.solderBroken = false;
+            tv.fixedUntil = performance.now() / 1000 + 4 + Math.random() * 8 * (1.25 - state.solder);
+            showToast('*WHACK* Color is back… for now.', 'success');
+          } else {
+            tv.solderMode = 1 - tv.solderMode;
+            showToast('*WHACK* …that made it worse. Try again.', 'warning');
+          }
+        }
+      }
+      document.querySelectorAll('.slap-btn').forEach((b) => b.addEventListener('click', slapTV));
+
+      // ---- Magnet and degauss ----
+      const magnetHandle = document.getElementById('magnetHandle');
+      const degaussBtn = document.getElementById('degaussBtn');
+      const screenWell = document.getElementById('screenWell');
+
+      function updateMagnetHandle() {
+        const show = state.magnet > 0.001 && !state.overlayOnly;
+        magnetHandle.classList.toggle('hidden', !show);
+        if (!show) return;
+        const cr = canvas.getBoundingClientRect();
+        const wr = screenWell.getBoundingClientRect();
+        magnetHandle.style.left = `${cr.left - wr.left + tv.magnetX * cr.width}px`;
+        magnetHandle.style.top = `${cr.top - wr.top + tv.magnetY * cr.height}px`;
+      }
+
+      function moveMagnetTo(clientX, clientY) {
+        const cr = canvas.getBoundingClientRect();
+        tv.magnetX = Math.min(1, Math.max(0, (clientX - cr.left) / Math.max(1, cr.width)));
+        tv.magnetY = Math.min(1, Math.max(0, (clientY - cr.top) / Math.max(1, cr.height)));
+        updateMagnetHandle();
+      }
+
+      let magnetDragId = null;
+      const startMagnetDrag = (e) => {
+        if (state.magnet <= 0.001 || state.overlayOnly) return;
+        e.preventDefault();
+        magnetDragId = e.pointerId;
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+        moveMagnetTo(e.clientX, e.clientY);
+      };
+      const moveMagnetDrag = (e) => {
+        if (magnetDragId === e.pointerId) moveMagnetTo(e.clientX, e.clientY);
+      };
+      const endMagnetDrag = (e) => {
+        if (magnetDragId === e.pointerId) magnetDragId = null;
+      };
+      [magnetHandle, canvas].forEach((el) => {
+        el.addEventListener('pointerdown', startMagnetDrag);
+        el.addEventListener('pointermove', moveMagnetDrag);
+        el.addEventListener('pointerup', endMagnetDrag);
+        el.addEventListener('pointercancel', endMagnetDrag);
+      });
+      magnetHandle.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 0.1 : 0.025;
+        const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+        if (!moves[e.key]) return;
+        e.preventDefault();
+        tv.magnetX = Math.min(1, Math.max(0, tv.magnetX + moves[e.key][0]));
+        tv.magnetY = Math.min(1, Math.max(0, tv.magnetY + moves[e.key][1]));
+        updateMagnetHandle();
+      });
+      window.addEventListener('resize', updateMagnetHandle);
+      document.getElementById('magnetSlider').addEventListener('input', () => {
+        const wasHidden = magnetHandle.classList.contains('hidden');
+        updateMagnetHandle();
+        if (wasHidden && state.magnet > 0.001) showToast('Drag the 🧲 around the screen.', 'info');
+      });
+
+      function degauss() {
+        if (tv.degauss > 0) return;
+        tv.degauss = 1;
+        playDegaussSound();
+      }
+      degaussBtn.addEventListener('click', degauss);
+
+      // ---- Test card tone ----
+      const toneToggleBtn = document.getElementById('toneToggleBtn');
+      toneToggleBtn.addEventListener('click', () => {
+        ensureAudioGraph();
+        tv.toneOn = !tv.toneOn;
+        syncTone();
+        document.getElementById('toneLabel').textContent = `1 kHz Tone: ${tv.toneOn ? 'On' : 'Off'}`;
+        toneToggleBtn.setAttribute('aria-pressed', String(tv.toneOn));
+        toneToggleBtn.classList.toggle('border-violet-400', tv.toneOn);
+        toneToggleBtn.classList.toggle('text-violet-200', tv.toneOn);
+      });
+
       window.addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
         const t = e.target;
@@ -1516,6 +2066,10 @@
         if (e.code === 'KeyG' || e.code === 'Space') {
           e.preventDefault();
           triggerGlitchBurst(1.0);
+        } else if (e.code === 'KeyS') {
+          slapTV();
+        } else if (e.code === 'KeyD') {
+          degauss();
         }
       });
 
@@ -1552,8 +2106,8 @@
         const canvasStream = canvas.captureStream(30);
         const tracks = [...canvasStream.getVideoTracks()];
 
-        // Attach audio track safely if using an uploaded video and not in Overlay-Only mode
-        if (state.usingVideo && !state.overlayOnly) {
+        // Attach audio (the video's sound, the test card tone, slaps and degauss) unless in Overlay-Only mode
+        if (!state.overlayOnly && (state.usingVideo || audioCtx)) {
           ensureAudioGraph();
           if (audioDestNode && audioDestNode.stream) {
             const audioTracks = audioDestNode.stream.getAudioTracks();
@@ -1685,6 +2239,64 @@
       // =========================================================================
       // 10. MAIN 60FPS ANIMATION & SHADER RENDER LOOP
       // =========================================================================
+      // Average picture brightness from a tiny copy of the frame (for breathing)
+      const aplCanvas = document.createElement('canvas');
+      aplCanvas.width = 16;
+      aplCanvas.height = 9;
+      const aplCtx = aplCanvas.getContext('2d', { willReadFrequently: true });
+      function measureAPL(src) {
+        try {
+          aplCtx.drawImage(src, 0, 0, 16, 9);
+          const d = aplCtx.getImageData(0, 0, 16, 9).data;
+          let sum = 0;
+          for (let i = 0; i < d.length; i += 4) sum += d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+          return sum / (144 * 255);
+        } catch (err) {
+          return tv.apl;
+        }
+      }
+
+      function updateFaults(dt, nowSec) {
+        tv.jolt = Math.max(0, tv.jolt - dt * 3);
+
+        // Degauss: when the coil finishes, the magnet's stain is gone
+        if (tv.degauss > 0) {
+          tv.degauss = Math.max(0, tv.degauss - dt / 1.6);
+          if (tv.degauss === 0 && state.magnet > 0) {
+            state.magnet = 0;
+            document.getElementById('magnetSlider').value = 0;
+            document.getElementById('magnetVal').textContent = '0%';
+            updateMagnetHandle();
+          }
+        }
+
+        // Breathing follows picture brightness with a little lag, like a sagging supply
+        if (state.breathing > 0.001 && !state.overlayOnly) {
+          const src = state.usingVideo ? (sourceVideo.readyState >= 2 ? sourceVideo : null) : testCanvas;
+          if (src) tv.apl += (measureAPL(src) - tv.apl) * (1 - Math.exp(-dt / 0.12));
+        }
+
+        // Cold solder joint: open, close and crackle at random; worse with the slider
+        const sol = state.solder;
+        let target = 0;
+        if (sol > 0.001) {
+          if (nowSec < tv.fixedUntil) {
+            tv.solderBroken = false;
+          } else if (Math.random() < dt * (tv.solderBroken ? 0.3 : 0.06 + sol * 0.6)) {
+            tv.solderBroken = !tv.solderBroken;
+            if (tv.solderBroken) tv.solderMode = Math.random() < 0.6 ? 0 : 1;
+          }
+          if (tv.solderBroken) {
+            target = 0.55 + sol * 0.45;
+            if (nowSec > tv.crackleUntil && Math.random() < dt * (4 + sol * 10)) tv.crackleUntil = nowSec + 0.03 + Math.random() * 0.09;
+            if (nowSec < tv.crackleUntil) target *= 0.15;
+          }
+        } else {
+          tv.solderBroken = false;
+        }
+        tv.solderLevel += (target - tv.solderLevel) * (1 - Math.exp(-dt / 0.03));
+      }
+
       let lastFrameTime = performance.now();
       let elapsedTime = 0;
       let frameCount = 0;
@@ -1702,6 +2314,7 @@
         if (state.burstAmount > 0) {
           state.burstAmount = Math.max(0, state.burstAmount - dt * 2.4);
         }
+        updateFaults(dt, now / 1000);
 
         // Update FPS readout every 500ms
         frameCount++;
@@ -1762,6 +2375,19 @@
         gl.uniform1f(uniforms.u_flicker, state.flicker);
         gl.uniform1f(uniforms.u_burst, state.burstAmount);
         gl.uniform1f(uniforms.u_overlayOnly, state.overlayOnly ? 1.0 : 0.0);
+        gl.uniform1f(uniforms.u_dotCrawl, state.dotCrawl);
+        gl.uniform1f(uniforms.u_rainbow, state.rainbow);
+        gl.uniform1f(uniforms.u_chromaSmear, state.chromaSmear);
+        const breath = state.breathing * ((tv.apl - 0.3) * 0.09 + Math.sin(elapsedTime * 2.1) * 0.003);
+        gl.uniform1f(uniforms.u_breath, state.overlayOnly ? 0 : breath);
+        gl.uniform1f(uniforms.u_bloomBoost, state.breathing * Math.max(0, tv.apl - 0.2) * 0.9);
+        gl.uniform1f(uniforms.u_magnet, state.magnet * (tv.degauss > 0 ? tv.degauss : 1));
+        gl.uniform2f(uniforms.u_magnetPos, tv.magnetX, tv.magnetY);
+        gl.uniform1f(uniforms.u_degauss, tv.degauss);
+        gl.uniform1f(uniforms.u_solder, tv.solderLevel);
+        gl.uniform1f(uniforms.u_solderMode, tv.solderMode);
+        gl.uniform1f(uniforms.u_jolt, tv.jolt);
+        gl.uniform1f(uniforms.u_scramble, state.scramble);
 
         // Draw Quad
         gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -1771,6 +2397,7 @@
 
       window.onload = function () {
         renderTestCard(0);
+        updateMagnetHandle();
         requestAnimationFrame(renderLoop);
       };
     })();
