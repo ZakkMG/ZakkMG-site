@@ -71,7 +71,8 @@ The two tools that live here are single pages:
 - `site/crt-glitch-studio.html` → zakkmg.com/crt-glitch-studio
 - `site/ki-blast.html` → zakkmg.com/ki-blast
 - `site/aether-tube.html` → zakkmg.com/aether-tube (3D, uses three.js r128,
-  kept on the site in `site/js/vendor/` with its MIT licence)
+  kept on the site in `site/js/vendor/` with its MIT licence). Three sets: the containment tube, a lava lamp and a throne
+  room; each preset picks one, and the Set tab switches by hand.
 
 Each has its own stylesheet in `site/css/tools/`, built once with Tailwind's
 standalone program, so the pages don't depend on Tailwind's CDN. Fonts are

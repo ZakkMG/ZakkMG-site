@@ -101,6 +101,22 @@ with sync_playwright() as p:
     check('Wax color slider recolors the lava (and the face bubble)', abs(wax - 120) <= 2 and page.evaluate("holoShaderMat.uniforms.uWaxColor.value.getHexString() === state.lavaWaxColor.getHexString()"), str(wax))
     page.click('[data-tab="source"]'); page.click('[data-preset="zordon"]'); page.wait_for_timeout(300)
 
+    # Sets: each preset picks its own, and the Set tab can override
+    SETS = "({stage: state.stage, tube: tubeGlassMesh.visible, lamp: lampGroup.visible, throne: throneGroup.visible, lava: lavaMesh.visible, shape: lavaShaderMat.uniforms.uShape.value, hud: document.getElementById('hudSetName').textContent})"
+    st = page.evaluate(SETS)
+    check('Zordon uses the containment tube', st['stage'] == 'tube' and st['tube'] and not st['lamp'] and not st['throne'] and 'CONTAINMENT' in st['hud'], str(st))
+    page.click('[data-preset="lavalamp"]'); page.wait_for_timeout(300); st = page.evaluate(SETS)
+    check('Lava Lamp preset shows a real lava lamp (bottle-shaped wax, no tube)', st['stage'] == 'lamp' and st['lamp'] and not st['tube'] and st['lava'] and st['shape'] == 1 and 'LAVA LAMP' in st['hud'], str(st))
+    page.click('[data-preset="oz"]'); page.wait_for_timeout(300); st = page.evaluate(SETS)
+    check('Wizard of Oz preset uses the throne room (no tube, no lava)', st['stage'] == 'throne' and st['throne'] and not st['tube'] and not st['lamp'] and not st['lava'] and 'THRONE' in st['hud'], str(st))
+    page.evaluate('state.smoothAudio = 0'); page.wait_for_timeout(400); calm = page.evaluate('flameLights[0].intensity')
+    page.evaluate('state.smoothAudio = 1; state.audioLevel = 1'); page.wait_for_timeout(150); loud = page.evaluate('flameLights[0].intensity')
+    check('throne room fire flares when the head speaks', loud > calm * 1.3, f'{calm:.2f} -> {loud:.2f}')
+    page.click('[data-tab="tube"]'); page.click('[data-stage="lamp"]'); page.wait_for_timeout(300); st = page.evaluate(SETS)
+    check('Set picker switches sets by hand', st['stage'] == 'lamp' and st['lamp'] and page.get_attribute('[data-stage="lamp"]', 'aria-pressed') == 'true', str(st))
+    page.click('[data-stage="tube"]'); page.wait_for_timeout(300)
+    page.click('[data-tab="source"]'); page.click('[data-preset="zordon"]'); page.wait_for_timeout(300)
+
     # Tabs
     page.click('[data-tab="lava"]'); page.wait_for_timeout(100)
     check('inspector tabs switch', page.is_visible('#tab-lava') and not page.is_visible('#tab-source'))

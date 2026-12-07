@@ -160,7 +160,7 @@ window.TOOLS = [
     where: "here",
     name: "Aether-Tube VFX",
     status: "3D hologram · free",
-    text: "A giant glowing head floating in a sci-fi containment tube, Zordon style. Use the built-in head, your webcam or a photo, add lightning or a lava lamp, make it talk with your mic, and record it.",
+    text: "A giant glowing head in a sci-fi containment tube (Zordon style), a wizard's throne room with fire and smoke, or a real lava lamp where your face is one of the bubbles. Use the built-in head, your webcam or a photo, make it talk with your mic, and record it.",
     link: "/aether-tube",
     button: "Enter the tube"
   },

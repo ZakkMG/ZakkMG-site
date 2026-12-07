@@ -14,7 +14,7 @@
     <meta property="og:url" content="https://zakkmg.com/aether-tube">
     <meta name="twitter:card" content="summary">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/css/tools/aether-tube.css?v=2">
+    <link rel="stylesheet" href="/css/tools/aether-tube.css?v=3">
     <script src="/js/vendor/three-r128.min.js"></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Aether-Tube VFX","url":"https://zakkmg.com/aether-tube","applicationCategory":"MultimediaApplication","operatingSystem":"Any (modern web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser 3D hologram head in a containment tube, with webcam or photo projection, lava lamp, mic-driven speech and video export.","author":{"@type":"Person","name":"Zakk M.G.","url":"https://zakkmg.com/"}}</script>
     <style>
@@ -173,7 +173,7 @@
                     <div class="flex justify-between items-start font-mono text-[10px] sm:text-xs text-cyan-300/75">
                         <div class="space-y-0.5 bg-studio-950/45 backdrop-blur-sm px-2.5 py-1.5 rounded-lg border border-cyan-500/20">
                             <div class="flex items-center gap-2">
-                                <span class="text-white/90 font-semibold">CAM_01 // CONTAINMENT</span>
+                                <span id="hudSetName" class="text-white/90 font-semibold">CAM_01 // CONTAINMENT</span>
                                 <span id="hudSourceTag" class="px-1.5 py-0.2 bg-cyan-500/20 text-cyan-300 rounded text-[9px]">3D_SCULPT</span>
                             </div>
                             <div id="hudResFps" class="text-slate-400">1280×720 • 60 FPS</div>
@@ -263,7 +263,7 @@
                     2. Holo
                 </button>
                 <button data-tab="tube" class="tab-btn py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-slate-200 hover:bg-studio-800/50 border border-transparent">
-                    3. Tube
+                    3. Set
                 </button>
                 <button data-tab="lava" class="tab-btn py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-slate-200 hover:bg-studio-800/50 border border-transparent">
                     4. Lava
@@ -477,8 +477,36 @@
 
                 <!-- ===== TAB 3: CONTAINMENT TUBE & ATMOSPHERE ===== -->
                 <section id="tab-tube" class="tab-panel hidden space-y-4">
+                    <div class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-2.5">
+                        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 block">The Set</span>
+                        <div class="grid grid-cols-3 gap-2" role="group" aria-label="Set">
+                            <button data-stage="tube" class="stage-btn p-2 rounded-xl border text-[11px] font-semibold transition-all bg-cyan-500/15 border-cyan-400/60 text-cyan-200" aria-pressed="true">Containment Tube</button>
+                            <button data-stage="lamp" class="stage-btn p-2 rounded-xl border text-[11px] font-semibold transition-all bg-studio-800/70 border-studio-700 text-slate-300 hover:bg-studio-800" aria-pressed="false">Lava Lamp</button>
+                            <button data-stage="throne" class="stage-btn p-2 rounded-xl border text-[11px] font-semibold transition-all bg-studio-800/70 border-studio-700 text-slate-300 hover:bg-studio-800" aria-pressed="false">Throne Room</button>
+                        </div>
+                        <p class="text-[10px] text-slate-500 leading-snug">Presets pick a set for you: the tube for Zordon, Cyber Oracle and Amber Cryo, the throne room for Wizard of Oz, the lamp for Lava Lamp.</p>
+                    </div>
+
+                    <div id="throneControls" class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-3.5">
+                        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 block">Throne Room</span>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="flameAmt" class="text-slate-300">Fire Columns</label>
+                                <span id="flameAmtVal" class="font-mono text-cyan-300">75%</span>
+                            </div>
+                            <input id="flameAmt" type="range" min="0" max="100" value="75" class="w-full">
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="smokeAmt" class="text-slate-300">Smoke</label>
+                                <span id="smokeAmtVal" class="font-mono text-cyan-300">70%</span>
+                            </div>
+                            <input id="smokeAmt" type="range" min="0" max="100" value="70" class="w-full">
+                        </div>
+                        <p class="text-[10px] text-slate-500 leading-snug">The fire flares up when the head speaks.</p>
+                    </div>
                     <div class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-3.5">
-                        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 block">Energy &amp; Containment Chamber</span>
+                        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 block">Containment Tube Effects</span>
 
                         <div class="space-y-1.5">
                             <div class="flex justify-between text-xs">
@@ -686,6 +714,7 @@
                         <p>Aether-Tube puts a giant glowing head inside a sci-fi containment tube, the classic Zordon or Wizard of Oz look, with lightning, rising bubbles, energy rings and an optional 3D lava lamp. Drag to spin around it, scroll or pinch to zoom.</p>
                         <ul class="list-disc pl-4 space-y-1">
                             <li><strong class="text-white">Pick a subject:</strong> the built-in sculpted head, your webcam, or a photo or video (drop it on the screen). Raise the Luma Key and Oval Mask to cut away the background.</li>
+                            <li><strong class="text-white">Sets:</strong> the containment tube, a real lava lamp, or a throne room with fire columns and smoke (the Wizard of Oz look). Presets pick one; change it on the Set tab.</li>
                             <li><strong class="text-white">Lava lamp:</strong> switch it on and the face becomes one of the wax bubbles, rising and sinking with the others.</li>
                             <li><strong class="text-white">Make it talk:</strong> hold <em>Broadcast / Speak</em> (or the Space bar), turn on <em>Mic</em> and talk, or switch on <em>Auto-Speech</em>.</li>
                             <li><strong class="text-white">Save it:</strong> <em>Rec</em> records the 3D view as MP4 (or WebM) with the broadcast sound and your mic. <em>Snapshot</em> saves a PNG. The HUD readouts are never recorded.</li>
@@ -731,6 +760,7 @@
         const PRESETS = {
             zordon: {
                 name: 'ZORDON',
+                stage: 'tube',
                 bloom: 0.60, grain: 0.22, fringe: 0.30,
                 primaryColor: '#22d3ee',
                 secondaryColor: '#fde047',
@@ -760,6 +790,7 @@
             },
             oz: {
                 name: 'WIZARD OF OZ',
+                stage: 'throne',
                 bloom: 0.75, grain: 0.18, fringe: 0.25,
                 primaryColor: '#10b981',
                 secondaryColor: '#d9f99d',
@@ -789,6 +820,7 @@
             },
             oracle: {
                 name: 'CYBER ORACLE',
+                stage: 'tube',
                 bloom: 0.55, grain: 0.35, fringe: 0.60,
                 primaryColor: '#f43f5e',
                 secondaryColor: '#c084fc',
@@ -818,6 +850,7 @@
             },
             cryo: {
                 name: 'AMBER CRYO',
+                stage: 'tube',
                 bloom: 0.45, grain: 0.20, fringe: 0.20,
                 primaryColor: '#f59e0b',
                 secondaryColor: '#fef3c7',
@@ -847,6 +880,7 @@
             },
             lavalamp: {
                 name: 'LAVA LAMP',
+                stage: 'lamp',
                 bloom: 0.55, grain: 0.20, fringe: 0.25,
                 primaryColor: '#ff3b9a',
                 secondaryColor: '#fde047',
@@ -878,6 +912,13 @@
 
         const state = {
             preset: 'zordon',
+            stage: 'tube',          // 'tube' | 'lamp' | 'throne'
+            flameAmt: 0.75,
+            smokeAmt: 0.70,
+            camY: 0.0,
+            targetCamY: 0.0,
+            stageScale: 1.0,
+            stageY: 0.0,
             sourceMode: 'procedural', // 'procedural' | 'webcam' | 'upload'
             primaryColor: new THREE.Color('#22d3ee'),
             secondaryColor: new THREE.Color('#fde047'),
@@ -938,6 +979,9 @@
         let lavaMesh, lavaShaderMat, lavaPhase = 0;
         let bubbleMix = 0, bubblePhase = 0, waxModeOn = false; // the face as a lava bubble
         let tubeHardwareGroup, floorGroup, energyRings = [], lightningBolts = [];
+        let tubeGlassMesh, coreBeamMesh, floorGrid, floorGlowMesh;          // tube-set pieces
+        let lampGroup, lampGlassMat, lampBulbLight;                           // lava lamp set
+        let throneGroup, flameMeshes = [], flameLights = [], smokePoints;    // throne room set
         let particlesMesh, particleCount = 650;
         let webcamStream = null, activeMediaTexture = null;
         let audioCtx = null, micAnalyser = null, micDataArray = null, micStream = null, micSource = null;
@@ -1388,6 +1432,7 @@
             uniform float uOpacity;
             uniform float uTime;
             uniform float uAudio;
+            uniform float uTicks;
             varying vec3 vNormal;
             varying vec3 vViewPos;
             varying vec2 vUv;
@@ -1406,7 +1451,7 @@
                 // Etched sci-fi calibration tick marks on glass cylinder
                 float tickY = step(0.955, fract(vUv.y * 24.0));
                 float tickMask = smoothstep(0.02, 0.0, abs(vUv.x - 0.25)) + smoothstep(0.02, 0.0, abs(vUv.x - 0.75));
-                float ticks = tickY * clamp(tickMask, 0.0, 1.0) * 0.45;
+                float ticks = tickY * clamp(tickMask, 0.0, 1.0) * 0.45 * uTicks;
 
                 // Subtle vertical energy shimmer
                 float shimmer = 0.5 + 0.5 * sin(vUv.y * 30.0 - uTime * 3.0);
@@ -1536,8 +1581,15 @@
             uniform vec3 uHeadRad;
             uniform float uHeadOn;
             uniform mat4 uProjView;
+            uniform float uShape;     // 0 = straight tube, 1 = lava-lamp bottle
 
             varying vec3 vWorldPos;
+
+            // The bottle: narrow foot, widest about a quarter of the way up, tapering to the neck
+            float lampR(float y) {
+                float t = clamp((y + 1.95) / 3.9, 0.0, 1.0);
+                return 0.74 + 0.62 * sin(3.14159 * pow(t, 0.55)) + 0.2 * pow(1.0 - t, 3.0);
+            }
 
             // Polynomial smooth-min for organic gooey wax merging
             float smin(float a, float b, float k) {
@@ -1628,7 +1680,7 @@
                 }
 
                 // Gently flatten blobs against inner glass tube wall
-                float wall = length(p.xz) - 1.44;
+                float wall = length(p.xz) - mix(1.44, lampR(p.y) - 0.05, uShape);
                 d = max(d, wall);
                 return d;
             }
@@ -1927,6 +1979,8 @@
             buildVolumetricEffects();
             buildLightningSystem();
             buildLabFloor();
+            buildLampSet();
+            buildThroneSet();
 
             // Observe container size changes cleanly (works on mobile rotate & window resize)
             const resizeObserver = new ResizeObserver(() => handleResize());
@@ -2037,7 +2091,8 @@
                     uPrimaryColor: { value: state.primaryColor.clone() },
                     uOpacity: { value: state.glassOpacity },
                     uTime: { value: 0 },
-                    uAudio: { value: 0 }
+                    uAudio: { value: 0 },
+                    uTicks: { value: 1 }
                 },
                 transparent: true,
                 depthWrite: false,
@@ -2045,6 +2100,7 @@
                 blending: THREE.AdditiveBlending
             });
             const glassMesh = new THREE.Mesh(glassGeo, glassShaderMat);
+            tubeGlassMesh = glassMesh;
             glassMesh.renderOrder = 5;
             scene.add(glassMesh);
 
@@ -2154,7 +2210,8 @@
                     uHeadPos: { value: new THREE.Vector3() },
                     uHeadRad: { value: new THREE.Vector3(0.5, 0.7, 0.5) },
                     uHeadOn: { value: 0 },
-                    uProjView: { value: new THREE.Matrix4() }
+                    uProjView: { value: new THREE.Matrix4() },
+                    uShape: { value: 0 }
                 },
                 transparent: true,
                 depthWrite: true,
@@ -2184,6 +2241,7 @@
                 blending: THREE.AdditiveBlending
             });
             const beamMesh = new THREE.Mesh(beamGeo, beamShaderMat);
+            coreBeamMesh = beamMesh;
             beamMesh.renderOrder = 2;
             scene.add(beamMesh);
 
@@ -2321,6 +2379,7 @@
 
             // Sci-Fi Polar Grid
             const grid = new THREE.PolarGridHelper(9, 16, 8, 64, 0x1e3a5f, 0x111e33);
+            floorGrid = grid;
             floorGroup.add(grid);
 
             // Subtle Glowing Pedestal Base Ring
@@ -2336,9 +2395,303 @@
                 })
             );
             baseGlow.name = 'floorGlow';
+            floorGlowMesh = baseGlow;
             baseGlow.rotation.x = -Math.PI / 2;
             baseGlow.position.y = 0.02;
             floorGroup.add(baseGlow);
+        }
+
+        // -------------------- 5b. THE SETS: LAVA LAMP AND THRONE ROOM --------------------
+        // Same profile as the lava shader's lampR(), so the wax hugs the glass
+        function lampRadius(y) {
+            const t = THREE.MathUtils.clamp((y + 1.95) / 3.9, 0, 1);
+            return 0.74 + 0.62 * Math.sin(Math.PI * Math.pow(t, 0.55)) + 0.2 * Math.pow(1 - t, 3);
+        }
+
+        function buildLampSet() {
+            lampGroup = new THREE.Group();
+            lampGroup.visible = false;
+            scene.add(lampGroup);
+
+            // Glass bottle
+            const glassPts = [];
+            for (let i = 0; i <= 48; i++) {
+                const y = -1.95 + (i / 48) * 3.9;
+                glassPts.push(new THREE.Vector2(lampRadius(y) + 0.04, y));
+            }
+            lampGlassMat = new THREE.ShaderMaterial({
+                vertexShader: GLASS_TUBE_VERT,
+                fragmentShader: GLASS_TUBE_FRAG,
+                uniforms: { ...glassShaderMat.uniforms, uTicks: { value: 0 } }, // shares colour/opacity with the tube glass
+                transparent: true,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+            const glass = new THREE.Mesh(new THREE.LatheGeometry(glassPts, 72), lampGlassMat);
+            glass.renderOrder = 5;
+            lampGroup.add(glass);
+
+            // Gold base (flared cone, with a lip) and cone cap
+            const metal = new THREE.MeshStandardMaterial({ color: 0xb48a3c, metalness: 0.92, roughness: 0.28 });
+            const basePts = [[0, -3.0], [1.8, -3.0], [1.8, -2.93], [1.62, -2.72], [1.38, -2.42], [1.16, -2.12], [1.04, -2.0],
+                             [1.1, -1.98], [1.1, -1.9], [0.98, -1.9], [0, -1.9]].map(([r, y]) => new THREE.Vector2(r, y));
+            const base = new THREE.Mesh(new THREE.LatheGeometry(basePts, 72), metal);
+            lampGroup.add(base);
+            // a ring of vent holes round the base, like the classic rocket lamps
+            const ventMat = new THREE.MeshBasicMaterial({ color: 0xffb347 });
+            ventMat.name = 'lampVent';
+            for (let i = 0; i < 10; i++) {
+                const a = (i / 10) * Math.PI * 2;
+                const vent = new THREE.Mesh(new THREE.CircleGeometry(0.075, 16), ventMat);
+                const r = 1.47;
+                vent.position.set(Math.sin(a) * r, -2.58, Math.cos(a) * r);
+                vent.lookAt(Math.sin(a) * 3, -2.4, Math.cos(a) * 3);
+                lampGroup.add(vent);
+            }
+            const capPts = [[0, 2.66], [0.18, 2.64], [0.3, 2.55], [0.58, 2.14], [0.8, 1.97], [0.8, 1.9], [0.74, 1.9], [0, 1.9]]
+                .map(([r, y]) => new THREE.Vector2(r, y));
+            lampGroup.add(new THREE.Mesh(new THREE.LatheGeometry(capPts, 64), metal));
+
+            // The bulb glowing up through the wax
+            const bulb = new THREE.Mesh(new THREE.CircleGeometry(0.8, 48), new THREE.MeshBasicMaterial({
+                color: state.lavaCoreColor.clone(), transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending
+            }));
+            bulb.name = 'lampBulb';
+            bulb.rotation.x = -Math.PI / 2;
+            bulb.position.y = -1.89;
+            lampGroup.add(bulb);
+            lampBulbLight = new THREE.PointLight(0xffb347, 2.2, 9);
+            lampBulbLight.position.set(0, -1.7, 0.4);
+            lampGroup.add(lampBulbLight);
+        }
+
+        const NOISE_GLSL = `
+            float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+            float vnoise(vec2 p) {
+                vec2 i = floor(p), f = fract(p);
+                vec2 u = f * f * (3.0 - 2.0 * f);
+                return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
+            }
+            float fbm(vec2 p) {
+                float v = 0.0, a = 0.5;
+                for (int i = 0; i < 5; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+                return v;
+            }
+        `;
+
+        // Fire: rising turbulent noise in a tapering flame shape, white-hot core to red edges
+        const FLAME_VERT = `
+            varying vec2 vUv;
+            void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+        `;
+        const FLAME_FRAG = NOISE_GLSL + `
+            uniform float uTime;
+            uniform float uHeight;
+            uniform float uSeed;
+            uniform vec3 uHot;
+            uniform vec3 uEdge;
+            varying vec2 vUv;
+            void main() {
+                float h = max(uHeight, 0.05);
+                vec2 q = vec2((vUv.x - 0.5) * 2.0, vUv.y);
+                float rise = uTime * (1.6 + h);
+                float n1 = fbm(vec2(q.x * 2.4 + uSeed, vUv.y * 3.2 - rise * 1.5));
+                float n2 = fbm(vec2(q.x * 5.0 - uSeed * 1.7, vUv.y * 7.0 - rise * 2.6));
+                float sway = (vnoise(vec2(vUv.y * 2.0 - uTime * 1.3, uSeed)) - 0.5) * 0.35 * vUv.y;
+                float width = (1.0 - vUv.y / h) * 0.85 + 0.12;
+                float shape = 1.0 - smoothstep(0.0, 1.0, abs(q.x - sway) / max(width, 0.04));
+                float body = shape * (n1 * 0.75 + n2 * 0.45) - (vUv.y / h) * 0.5;
+                float f = smoothstep(0.1, 0.55, body);
+                vec3 col = mix(uEdge, uHot, smoothstep(0.3, 0.85, body));
+                col = mix(col, vec3(1.0, 0.97, 0.88), smoothstep(0.7, 1.05, body));
+                gl_FragColor = vec4(col * f * 1.7, f);
+            }
+        `;
+
+        // Smoke: big soft wisps of noise that drift up and sideways
+        const SMOKE_VERT = `
+            attribute float aSeed;
+            uniform float uTime;
+            uniform float uScale;
+            varying float vSeed;
+            varying float vAlpha;
+            void main() {
+                vec3 p = position;
+                float speed = 0.12 + fract(aSeed * 7.31) * 0.16;
+                p.y = -2.5 + mod(position.y + 2.5 + uTime * speed, 2.8);
+                p.x += sin(uTime * 0.21 + aSeed * 6.283) * 0.45;
+                p.z += cos(uTime * 0.17 + aSeed * 3.1) * 0.3;
+                // smoke hangs round the steps and braziers, thinning out before it reaches the face
+                vAlpha = smoothstep(-2.5, -1.9, p.y) * (1.0 - smoothstep(-0.9, 0.1, p.y));
+                vSeed = aSeed;
+                vec4 mv = modelViewMatrix * vec4(p, 1.0);
+                gl_PointSize = (1700.0 + fract(aSeed * 13.7) * 1700.0) * uScale / -mv.z;
+                gl_Position = projectionMatrix * mv;
+            }
+        `;
+        const SMOKE_FRAG = NOISE_GLSL + `
+            uniform vec3 uColor;
+            uniform float uTime;
+            uniform float uDensity;
+            varying float vSeed;
+            varying float vAlpha;
+            void main() {
+                vec2 c = gl_PointCoord - 0.5;
+                float r = length(c) * 2.0;
+                if (r > 1.0) discard;
+                float n = fbm(gl_PointCoord * 2.6 + vec2(vSeed * 17.0, uTime * 0.12 + vSeed * 5.0));
+                float a = pow(1.0 - r, 1.6) * smoothstep(0.3, 0.78, n) * vAlpha * uDensity;
+                gl_FragColor = vec4(uColor * (0.55 + n * 0.7), a * 0.5);
+            }
+        `;
+
+        function buildThroneSet() {
+            throneGroup = new THREE.Group();
+            throneGroup.visible = false;
+            scene.add(throneGroup);
+
+            // Glowing backdrop behind the head
+            const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(26, 15), new THREE.ShaderMaterial({
+                uniforms: { uColor: { value: state.primaryColor.clone() }, uTime: { value: 0 } },
+                vertexShader: FLAME_VERT,
+                fragmentShader: `
+                    uniform vec3 uColor;
+                    uniform float uTime;
+                    varying vec2 vUv;
+                    void main() {
+                        // A halo ring round the head with a dark centre, so the hologram face stays readable
+                        vec2 d = (vUv - vec2(0.5, 0.56)) * vec2(1.75, 1.0);
+                        float r = length(d);
+                        float ring = exp(-pow((r - 0.27) / 0.09, 2.0));
+                        float outer = exp(-r * r * 6.0) * 0.18;
+                        float hole = smoothstep(0.08, 0.24, r);
+                        float ang = atan(d.y, d.x);
+                        float rays = 0.6 + 0.4 * sin(ang * 18.0 + uTime * 0.15) * sin(ang * 7.0 - uTime * 0.11);
+                        vec3 col = uColor * ((ring * 0.42 * rays + outer) * hole + 0.018);
+                        gl_FragColor = vec4(col, 1.0);
+                    }`,
+                depthWrite: false
+            }));
+            backdrop.name = 'throneBackdrop';
+            backdrop.position.set(0, 1.0, -6.5);
+            throneGroup.add(backdrop);
+
+            // Three wide marble steps
+            const stone = new THREE.MeshStandardMaterial({ color: 0x0c1511, metalness: 0.35, roughness: 0.22 });
+            [[10, 3.4, -2.62], [7.6, 2.7, -2.32], [5.4, 2.0, -2.02]].forEach(([w, dpt, y]) => {
+                const step = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, dpt), stone);
+                step.position.set(0, y + 0.15, -0.9);
+                throneGroup.add(step);
+            });
+
+            // Fire braziers either side
+            const bronze = new THREE.MeshStandardMaterial({ color: 0x5a4320, metalness: 0.85, roughness: 0.35 });
+            [-3.3, 3.3].forEach((x, i) => {
+                const column = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 2.0, 20), bronze);
+                column.position.set(x, -1.3, -0.6);
+                throneGroup.add(column);
+                const bowlPts = [[0.0, -0.18], [0.32, -0.18], [0.62, 0.0], [0.78, 0.2], [0.72, 0.24], [0, 0.04]].map(([r, y]) => new THREE.Vector2(r, y));
+                const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlPts, 32), bronze);
+                bowl.position.set(x, -0.12, -0.6);
+                throneGroup.add(bowl);
+
+                const flameMat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uTime: { value: 0 }, uHeight: { value: 0.8 }, uSeed: { value: i * 7.7 + 1.3 },
+                        uHot: { value: new THREE.Color('#ffe08a') }, uEdge: { value: new THREE.Color('#ff4a12') }
+                    },
+                    vertexShader: FLAME_VERT,
+                    fragmentShader: FLAME_FRAG,
+                    transparent: true,
+                    depthWrite: false,
+                    side: THREE.DoubleSide,
+                    blending: THREE.AdditiveBlending
+                });
+                const flame = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 3.6), flameMat);
+                flame.geometry.translate(0, 1.8, 0); // grow up from the bowl
+                flame.position.set(x, 0.02, -0.6);
+                flame.renderOrder = 6;
+                throneGroup.add(flame);
+                flameMeshes.push(flame);
+
+                const light = new THREE.PointLight(0xff8a3c, 2.4, 11);
+                light.position.set(x, 1.0, -0.2);
+                throneGroup.add(light);
+                flameLights.push(light);
+            });
+
+            // Smoke drifting round and below the head
+            const count = 70;
+            const pos = new Float32Array(count * 3);
+            const seeds = new Float32Array(count);
+            for (let i = 0; i < count; i++) {
+                pos[i * 3] = (Math.random() - 0.5) * 7.5;
+                pos[i * 3 + 1] = -2.5 + Math.random() * 2.8;
+                pos[i * 3 + 2] = -2.4 + Math.random() * 3.2;
+                seeds[i] = Math.random();
+            }
+            const g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            g.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+            smokePoints = new THREE.Points(g, new THREE.ShaderMaterial({
+                uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uColor: { value: state.primaryColor.clone() }, uDensity: { value: state.smokeAmt } },
+                vertexShader: SMOKE_VERT,
+                fragmentShader: SMOKE_FRAG,
+                transparent: true,
+                depthWrite: false
+            }));
+            smokePoints.renderOrder = 7;
+            smokePoints.frustumCulled = false;
+            throneGroup.add(smokePoints);
+        }
+
+        // Switch sets: what's shown, where the floor is, how the camera frames it
+        // halfH / halfW: how much of the set must fit on screen (it backs off further on narrow screens)
+        const STAGE_VIEW = {
+            tube:   { radius: 6.4, halfH: 2.46, halfW: 1.9, camY: 0.0,  headScale: 1.0,  headY: 0.0 },
+            lamp:   { radius: 9.6, halfH: 3.69, halfW: 2.2, camY: -0.25, headScale: 0.72, headY: -0.2 },
+            throne: { radius: 9.2, halfH: 3.53, halfW: 4.5, camY: 0.35, headScale: 1.45, headY: 0.55 }
+        };
+        function stageRadius(name) {
+            const v = STAGE_VIEW[name];
+            const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+            const narrow = camera.aspect < 1.3 ? 1.08 : 1.0;   // the HUD covers more of a small screen
+            return THREE.MathUtils.clamp(Math.max(v.halfH / t, v.halfW / (t * camera.aspect)) * narrow, 3.2, 14);
+        }
+        function setStage(name) {
+            if (!STAGE_VIEW[name]) name = 'tube';
+            const changed = state.stage !== name;
+            state.stage = name;
+            const tube = name === 'tube', lamp = name === 'lamp', throne = name === 'throne';
+            tubeGlassMesh.visible = tube;
+            coreBeamMesh.visible = tube;
+            particlesMesh.visible = tube;
+            energyRings.forEach(r => { r.visible = tube; });
+            lightningBolts.forEach(b => { b.visible = tube; });
+            tubeHardwareGroup.visible = tube && state.showHardware;
+            lampGroup.visible = lamp;
+            throneGroup.visible = throne;
+            floorGroup.visible = !throne && state.showFloor;
+            floorGrid.visible = tube;
+            floorGroup.position.y = lamp ? -3.0 : -2.62;
+            lavaShaderMat.uniforms.uShape.value = lamp ? 1 : 0;
+            if (lamp && !state.lavaEnabled) {
+                state.lavaEnabled = true;
+            }
+            const v = STAGE_VIEW[name];
+            if (changed) {
+                state.targetRadius = state.fitRadius = stageRadius(name);
+                state.targetCamY = v.camY;
+            }
+            document.querySelectorAll('.stage-btn').forEach(btn => {
+                const on = btn.dataset.stage === name;
+                btn.className = 'stage-btn p-2 rounded-xl border text-[11px] font-semibold transition-all ' +
+                    (on ? 'bg-cyan-500/15 border-cyan-400/60 text-cyan-200' : 'bg-studio-800/70 border-studio-700 text-slate-300 hover:bg-studio-800');
+                btn.setAttribute('aria-pressed', String(on));
+            });
+            document.getElementById('throneControls').classList.toggle('opacity-50', !throne);
+            document.getElementById('hudSetName').textContent = 'CAM_01 // ' + ({ tube: 'CONTAINMENT', lamp: 'LAVA LAMP', throne: 'THRONE ROOM' })[name];
+            if (lavaMesh) syncLavaToScene();
         }
 
         // -------------------- 6. INTERACTIVE MOUSE & TOUCH ORBIT CONTROLS --------------------
@@ -2347,12 +2700,13 @@
             state.camTheta += (state.targetTheta - state.camTheta) * k;
             state.camPhi += (state.targetPhi - state.camPhi) * k;
             state.camRadius += (state.targetRadius - state.camRadius) * k;
+            state.camY += (state.targetCamY - state.camY) * k;
 
             const x = state.camRadius * Math.sin(state.camPhi) * Math.sin(state.camTheta);
-            const y = state.camRadius * Math.cos(state.camPhi);
+            const y = state.camRadius * Math.cos(state.camPhi) + state.camY;
             const z = state.camRadius * Math.sin(state.camPhi) * Math.cos(state.camTheta);
             camera.position.set(x, y, z);
-            camera.lookAt(0, 0, 0);
+            camera.lookAt(0, state.camY, 0);
         }
 
         function setupOrbitControls(domEl) {
@@ -2380,7 +2734,7 @@
             // Scroll wheel zoom
             domEl.addEventListener('wheel', (e) => {
                 e.preventDefault();
-                state.targetRadius = THREE.MathUtils.clamp(state.targetRadius + e.deltaY * 0.004, 3.2, 11.5);
+                state.targetRadius = THREE.MathUtils.clamp(state.targetRadius + e.deltaY * 0.004, 3.2, 14);
             }, { passive: false });
 
             // Touch events (Single finger orbit + Two finger pinch zoom)
@@ -2412,7 +2766,7 @@
                     const dy = e.touches[0].clientY - e.touches[1].clientY;
                     const dist = Math.hypot(dx, dy);
                     const scale = pinchStartDist / Math.max(dist, 1);
-                    state.targetRadius = THREE.MathUtils.clamp(pinchStartRadius * scale, 3.2, 11.5);
+                    state.targetRadius = THREE.MathUtils.clamp(pinchStartRadius * scale, 3.2, 14);
                 }
             }, { passive: false });
 
@@ -2432,6 +2786,13 @@
             camera.updateProjectionMatrix();
             renderer.setSize(w, h);
             resizePost();
+            // keep the set framed when the screen changes shape, unless the user has zoomed
+            const fit = stageRadius(state.stage);
+            if (state.fitRadius === undefined || Math.abs(state.targetRadius - state.fitRadius) < 0.02) {
+                state.targetRadius = fit;
+                if (state.fitRadius === undefined) state.camRadius = fit;
+            }
+            state.fitRadius = fit;
         }
 
         // -------------------- 7. AUDIO ENGINE (MIC + BOOMING VOICE SURGE SYNTH) --------------------
@@ -2858,7 +3219,8 @@
             lavaShaderMat.uniforms.uViscosity.value = state.lavaViscosity;
             lavaShaderMat.uniforms.uBlobCount.value = state.lavaBlobCount;
             lavaShaderMat.uniforms.uLiquidTint.value = state.lavaLiquidTint;
-            lavaMesh.visible = state.lavaEnabled && state.lavaOpacity > 0.005;
+            if (state.lavaEnabled && state.stage === 'throne') setStage('lamp');
+            lavaMesh.visible = state.lavaEnabled && state.lavaOpacity > 0.005 && state.stage !== 'throne';
 
             // Keep DOM controls synchronized
             const toggleEl = document.getElementById('toggleLava');
@@ -2954,6 +3316,7 @@
             leftEye.material.opacity = p.eyeGlow;
 
             syncColorsToScene();
+            setStage(p.stage || 'tube');
             syncLavaToScene();
 
             // Update DOM inputs to reflect preset values
@@ -3138,7 +3501,8 @@
             document.getElementById('resetCamBtn').addEventListener('click', () => {
                 state.targetTheta = 0.0;
                 state.targetPhi = Math.PI / 2 - 0.06;
-                state.targetRadius = 6.4;
+                state.targetRadius = state.fitRadius = stageRadius(state.stage);
+                state.targetCamY = STAGE_VIEW[state.stage].camY;
             });
 
             // Helper for binding range sliders cleanly
@@ -3220,12 +3584,17 @@
             // Hardware Checkboxes
             document.getElementById('toggleHardware').addEventListener('change', (e) => {
                 state.showHardware = e.target.checked;
-                tubeHardwareGroup.visible = state.showHardware;
+                tubeHardwareGroup.visible = state.showHardware && state.stage === 'tube';
             });
             document.getElementById('toggleFloor').addEventListener('change', (e) => {
                 state.showFloor = e.target.checked;
-                floorGroup.visible = state.showFloor;
+                floorGroup.visible = state.showFloor && state.stage !== 'throne';
             });
+            document.querySelectorAll('.stage-btn').forEach((btn) => {
+                btn.addEventListener('click', () => setStage(btn.dataset.stage));
+            });
+            bindRange('flameAmt', v => { state.flameAmt = v; });
+            bindRange('smokeAmt', v => { state.smokeAmt = v; });
             document.getElementById('toggleAutoOrbit').addEventListener('change', (e) => {
                 state.autoOrbit = e.target.checked;
             });
@@ -3386,9 +3755,14 @@
                 rotZ = Math.sin(bubblePhase * 1.3) * 0.07;
             }
             const m = bubbleMix;
-            headGroup.position.set(bx * m, floatY * (1 - m) + by * m, bz * m);
+            // Each set frames the head differently (big over the throne, smaller inside the lamp)
+            const view = STAGE_VIEW[state.stage];
+            const ks = 1 - Math.exp(-dt * 3);
+            state.stageScale += (view.headScale - state.stageScale) * ks;
+            state.stageY += (view.headY - state.stageY) * ks;
+            headGroup.position.set(bx * m, (floatY + state.stageY) * (1 - m) + by * m, bz * m);
             headGroup.rotation.set(tiltX * (1 - m), swayY * (1 - m) + rotY * m, rotZ * m);
-            const sc = audioScale * (1 - m) + 0.64 * state.headScale * (1 + state.smoothAudio * 0.03) * m;
+            const sc = audioScale * state.stageScale * (1 - m) + 0.64 * state.headScale * (1 + state.smoothAudio * 0.03) * m;
             const st = 1 + (stretch - 1) * m;
             headGroup.scale.set(sc / Math.sqrt(st), sc * st, sc / Math.sqrt(st));
             holoShaderMat.uniforms.uWax.value = m;
@@ -3446,7 +3820,33 @@
             });
 
             // 6. Update 3D Branching Lightning Arcs
-            updateLightningBolts(dt);
+            if (state.stage === 'tube') updateLightningBolts(dt);
+
+            // Throne room: fire columns flare when the head speaks; smoke drifts
+            if (state.stage === 'throne') {
+                const surge = state.smoothAudio;
+                flameMeshes.forEach((fl, i) => {
+                    const flick = 0.9 + 0.1 * Math.sin(elapsed * (9.0 + i * 2.3)) * Math.sin(elapsed * 4.1 + i);
+                    fl.material.uniforms.uTime.value = elapsed;
+                    fl.material.uniforms.uHeight.value = Math.max(0.05, (0.35 + state.flameAmt * 0.55 + surge * 0.55) * flick);
+                    fl.visible = state.flameAmt > 0.01;
+                    fl.rotation.y = Math.atan2(camera.position.x - fl.position.x, camera.position.z - fl.position.z); // always face the camera
+                    flameLights[i].intensity = (0.6 + state.flameAmt * 2.2 + surge * 2.5) * flick;
+                });
+                smokePoints.material.uniforms.uTime.value = elapsed;
+                smokePoints.material.uniforms.uDensity.value = state.smokeAmt;
+                smokePoints.material.uniforms.uScale.value = renderer.getPixelRatio() * (renderer.domElement.height / renderer.getPixelRatio()) / 740;
+                smokePoints.material.uniforms.uColor.value.copy(state.primaryColor).lerp(new THREE.Color(0x9aa5a0), 0.35);
+                const bd = throneGroup.getObjectByName('throneBackdrop');
+                bd.material.uniforms.uColor.value.copy(state.primaryColor);
+                bd.material.uniforms.uTime.value = elapsed;
+            }
+            if (state.stage === 'lamp') {
+                lampBulbLight.color.copy(state.lavaCoreColor);
+                lampBulbLight.intensity = 2.0 + Math.sin(elapsed * 1.7) * 0.15 + state.smoothAudio * 1.5;
+                const bulb = lampGroup.getObjectByName('lampBulb');
+                bulb.material.color.copy(state.lavaCoreColor);
+            }
 
             // 7. Render (with the cinematic finish) & Update HUD
             renderFrame(elapsed);
