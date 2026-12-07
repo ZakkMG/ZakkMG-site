@@ -70,6 +70,8 @@ The two tools that live here are single pages:
 
 - `site/crt-glitch-studio.html` → zakkmg.com/crt-glitch-studio
 - `site/ki-blast.html` → zakkmg.com/ki-blast
+- `site/aether-tube.html` → zakkmg.com/aether-tube (3D, uses three.js r128,
+  kept on the site in `site/js/vendor/` with its MIT licence)
 
 Each has its own stylesheet in `site/css/tools/`, built once with Tailwind's
 standalone program, so the pages don't depend on Tailwind's CDN. Fonts are
@@ -80,6 +82,7 @@ The settings are in `tools-src/`; ask Claude, or with the `tailwindcss` program
 
     tailwindcss -c tools-src/ki.tailwind.js -i tools-src/ki.in.css -o site/css/tools/ki-blast.css --minify
     tailwindcss -c tools-src/crt.tailwind.js -i tools-src/crt.in.css -o site/css/tools/crt-glitch-studio.css --minify
+    tailwindcss -c tools-src/aether.tailwind.js -i tools-src/aether.in.css -o site/css/tools/aether-tube.css --minify
 
 CRT Glitch Studio's test card is our own (the bars start at electric violet,
 #8F00FF, and step round the colour wheel). Its 1 kHz tone, the slap and the

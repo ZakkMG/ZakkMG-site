@@ -1,0 +1,15 @@
+@font-face{font-family:"Inter";src:url("/assets/fonts/inter-var.woff") format("woff");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("/assets/fonts/jetbrains-mono-var.woff") format("woff");font-weight:100 800;font-style:normal;font-display:swap}
+/* ZakkMG.com back-link bar shared by the tool pages */
+.zk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;padding:.4rem 1rem;background:#07080c;border-bottom:1px solid #282f3f;font:500 12px/1.4 "JetBrains Mono",ui-monospace,monospace;color:#94a3b8;position:relative;z-index:40}
+.zk-bar a{color:#c4b5fd;text-decoration:none;border-radius:4px;padding:.1rem .25rem}
+.zk-bar a:hover{color:#fff;text-decoration:underline}
+.zk-bar a:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+.zk-bar .zk-home{font-weight:700;color:#a78bfa}
+.zk-bar .zk-sep{color:#475569}
+.zk-bar .zk-note{margin-left:auto;color:#64748b}
+@media (max-width:640px){.zk-bar .zk-note{display:none}}
+.zk-bar{flex-shrink:0}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

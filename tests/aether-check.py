@@ -1,0 +1,134 @@
+"""Browser checks for Aether-Tube VFX. Start the preview server first:
+   python serve.py --port 8765 --no-open
+then: TEST_IMAGE=some-photo.png python tests/aether-check.py   (needs ffmpeg for the audio check)
+"""
+import os, sys, subprocess
+from playwright.sync_api import sync_playwright
+
+BASE = 'http://127.0.0.1:8765'
+OUT = os.environ.get('SHOTS', 'shots')
+IMAGE = os.environ.get('TEST_IMAGE', 'test.png')
+os.makedirs(OUT, exist_ok=True)
+results = []
+
+def check(name, ok, detail=''):
+    results.append(bool(ok))
+    print(('PASS ' if ok else 'FAIL ') + name + (f'  [{detail}]' if detail else ''), flush=True)
+
+BRIGHT_JS = '''() => {
+  const c = document.querySelector('#viewportContainer canvas');
+  const t = document.createElement('canvas'); t.width = 160; t.height = 90;
+  const x = t.getContext('2d'); x.drawImage(c, 0, 0, 160, 90);
+  const d = x.getImageData(0, 0, 160, 90).data; let n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 120) n++;
+  return n / (160 * 90);
+}'''
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(args=['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-fake-ui-for-media-stream',
+                                      '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'])
+    ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True)
+    page = ctx.new_page()
+    errs, external = [], []
+    page.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
+    page.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+    page.on('request', lambda r: external.append(r.url) if not r.url.startswith(BASE) and not r.url.startswith(('data:', 'blob:')) else None)
+    page.goto(BASE + '/aether-tube'); page.wait_for_timeout(2500)
+    check('starts with no errors (the original crashed here)', not errs, '; '.join(errs[:3]))
+    check('nothing loaded from other sites', not external, ', '.join(external[:3]))
+    tc1 = page.text_content('#hudTimecode'); page.wait_for_timeout(600); tc2 = page.text_content('#hudTimecode')
+    check('the scene is animating', tc1 != tc2, f'{tc1} -> {tc2}')
+    lit = page.evaluate(BRIGHT_JS)
+    check('the head and tube are actually drawn (not a dark empty panel)', lit > 0.03, f'{lit:.1%} of the view is lit')
+    page.screenshot(path=f'{OUT}/aether-zordon.png')
+
+    # Presets
+    for key, label in [('oz', 'WIZARD OF OZ'), ('oracle', 'CYBER ORACLE'), ('cryo', 'AMBER CRYO'), ('lavalamp', 'LAVA LAMP')]:
+        page.click(f'[data-preset="{key}"]'); page.wait_for_timeout(700)
+        ok = page.text_content('#hudPresetLabel').strip() == f'PRESET: {label}'
+        if key == 'lavalamp':
+            ok = ok and page.evaluate('lavaMesh.visible')
+        check(f'preset {label} applies', ok)
+        page.screenshot(path=f'{OUT}/aether-{key}.png')
+    page.click('[data-preset="zordon"]'); page.wait_for_timeout(300)
+    check('presets turn the lava lamp back off', not page.evaluate('lavaMesh.visible'))
+
+    # Tabs
+    page.click('[data-tab="lava"]'); page.wait_for_timeout(100)
+    check('inspector tabs switch', page.is_visible('#tab-lava') and not page.is_visible('#tab-source'))
+    page.click('[data-tab="source"]')
+
+    # Hold to speak: button and Space bar
+    btn = page.locator('#surgeBtn').bounding_box()
+    page.mouse.move(btn['x'] + btn['width'] / 2, btn['y'] + btn['height'] / 2); page.mouse.down(); page.wait_for_timeout(500)
+    surging = page.evaluate('[state.isSurging, state.smoothAudio]')
+    page.screenshot(path=f'{OUT}/aether-speaking.png')
+    page.mouse.up(); page.wait_for_timeout(600)
+    check('holding Broadcast makes the head speak; letting go stops it', surging[0] and surging[1] > 0.4 and not page.evaluate('state.isSurging'), str(surging))
+    page.evaluate('document.activeElement && document.activeElement.blur()')
+    page.keyboard.down('Space'); page.wait_for_timeout(250)
+    key_surge = page.evaluate('state.isSurging')
+    page.keyboard.up('Space'); page.wait_for_timeout(100)
+    check('Space bar holds Broadcast too', key_surge and not page.evaluate('state.isSurging'))
+    page.focus('[data-preset="oz"]'); page.keyboard.down('Space'); page.wait_for_timeout(200)
+    other = page.evaluate('state.isSurging')
+    page.keyboard.up('Space'); page.wait_for_timeout(200)
+    check('Space on another button presses that button instead', not other and page.text_content('#hudPresetLabel').strip() == 'PRESET: WIZARD OF OZ')
+    page.click('[data-preset="zordon"]')
+
+    # Orbit
+    vp = page.locator('#viewportContainer canvas').bounding_box()
+    th0 = page.evaluate('state.targetTheta')
+    page.mouse.move(vp['x'] + vp['width'] / 2, vp['y'] + vp['height'] / 2); page.mouse.down()
+    page.mouse.move(vp['x'] + vp['width'] / 2 + 200, vp['y'] + vp['height'] / 2, steps=5); page.mouse.up()
+    check('dragging orbits the camera', abs(page.evaluate('state.targetTheta') - th0) > 1)
+    page.click('#resetCamBtn')
+
+    # HUD toggle and snapshot
+    page.click('#toggleHudBtn')
+    check('HUD toggles off', page.evaluate("document.getElementById('hudOverlay').style.opacity") == '0' and page.text_content('#toggleHudBtn') == 'HUD: OFF')
+    page.click('#toggleHudBtn')
+    with page.expect_download() as dl:
+        page.click('#snapshotBtn')
+    d = dl.value; path = f'{OUT}/aether-' + d.suggested_filename; d.save_as(path)
+    check('Snapshot saves a PNG', path.endswith('.png') and os.path.getsize(path) > 20000, f'{os.path.getsize(path)} bytes')
+
+    # Photo upload (wide photo keeps its shape)
+    page.click('[data-source="upload"]') if False else None
+    page.set_input_files('#fileInput', IMAGE); page.wait_for_timeout(1200)
+    sx = page.evaluate('mediaHeadMesh.scale.x')
+    check('a photo becomes the hologram, at its real shape', page.evaluate('mediaHeadMesh.visible') and page.text_content('#hudSourceTag') == 'IMG_PROJ' and sx > 1.3, f'scale.x {sx:.2f}')
+    page.screenshot(path=f'{OUT}/aether-photo.png')
+
+    # Webcam (fake camera)
+    page.click('[data-source="webcam"]'); page.wait_for_timeout(2000)
+    check('webcam becomes the hologram', page.text_content('#hudSourceTag') == 'LIVE_CAM')
+    page.click('[data-source="procedural"]'); page.wait_for_timeout(300)
+
+    # Mic + recording with sound
+    page.click('#micBtn'); page.wait_for_timeout(800)
+    check('mic turns on', page.text_content('#micLabel') == 'Mic: Live')
+    with page.expect_download(timeout=30000) as dl:
+        page.click('#recordBtn'); page.wait_for_timeout(300)
+        page.mouse.move(btn['x'] + btn['width'] / 2, btn['y'] + btn['height'] / 2); page.mouse.down(); page.wait_for_timeout(1500); page.mouse.up()
+        page.wait_for_timeout(500)
+        page.click('#recordBtn')
+    d = dl.value; path = f'{OUT}/aether-' + d.suggested_filename; d.save_as(path)
+    streams = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', path], capture_output=True, text=True).stdout.split()
+    vol = subprocess.run(['ffmpeg', '-hide_banner', '-i', path, '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    mean = next((float(l.split(':')[1].split()[0]) for l in vol.splitlines() if 'mean_volume' in l), None)
+    check('recording saves a video with sound (broadcast drone + mic)', 'video' in streams and 'audio' in streams and mean is not None and mean > -45,
+          f'{d.suggested_filename} {streams} mean {mean} dB')
+    check('no console errors through all of it', not errs, '; '.join(errs[:3]))
+    ctx.close()
+
+    # Phone
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    page = ctx.new_page(); page.goto(BASE + '/aether-tube'); page.wait_for_timeout(2000)
+    check('phone: no sideways scroll', not page.evaluate('document.documentElement.scrollWidth > window.innerWidth'))
+    page.screenshot(path=f'{OUT}/aether-phone.png')
+    ctx.close()
+    browser.close()
+
+print(f"\n{sum(results)} passed, {len(results) - sum(results)} failed")
+sys.exit(0 if all(results) else 1)

@@ -1,0 +1,3050 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aether-Tube VFX — Free Floating Hologram Head in a Tube (Zordon-Style) | Zakk M.G.</title>
+    <meta name="description" content="Free 3D hologram studio in your browser: a giant glowing head floating in a containment tube, Zordon and Wizard of Oz style. Use the built-in head, your webcam or a photo, add lightning, bubbles and a lava lamp, make it talk with your mic, and record MP4 with sound.">
+    <link rel="canonical" href="https://zakkmg.com/aether-tube">
+    <meta name="theme-color" content="#07090e">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ZakkMG.com">
+    <meta property="og:title" content="Aether-Tube VFX — a talking hologram head in a glass tube">
+    <meta property="og:description" content="Zordon-style floating head, your webcam or a photo as a hologram, lightning, bubbles and a lava lamp. Free, in your browser.">
+    <meta property="og:url" content="https://zakkmg.com/aether-tube">
+    <meta name="twitter:card" content="summary">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/tools/aether-tube.css?v=1">
+    <script src="/js/vendor/three-r128.min.js"></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Aether-Tube VFX","url":"https://zakkmg.com/aether-tube","applicationCategory":"MultimediaApplication","operatingSystem":"Any (modern web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser 3D hologram head in a containment tube, with webcam or photo projection, lava lamp, mic-driven speech and video export.","author":{"@type":"Person","name":"Zakk M.G.","url":"https://zakkmg.com/"}}</script>
+    <style>
+        /* Minimal custom styling for pro range sliders, scrollbars, and viewport lock */
+        html, body {
+            overscroll-behavior: none;
+            background-color: #07090e;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        /* Sleek dark range inputs for VFX parameters */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1a2232;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #38bdf8;
+            border: 2px solid #0d1119;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #38bdf8;
+            border: 2px solid #0d1119;
+            cursor: pointer;
+        }
+        /* Subtle dark scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d1119;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #273247;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b4b6b;
+        }
+    </style>
+</head>
+<body class="bg-studio-950 text-slate-200 font-sans antialiased min-h-screen flex flex-col overflow-x-hidden lg:h-screen lg:overflow-hidden selection:bg-cyan-500/30">
+    <nav class="zk-bar" aria-label="Site">
+        <a href="/" class="zk-home">&larr; ZakkMG.com</a>
+        <span class="zk-sep" aria-hidden="true">/</span>
+        <a href="/#tools">Free tools</a>
+        <span class="zk-note">Runs in your browser. Your camera, mic and files never leave your device.</span>
+    </nav>
+
+    <!-- ================= TOP STUDIO HEADER / TOOLBAR ================= -->
+    <header class="bg-studio-900/95 border-b border-studio-700/70 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 z-30 shrink-0 backdrop-blur">
+        <!-- Brand & Status -->
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-400/40 flex items-center justify-center shadow-inner">
+                <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="6" y="2" width="12" height="20" rx="4"/>
+                    <path d="M9 10c0-1.66 1.34-3 3-3s3 1.34 3 3-1.34 4-3 4-3-2.34-3-4z"/>
+                    <path d="M6 6h12M6 18h12" stroke-opacity="0.5"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">AETHER-TUBE <span class="text-cyan-400 font-mono text-xs font-medium">VFX v2.4</span></h1>
+                    <span id="recBadge" class="hidden items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/50 text-red-400 text-[10px] font-mono font-semibold animate-pulse">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> REC
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-400 hidden sm:block">Holographic Containment &amp; Volumetric Head Compositor</p>
+            </div>
+        </div>
+
+        <!-- Quick Presets Strip -->
+        <div class="flex items-center gap-1.5 overflow-x-auto max-w-full py-0.5">
+            <button data-preset="zordon" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 whitespace-nowrap bg-cyan-500/20 border-cyan-400/60 text-cyan-200 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee]"></span> Zordon
+            </button>
+            <button data-preset="oz" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 whitespace-nowrap bg-studio-800/80 border-studio-700 text-slate-300 hover:bg-studio-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span> Wizard of Oz
+            </button>
+            <button data-preset="oracle" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 whitespace-nowrap bg-studio-800/80 border-studio-700 text-slate-300 hover:bg-studio-700">
+                <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_#f43f5e]"></span> Cyber Oracle
+            </button>
+            <button data-preset="cryo" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 whitespace-nowrap bg-studio-800/80 border-studio-700 text-slate-300 hover:bg-studio-700">
+                <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]"></span> Amber Cryo
+            </button>
+            <button data-preset="lavalamp" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 whitespace-nowrap bg-studio-800/80 border-studio-700 text-slate-300 hover:bg-studio-700">
+                <span class="w-2 h-2 rounded-full bg-fuchsia-500 shadow-[0_0_6px_#e879f9]"></span> Lava Lamp
+            </button>
+        </div>
+
+        <!-- HUD / Snapshot / Record -->
+        <div class="flex items-center gap-1.5">
+            <button id="toggleHudBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium border bg-studio-800/80 border-studio-700 text-slate-300 hover:bg-studio-700 transition-colors" aria-pressed="true" title="Show or hide the on-screen readouts (they're never recorded)">HUD: ON</button>
+            <button id="snapshotBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border bg-studio-800/80 border-studio-700 text-slate-200 hover:bg-studio-700 transition-colors flex items-center gap-1.5" title="Save a PNG of the current frame">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.66-.9l.82-1.2A2 2 0 0110.07 4h3.86a2 2 0 011.66.9l.82 1.2a2 2 0 001.66.9H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+                Snapshot
+            </button>
+            <button id="recordBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-studio-800/80 border-studio-700 text-slate-100 hover:bg-studio-700 transition-colors flex items-center gap-1.5" title="Record the viewport as a video, with sound">
+                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                <span id="recordLabel">Rec</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+    <div class="flex-1 flex flex-col lg:flex-row min-h-0 relative">
+
+        <!-- ========== LEFT / CENTER: 3D VFX VIEWPORT ========== -->
+        <main class="relative flex-1 flex flex-col min-h-[54vh] lg:min-h-0 bg-studio-950 overflow-hidden">
+            <!-- Three.js Canvas Container -->
+            <div id="viewportContainer" class="relative flex-1 w-full h-full cursor-grab active:cursor-grabbing overflow-hidden">
+                <!-- Renderer canvas gets injected here -->
+
+                <!-- VFX Compositor HUD Overlay (Pointer-events-none so mouse/touch orbits canvas) -->
+                <div id="hudOverlay" class="pointer-events-none absolute inset-0 p-3 sm:p-5 flex flex-col justify-between z-10 transition-opacity duration-200">
+                    <!-- Top HUD Metadata -->
+                    <div class="flex justify-between items-start font-mono text-[10px] sm:text-xs text-cyan-300/75">
+                        <div class="space-y-0.5 bg-studio-950/45 backdrop-blur-sm px-2.5 py-1.5 rounded-lg border border-cyan-500/20">
+                            <div class="flex items-center gap-2">
+                                <span class="text-white/90 font-semibold">CAM_01 // CONTAINMENT</span>
+                                <span id="hudSourceTag" class="px-1.5 py-0.2 bg-cyan-500/20 text-cyan-300 rounded text-[9px]">3D_SCULPT</span>
+                            </div>
+                            <div id="hudResFps" class="text-slate-400">1280×720 • 60 FPS</div>
+                        </div>
+
+                        <!-- Top Right Reticle Info -->
+                        <div class="text-right space-y-0.5 bg-studio-950/45 backdrop-blur-sm px-2.5 py-1.5 rounded-lg border border-cyan-500/20">
+                            <div id="hudTimecode" class="text-white/90 tracking-wider">00:00:00:00</div>
+                            <div class="flex items-center justify-end gap-1.5">
+                                <span class="text-[9px] text-slate-400">AUDIO</span>
+                                <div class="w-16 h-1.5 bg-studio-800 rounded-full overflow-hidden">
+                                    <div id="hudAudioBar" class="h-full bg-cyan-400 w-0 transition-all duration-75"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Center Framing Brackets & Crosshair -->
+                    <div class="absolute inset-8 sm:inset-14 pointer-events-none opacity-45">
+                        <div class="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-cyan-400/70 rounded-tl-sm"></div>
+                        <div class="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-cyan-400/70 rounded-tr-sm"></div>
+                        <div class="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-cyan-400/70 rounded-bl-sm"></div>
+                        <div class="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-cyan-400/70 rounded-br-sm"></div>
+                        <!-- Subtle center registration mark -->
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6">
+                            <div class="absolute top-1/2 left-0 w-2 h-px bg-cyan-400/60"></div>
+                            <div class="absolute top-1/2 right-0 w-2 h-px bg-cyan-400/60"></div>
+                            <div class="absolute left-1/2 top-0 h-2 w-px bg-cyan-400/60"></div>
+                            <div class="absolute left-1/2 bottom-0 h-2 w-px bg-cyan-400/60"></div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom HUD Orbit Hint -->
+                    <div class="flex justify-between items-end font-mono text-[10px] text-slate-400/80">
+                        <span class="bg-studio-950/50 px-2 py-1 rounded-md border border-slate-700/40">DRAG: ORBIT • SCROLL/PINCH: ZOOM • DROP A PHOTO OR VIDEO</span>
+                        <span id="hudPresetLabel" class="bg-studio-950/50 px-2 py-1 rounded-md border border-slate-700/40 uppercase">PRESET: ZORDON</span>
+                    </div>
+                </div>
+
+                <!-- Floating Toast Notification (Replaces alert) -->
+                <div id="toastBox" class="pointer-events-none fixed sm:absolute top-4 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-[-8px] transition-all duration-300">
+                    <div id="toastInner" class="px-4 py-2 rounded-xl bg-studio-850/95 border border-cyan-500/40 text-xs sm:text-sm text-white shadow-xl backdrop-blur flex items-center gap-2">
+                        <span id="toastText">Status</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Performance / Transport Bar -->
+            <div class="bg-studio-900/95 border-t border-studio-700/70 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 z-20">
+                <!-- Dramatic Voice / Energy Surge Trigger -->
+                <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+                    <button id="surgeBtn" title="Hold to make the head speak (Space works too)" class="touch-none flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-lg shadow-cyan-500/20 border border-cyan-400/40 transition-all flex items-center justify-center gap-2 select-none">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        <span>HOLD TO BROADCAST / SPEAK</span>
+                        <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-black/25 rounded border border-white/20">Space</kbd>
+                    </button>
+                    <button id="micBtn" class="px-3 py-2 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition-colors">
+                        <svg class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                        </svg>
+                        <span id="micLabel">Mic: Off</span>
+                    </button>
+                </div>
+
+                <!-- Camera Reset & Play/Pause -->
+                <div class="flex items-center gap-2">
+                    <button id="autoSpeakBtn" class="px-3 py-2 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs font-medium text-slate-300 transition-colors">
+                        Auto-Speech: Off
+                    </button>
+                    <button id="resetCamBtn" class="px-3 py-2 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs font-medium text-slate-300 transition-colors">
+                        Reset Cam
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ========== RIGHT PANEL: PRO VFX NODE INSPECTOR ========== -->
+        <aside class="w-full lg:w-80 xl:w-96 bg-studio-900 border-t lg:border-t-0 lg:border-l border-studio-700/80 flex flex-col shrink-0 lg:h-full overflow-hidden">
+            <!-- Panel Tabs -->
+            <div class="grid grid-cols-4 border-b border-studio-700/70 bg-studio-950/40 p-1.5 gap-1 shrink-0">
+                <button data-tab="source" class="tab-btn py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors bg-studio-800 text-cyan-300 border border-cyan-500/30">
+                    1. Source
+                </button>
+                <button data-tab="holo" class="tab-btn py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-slate-200 hover:bg-studio-800/50 border border-transparent">
+                    2. Holo
+                </button>
+                <button data-tab="tube" class="tab-btn py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-slate-200 hover:bg-studio-800/50 border border-transparent">
+                    3. Tube
+                </button>
+                <button data-tab="lava" class="tab-btn py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-slate-200 hover:bg-studio-800/50 border border-transparent">
+                    4. Lava
+                </button>
+            </div>
+
+            <!-- Scrollable Controls Body -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-5">
+
+                <!-- ===== TAB 1: SOURCE INPUT & PROJECTION ===== -->
+                <section id="tab-source" class="tab-panel space-y-4">
+                    <div>
+                        <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">Projection Subject</h2>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button data-source="procedural" class="source-btn p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1.5 bg-cyan-500/15 border-cyan-400/60 text-cyan-200">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span class="text-[11px] font-medium">3D Head</span>
+                            </button>
+                            <button data-source="webcam" class="source-btn p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1.5 bg-studio-800/70 border-studio-700 text-slate-300 hover:bg-studio-800">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                                <span class="text-[11px] font-medium">Webcam</span>
+                            </button>
+                            <button data-source="upload" class="source-btn p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1.5 bg-studio-800/70 border-studio-700 text-slate-300 hover:bg-studio-800">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <span class="text-[11px] font-medium">Upload</span>
+                            </button>
+                        </div>
+                        <input id="fileInput" type="file" accept="image/*,video/*" class="hidden">
+                    </div>
+
+                    <!-- Media Keying & Relief Controls (Especially useful for Webcam / Upload) -->
+                    <div id="mediaControlsBox" class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-3.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-200">Face Keying &amp; 3D Relief</span>
+                            <span class="text-[10px] font-mono text-cyan-400">WEBCAM / MEDIA</span>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="keyThreshold" class="text-slate-300">Luma Key (Cut Background)</label>
+                                <span id="keyThresholdVal" class="font-mono text-cyan-300">22%</span>
+                            </div>
+                            <input id="keyThreshold" type="range" min="0" max="80" value="22" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="vignetteMask" class="text-slate-300">Oval Face Mask Feather</label>
+                                <span id="vignetteMaskVal" class="font-mono text-cyan-300">68%</span>
+                            </div>
+                            <input id="vignetteMask" type="range" min="15" max="100" value="68" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="reliefDepth" class="text-slate-300">3D Depth Displacement</label>
+                                <span id="reliefDepthVal" class="font-mono text-cyan-300">45%</span>
+                            </div>
+                            <input id="reliefDepth" type="range" min="0" max="100" value="45" class="w-full">
+                        </div>
+                    </div>
+
+                    <!-- Head Transform Controls -->
+                    <div class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-3.5">
+                        <span class="text-xs font-semibold text-slate-200 block">Head Transform &amp; Motion</span>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="headScale" class="text-slate-300">Head Scale</label>
+                                <span id="headScaleVal" class="font-mono text-cyan-300">1.00×</span>
+                            </div>
+                            <input id="headScale" type="range" min="60" max="145" value="100" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="floatAmp" class="text-slate-300">Levitation Bob &amp; Drift</label>
+                                <span id="floatAmpVal" class="font-mono text-cyan-300">50%</span>
+                            </div>
+                            <input id="floatAmp" type="range" min="0" max="100" value="50" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="eyeGlow" class="text-slate-300">3D Eye Luminescence</label>
+                                <span id="eyeGlowVal" class="font-mono text-cyan-300">80%</span>
+                            </div>
+                            <input id="eyeGlow" type="range" min="0" max="100" value="80" class="w-full">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== TAB 2: HOLOGRAM SHADER & COLOR ===== -->
+                <section id="tab-holo" class="tab-panel hidden space-y-4">
+                    <!-- Dual-Tone Color Grading -->
+                    <div class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-3">
+                        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 block">Chromatic Energy Palette</span>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex flex-col gap-1.5">
+                                <span class="text-xs text-slate-300">Primary Glow</span>
+                                <div class="flex items-center gap-2 bg-studio-900 p-1.5 rounded-lg border border-studio-700">
+                                    <input id="primaryColor" type="color" value="#22d3ee" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                                    <span id="primaryHex" class="font-mono text-[11px] text-slate-300 uppercase">#22D3EE</span>
+                                </div>
+                            </label>
+                            <label class="flex flex-col gap-1.5">
+                                <span class="text-xs text-slate-300">Core Highlight</span>
+                                <div class="flex items-center gap-2 bg-studio-900 p-1.5 rounded-lg border border-studio-700">
+                                    <input id="secondaryColor" type="color" value="#fef08a" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                                    <span id="secondaryHex" class="font-mono text-[11px] text-slate-300 uppercase">#FEF08A</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Shader FX Sliders -->
+                    <div class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-3.5">
+                        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 block">Volumetric Hologram Shader</span>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="plasmaWarp" class="text-slate-300">Plasma Ripple / Warp</label>
+                                <span id="plasmaWarpVal" class="font-mono text-cyan-300">38%</span>
+                            </div>
+                            <input id="plasmaWarp" type="range" min="0" max="100" value="38" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="scanlines" class="text-slate-300">CRT Scanlines</label>
+                                <span id="scanlinesVal" class="font-mono text-cyan-300">55%</span>
+                            </div>
+                            <input id="scanlines" type="range" min="0" max="100" value="55" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="glitchAmt" class="text-slate-300">Signal Glitch / RGB Split</label>
+                                <span id="glitchAmtVal" class="font-mono text-cyan-300">18%</span>
+                            </div>
+                            <input id="glitchAmt" type="range" min="0" max="100" value="18" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="wireframeMix" class="text-slate-300">Holo-Grid Overlay</label>
+                                <span id="wireframeMixVal" class="font-mono text-cyan-300">25%</span>
+                            </div>
+                            <input id="wireframeMix" type="range" min="0" max="100" value="25" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="holoOpacity" class="text-slate-300">Ethereal Translucency</label>
+                                <span id="holoOpacityVal" class="font-mono text-cyan-300">88%</span>
+                            </div>
+                            <input id="holoOpacity" type="range" min="25" max="100" value="88" class="w-full">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== TAB 3: CONTAINMENT TUBE & ATMOSPHERE ===== -->
+                <section id="tab-tube" class="tab-panel hidden space-y-4">
+                    <div class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-3.5">
+                        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 block">Energy &amp; Containment Chamber</span>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="lightningAmt" class="text-slate-300">High-Voltage Arcs</label>
+                                <span id="lightningAmtVal" class="font-mono text-cyan-300">65%</span>
+                            </div>
+                            <input id="lightningAmt" type="range" min="0" max="100" value="65" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="particleDensity" class="text-slate-300">Energy Embers / Bubbles</label>
+                                <span id="particleDensityVal" class="font-mono text-cyan-300">70%</span>
+                            </div>
+                            <input id="particleDensity" type="range" min="0" max="100" value="70" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="glassOpacity" class="text-slate-300">Glass Tube Reflection</label>
+                                <span id="glassOpacityVal" class="font-mono text-cyan-300">55%</span>
+                            </div>
+                            <input id="glassOpacity" type="range" min="0" max="100" value="55" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="beamIntensity" class="text-slate-300">Volumetric Core Beam</label>
+                                <span id="beamIntensityVal" class="font-mono text-cyan-300">60%</span>
+                            </div>
+                            <input id="beamIntensity" type="range" min="0" max="100" value="60" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="ringSpeed" class="text-slate-300">Energy Wave Ring Speed</label>
+                                <span id="ringSpeedVal" class="font-mono text-cyan-300">50%</span>
+                            </div>
+                            <input id="ringSpeed" type="range" min="0" max="100" value="50" class="w-full">
+                        </div>
+                    </div>
+
+                    <!-- Structural Toggles -->
+                    <div class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-2.5">
+                        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 block">Chamber Hardware</span>
+                        <label class="flex items-center justify-between py-1 cursor-pointer">
+                            <span class="text-xs text-slate-300">Show Containment Caps &amp; Struts</span>
+                            <input id="toggleHardware" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between py-1 cursor-pointer">
+                            <span class="text-xs text-slate-300">Show Lab Floor Pedestal Grid</span>
+                            <input id="toggleFloor" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between py-1 cursor-pointer">
+                            <span class="text-xs text-slate-300">Auto-Orbit Camera Slowly</span>
+                            <input id="toggleAutoOrbit" type="checkbox" class="w-4 h-4 accent-cyan-400 rounded cursor-pointer">
+                        </label>
+                    </div>
+                </section>
+
+                <!-- ===== TAB 4: 3D RAYMARCHED LAVA LAMP ENGINE ===== -->
+                <section id="tab-lava" class="tab-panel hidden space-y-4">
+                    <!-- Master Toggle & Sync -->
+                    <div class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-semibold text-white block">3D Molten Lava Lamp</span>
+                                <span class="text-[10px] text-slate-400">Real-time metaball wax &amp; heated fluid</span>
+                            </div>
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input id="toggleLava" type="checkbox" class="w-4 h-4 accent-fuchsia-500 rounded cursor-pointer">
+                                <span id="lavaStatusText" class="text-xs font-mono text-slate-400">OFF</span>
+                            </label>
+                        </div>
+
+                        <!-- Quick Groovy Lava Color Palettes -->
+                        <div class="space-y-1.5 pt-1 border-t border-studio-700/60">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Lava Palettes</span>
+                                <button id="syncLavaHoloBtn" class="text-[10px] font-mono text-cyan-300 hover:text-cyan-200 underline underline-offset-2">Match Holo</button>
+                            </div>
+                            <div class="grid grid-cols-5 gap-1.5">
+                                <button data-lava-palette="sunset" title="Retro Sunset" class="lava-pal-btn h-7 rounded-lg border border-white/15 bg-gradient-to-tr from-purple-800 via-pink-500 to-yellow-300 hover:scale-105 transition-transform"></button>
+                                <button data-lava-palette="magma" title="Magma Core" class="lava-pal-btn h-7 rounded-lg border border-white/15 bg-gradient-to-tr from-red-950 via-red-500 to-amber-300 hover:scale-105 transition-transform"></button>
+                                <button data-lava-palette="toxic" title="Toxic Slime" class="lava-pal-btn h-7 rounded-lg border border-white/15 bg-gradient-to-tr from-emerald-950 via-emerald-500 to-lime-300 hover:scale-105 transition-transform"></button>
+                                <button data-lava-palette="aqua" title="Cyber Aqua" class="lava-pal-btn h-7 rounded-lg border border-white/15 bg-gradient-to-tr from-blue-950 via-cyan-400 to-sky-100 hover:scale-105 transition-transform"></button>
+                                <button data-lava-palette="psychedelic" title="Cosmic Violet" class="lava-pal-btn h-7 rounded-lg border border-white/15 bg-gradient-to-tr from-indigo-950 via-purple-500 to-rose-300 hover:scale-105 transition-transform"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lava Color Pickers -->
+                    <div class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-3">
+                        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 block">Molten Color Controls</span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label class="flex flex-col gap-1.5">
+                                <span class="text-xs text-slate-300">Wax Body</span>
+                                <div class="flex items-center gap-2 bg-studio-900 p-1.5 rounded-lg border border-studio-700">
+                                    <input id="lavaWaxColor" type="color" value="#ff2a7f" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                                    <span id="lavaWaxHex" class="font-mono text-[11px] text-slate-300 uppercase">#FF2A7F</span>
+                                </div>
+                            </label>
+                            <label class="flex flex-col gap-1.5">
+                                <span class="text-xs text-slate-300">Hot Core Glow</span>
+                                <div class="flex items-center gap-2 bg-studio-900 p-1.5 rounded-lg border border-studio-700">
+                                    <input id="lavaCoreColor" type="color" value="#ffdd33" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                                    <span id="lavaCoreHex" class="font-mono text-[11px] text-slate-300 uppercase">#FFDD33</span>
+                                </div>
+                            </label>
+                        </div>
+                        <label class="flex flex-col gap-1.5">
+                            <span class="text-xs text-slate-300">Heated Liquid Tint</span>
+                            <div class="flex items-center gap-2 bg-studio-900 p-1.5 rounded-lg border border-studio-700">
+                                <input id="lavaLiquidColor" type="color" value="#5b21b6" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                                <span id="lavaLiquidHex" class="font-mono text-[11px] text-slate-300 uppercase">#5B21B6</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Lava Physics & Density Sliders -->
+                    <div class="p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-3.5">
+                        <span class="text-xs font-mono uppercase tracking-wider text-slate-400 block">Fluid &amp; Wax Dynamics</span>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="lavaOpacity" class="text-slate-300">Wax Opacity &amp; Glow</label>
+                                <span id="lavaOpacityVal" class="font-mono text-cyan-300">88%</span>
+                            </div>
+                            <input id="lavaOpacity" type="range" min="0" max="100" value="88" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="lavaSpeed" class="text-slate-300">Heat Buoyancy Speed</label>
+                                <span id="lavaSpeedVal" class="font-mono text-cyan-300">45%</span>
+                            </div>
+                            <input id="lavaSpeed" type="range" min="0" max="100" value="45" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="lavaBlobSize" class="text-slate-300">Blob Size</label>
+                                <span id="lavaBlobSizeVal" class="font-mono text-cyan-300">95%</span>
+                            </div>
+                            <input id="lavaBlobSize" type="range" min="40" max="150" value="95" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="lavaViscosity" class="text-slate-300">Gooey Merge (Viscosity)</label>
+                                <span id="lavaViscosityVal" class="font-mono text-cyan-300">68%</span>
+                            </div>
+                            <input id="lavaViscosity" type="range" min="10" max="100" value="68" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="lavaBlobCount" class="text-slate-300">Wax Blob Count</label>
+                                <span id="lavaBlobCountVal" class="font-mono text-cyan-300">8</span>
+                            </div>
+                            <input id="lavaBlobCount" type="range" min="2" max="10" value="8" class="w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label for="lavaLiquidTint" class="text-slate-300">Liquid Fluid Density</label>
+                                <span id="lavaLiquidTintVal" class="font-mono text-cyan-300">55%</span>
+                            </div>
+                            <input id="lavaLiquidTint" type="range" min="0" max="100" value="55" class="w-full">
+                        </div>
+                    </div>
+                </section>
+
+                <details class="p-3.5 rounded-xl bg-studio-850/60 border border-studio-700/70 text-xs text-slate-300 leading-relaxed">
+                    <summary class="cursor-pointer font-semibold text-slate-200">About Aether-Tube &amp; how to use it</summary>
+                    <div class="mt-3 space-y-2.5">
+                        <h2 class="text-sm font-semibold text-white">A floating hologram head in a glass tube</h2>
+                        <p>Aether-Tube puts a giant glowing head inside a sci-fi containment tube, the classic Zordon or Wizard of Oz look, with lightning, rising bubbles, energy rings and an optional 3D lava lamp. Drag to spin around it, scroll or pinch to zoom.</p>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><strong class="text-white">Pick a subject:</strong> the built-in sculpted head, your webcam, or a photo or video (drop it on the screen). Raise the Luma Key and Oval Mask to cut away the background.</li>
+                            <li><strong class="text-white">Make it talk:</strong> hold <em>Broadcast / Speak</em> (or the Space bar), turn on <em>Mic</em> and talk, or switch on <em>Auto-Speech</em>.</li>
+                            <li><strong class="text-white">Save it:</strong> <em>Rec</em> records the 3D view as MP4 (or WebM) with the broadcast sound and your mic. <em>Snapshot</em> saves a PNG. The HUD readouts are never recorded.</li>
+                        </ul>
+                        <p><strong class="text-white">Privacy:</strong> everything runs on your device. Your camera, microphone and files are never uploaded.</p>
+                        <p class="text-slate-500">A fan-made effect, not affiliated with any show, film or studio. 3D by three.js (MIT).</p>
+                    </div>
+                </details>
+
+            </div>
+        </aside>
+    </div>
+
+    <!-- Hidden HTML5 video element for Webcam / Uploaded Video textures -->
+    <video id="sourceVideo" playsinline muted loop class="hidden"></video>
+
+    <!-- ================= VFX ENGINE SCRIPT ================= -->
+    <script>
+        /* ============================================================================
+         * AETHER-TUBE // Zordon & Wizard of Oz Holographic Head-in-Tube VFX Engine
+         * Architecture:
+         *  1. Central VFX State & Presets (Zordon, Oz, Cyber Oracle, Amber Cryo)
+         *  2. Procedural 3D Sculpted Head Geometry with Jaw Articulation Weights
+         *  3. Custom GLSL Shaders:
+         *      - Procedural 3D Hologram Head (Fresnel, Scanlines, Plasma, Glitch, Jaw)
+         *      - Curved Media Projection Head (Webcam/Image + 3D Relief + Luma Key)
+         *      - Containment Glass Tube (Fresnel Rim, Specular Sheen, Calibration Ticks)
+         *      - Volumetric Beam & Glowing Point Sprite Particles
+         *  4. Dynamic 3D Procedural Branching Lightning Arcs
+         *  5. Web Audio API Engine: Live Mic Analyser + Synthesized Booming Voice Surge
+         *  6. Export Pipeline: High-Res PNG Snapshot & WebM Video MediaRecorder
+         * ============================================================================ */
+
+        // -------------------- 1. GLOBAL STATE & PRESETS --------------------
+        const LAVA_PALETTES = {
+            sunset:      { wax: '#ff2a7f', core: '#ffdd33', liquid: '#5b21b6' },
+            magma:       { wax: '#ef4444', core: '#fde047', liquid: '#450a0a' },
+            toxic:       { wax: '#22c55e', core: '#d9f99d', liquid: '#064e3b' },
+            aqua:        { wax: '#06b6d4', core: '#e0f2fe', liquid: '#172554' },
+            psychedelic: { wax: '#a855f7', core: '#fb7185', liquid: '#1e1b4b' }
+        };
+
+        const PRESETS = {
+            zordon: {
+                name: 'ZORDON',
+                primaryColor: '#22d3ee',
+                secondaryColor: '#fde047',
+                plasmaWarp: 0.38,
+                scanlines: 0.55,
+                glitchAmt: 0.18,
+                wireframeMix: 0.25,
+                holoOpacity: 0.88,
+                lightningAmt: 0.65,
+                particleDensity: 0.70,
+                glassOpacity: 0.55,
+                beamIntensity: 0.60,
+                ringSpeed: 0.50,
+                eyeGlow: 0.80,
+                bgTop: 0x050c18,
+                bgFog: 0x06101f,
+                lavaEnabled: false,
+                lavaWaxColor: '#06b6d4',
+                lavaCoreColor: '#fef08a',
+                lavaLiquidColor: '#083344',
+                lavaOpacity: 0.80,
+                lavaSpeed: 0.45,
+                lavaBlobSize: 0.90,
+                lavaViscosity: 0.65,
+                lavaBlobCount: 7,
+                lavaLiquidTint: 0.42
+            },
+            oz: {
+                name: 'WIZARD OF OZ',
+                primaryColor: '#10b981',
+                secondaryColor: '#d9f99d',
+                plasmaWarp: 0.62,
+                scanlines: 0.15,
+                glitchAmt: 0.06,
+                wireframeMix: 0.05,
+                holoOpacity: 0.85,
+                lightningAmt: 0.35,
+                particleDensity: 0.95,
+                glassOpacity: 0.32,
+                beamIntensity: 0.85,
+                ringSpeed: 0.35,
+                eyeGlow: 0.95,
+                bgTop: 0x04120b,
+                bgFog: 0x05170e,
+                lavaEnabled: false,
+                lavaWaxColor: '#10b981',
+                lavaCoreColor: '#d9f99d',
+                lavaLiquidColor: '#064e3b',
+                lavaOpacity: 0.82,
+                lavaSpeed: 0.38,
+                lavaBlobSize: 0.95,
+                lavaViscosity: 0.72,
+                lavaBlobCount: 7,
+                lavaLiquidTint: 0.48
+            },
+            oracle: {
+                name: 'CYBER ORACLE',
+                primaryColor: '#f43f5e',
+                secondaryColor: '#c084fc',
+                plasmaWarp: 0.25,
+                scanlines: 0.85,
+                glitchAmt: 0.72,
+                wireframeMix: 0.65,
+                holoOpacity: 0.90,
+                lightningAmt: 0.85,
+                particleDensity: 0.55,
+                glassOpacity: 0.65,
+                beamIntensity: 0.50,
+                ringSpeed: 0.85,
+                eyeGlow: 1.00,
+                bgTop: 0x14050c,
+                bgFog: 0x16060f,
+                lavaEnabled: false,
+                lavaWaxColor: '#f43f5e',
+                lavaCoreColor: '#e879f9',
+                lavaLiquidColor: '#3b0764',
+                lavaOpacity: 0.84,
+                lavaSpeed: 0.62,
+                lavaBlobSize: 0.85,
+                lavaViscosity: 0.58,
+                lavaBlobCount: 8,
+                lavaLiquidTint: 0.45
+            },
+            cryo: {
+                name: 'AMBER CRYO',
+                primaryColor: '#f59e0b',
+                secondaryColor: '#fef3c7',
+                plasmaWarp: 0.18,
+                scanlines: 0.20,
+                glitchAmt: 0.04,
+                wireframeMix: 0.08,
+                holoOpacity: 0.94,
+                lightningAmt: 0.12,
+                particleDensity: 0.88,
+                glassOpacity: 0.80,
+                beamIntensity: 0.45,
+                ringSpeed: 0.22,
+                eyeGlow: 0.45,
+                bgTop: 0x140d04,
+                bgFog: 0x160f05,
+                lavaEnabled: false,
+                lavaWaxColor: '#f59e0b',
+                lavaCoreColor: '#fef3c7',
+                lavaLiquidColor: '#451a03',
+                lavaOpacity: 0.85,
+                lavaSpeed: 0.28,
+                lavaBlobSize: 1.05,
+                lavaViscosity: 0.78,
+                lavaBlobCount: 6,
+                lavaLiquidTint: 0.52
+            },
+            lavalamp: {
+                name: 'LAVA LAMP',
+                primaryColor: '#ff3b9a',
+                secondaryColor: '#fde047',
+                plasmaWarp: 0.50,
+                scanlines: 0.12,
+                glitchAmt: 0.04,
+                wireframeMix: 0.0,
+                holoOpacity: 0.84,
+                lightningAmt: 0.08,
+                particleDensity: 0.65,
+                glassOpacity: 0.68,
+                beamIntensity: 0.40,
+                ringSpeed: 0.22,
+                eyeGlow: 0.75,
+                bgTop: 0x13061c,
+                bgFog: 0x180824,
+                lavaEnabled: true,
+                lavaWaxColor: '#ff2a7f',
+                lavaCoreColor: '#ffdd33',
+                lavaLiquidColor: '#5b21b6',
+                lavaOpacity: 0.88,
+                lavaSpeed: 0.45,
+                lavaBlobSize: 0.95,
+                lavaViscosity: 0.68,
+                lavaBlobCount: 8,
+                lavaLiquidTint: 0.55
+            }
+        };
+
+        const state = {
+            preset: 'zordon',
+            sourceMode: 'procedural', // 'procedural' | 'webcam' | 'upload'
+            primaryColor: new THREE.Color('#22d3ee'),
+            secondaryColor: new THREE.Color('#fde047'),
+            plasmaWarp: 0.38,
+            scanlines: 0.55,
+            glitchAmt: 0.18,
+            wireframeMix: 0.25,
+            holoOpacity: 0.88,
+            lightningAmt: 0.65,
+            particleDensity: 0.70,
+            glassOpacity: 0.55,
+            beamIntensity: 0.60,
+            ringSpeed: 0.50,
+            headScale: 1.0,
+            floatAmp: 0.50,
+            eyeGlow: 0.80,
+            keyThreshold: 0.22,
+            vignetteMask: 0.68,
+            reliefDepth: 0.45,
+            // Lava Lamp state
+            lavaEnabled: false,
+            lavaWaxColor: new THREE.Color('#ff2a7f'),
+            lavaCoreColor: new THREE.Color('#ffdd33'),
+            lavaLiquidColor: new THREE.Color('#5b21b6'),
+            lavaOpacity: 0.88,
+            lavaSpeed: 0.45,
+            lavaBlobSize: 0.95,
+            lavaViscosity: 0.68,
+            lavaBlobCount: 8,
+            lavaLiquidTint: 0.55,
+            showHud: true,
+            showHardware: true,
+            showFloor: true,
+            autoOrbit: false,
+            autoSpeak: false,
+            // Audio / Surge state
+            isSurging: false,
+            micActive: false,
+            audioLevel: 0.0,
+            smoothAudio: 0.0,
+            // Camera spherical orbit state
+            camTheta: 0.0,
+            camPhi: Math.PI / 2 - 0.06,
+            camRadius: 6.4,
+            targetTheta: 0.0,
+            targetPhi: Math.PI / 2 - 0.06,
+            targetRadius: 6.4
+        };
+
+        // Core Three.js & Media references
+        let scene, camera, renderer, clock;
+        let headGroup, proceduralHeadMesh, leftEye, rightEye, mediaHeadMesh;
+        let holoShaderMat, mediaShaderMat, glassShaderMat, beamShaderMat, particleShaderMat;
+        let lavaMesh, lavaShaderMat, lavaPhase = 0;
+        let tubeHardwareGroup, floorGroup, energyRings = [], lightningBolts = [];
+        let particlesMesh, particleCount = 650;
+        let webcamStream = null, activeMediaTexture = null;
+        let audioCtx = null, micAnalyser = null, micDataArray = null, micStream = null, micSource = null;
+        let audioOut = null, recDest = null, micRecGain = null; // speakers + recording tap
+        let surgeOsc1 = null, surgeOsc2 = null, surgeGain = null, surgeFilter = null;
+        let mediaRecorder = null, recordedChunks = [], isRecording = false;
+        let frameCounter = 0, lastFpsTime = performance.now(), currentFps = 60;
+        let startTimeMs = performance.now();
+
+        // -------------------- 2. TOAST NOTIFICATION HELPER --------------------
+        let toastTimeout = null;
+        function showToast(msg, isError = false) {
+            const box = document.getElementById('toastBox');
+            const inner = document.getElementById('toastInner');
+            const text = document.getElementById('toastText');
+            text.textContent = msg;
+            inner.className = `px-4 py-2 rounded-xl bg-studio-850/95 border text-xs sm:text-sm text-white shadow-xl backdrop-blur flex items-center gap-2 ${
+                isError ? 'border-red-500/60 text-red-200' : 'border-cyan-500/40 text-cyan-100'
+            }`;
+            box.classList.remove('opacity-0', 'translate-y-[-8px]');
+            box.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-[-8px]');
+                box.classList.remove('opacity-100', 'translate-y-0');
+            }, 3200);
+        }
+
+        // -------------------- 3. PROCEDURAL 3D MONUMENTAL HEAD SCULPTOR --------------------
+        /**
+         * Procedurally sculpts an imposing human head (Zordon / Wizard of Oz proportions)
+         * by deforming a high-density sphere with smooth Gaussian facial anatomy fields.
+         * Also computes `aJawWeight` vertex attributes so the jaw articulates during speech!
+         */
+        function createSculptedHeadGeometry() {
+            const geo = new THREE.SphereGeometry(1.0, 96, 96);
+            const pos = geo.attributes.position;
+            const count = pos.count;
+            const jawWeights = new Float32Array(count);
+
+            const gauss = (dx, dy, sx, sy) => Math.exp(-((dx * dx) / (2 * sx * sx) + (dy * dy) / (2 * sy * sy)));
+
+            for (let i = 0; i < count; i++) {
+                let x = pos.getX(i);
+                let y = pos.getY(i);
+                let z = pos.getZ(i);
+
+                // Normalized spherical coordinates for clean anatomical placement
+                const r = Math.sqrt(x * x + y * y + z * z) || 1.0;
+                const nx = x / r;
+                const ny = y / r;
+                const nz = z / r;
+                const ax = Math.abs(nx);
+
+                // 1. Base cranial proportions (heroic elongated head)
+                let sx = x * 0.78;
+                let sy = y * 1.15;
+                let sz = z * 0.88;
+
+                // Subtle temple flatten & noble forehead fullness
+                if (ny > 0.25) {
+                    sx *= 1.0 + 0.04 * Math.sin((ny - 0.25) * 3.0);
+                }
+
+                // Taper lower face into strong jaw & chin
+                if (ny < -0.10) {
+                    const t = Math.min(1.0, (-ny - 0.10) / 0.85);
+                    sx *= (1.0 - 0.34 * t * t);
+                    sz *= (1.0 - 0.12 * t * t);
+                }
+
+                // Extend bottom into a ghostly tapering neck column
+                if (ny < -0.68) {
+                    const nt = (-ny - 0.68) / 0.32;
+                    sy -= nt * 0.38;
+                    sx *= (1.0 - 0.22 * nt);
+                    sz *= (1.0 - 0.22 * nt);
+                }
+
+                // 2. Front Facial Anatomy (only applied smoothly to the front hemisphere nz > -0.1)
+                const frontMask = THREE.MathUtils.smoothstep(nz, -0.05, 0.35);
+
+                if (frontMask > 0.001) {
+                    let zDelta = 0.0;
+                    let yDelta = 0.0;
+
+                    // Prominent heroic brow ridge
+                    const brow = gauss(ax - 0.18, ny - 0.23, 0.18, 0.065) * 0.10
+                               + gauss(nx, ny - 0.21, 0.12, 0.055) * 0.05;
+                    zDelta += brow;
+
+                    // Deep-set dramatic eye sockets
+                    const eyeSocket = gauss(ax - 0.25, ny - 0.10, 0.11, 0.075);
+                    zDelta -= eyeSocket * 0.19;
+
+                    // Subtle eyelid ridges
+                    const upperLid = gauss(ax - 0.25, ny - 0.135, 0.09, 0.022);
+                    const lowerLid = gauss(ax - 0.25, ny - 0.055, 0.085, 0.020);
+                    zDelta += (upperLid * 0.045 + lowerLid * 0.03);
+
+                    // Sculpted aquiline nose bridge, tip, and alae (nostrils)
+                    const noseBridge = gauss(nx, ny - 0.02, 0.055, 0.14) * 0.14;
+                    const noseTip = gauss(nx, ny + 0.10, 0.055, 0.055) * 0.21;
+                    const nostrils = gauss(ax - 0.085, ny + 0.12, 0.045, 0.038) * 0.075;
+                    const underNose = gauss(nx, ny + 0.18, 0.07, 0.035) * -0.05;
+                    zDelta += noseBridge + noseTip + nostrils + underNose;
+
+                    // Strong cheekbones (zygomatic arches)
+                    const cheeks = gauss(ax - 0.36, ny + 0.06, 0.14, 0.11) * 0.11;
+                    zDelta += cheeks;
+                    sx += Math.sign(x) * cheeks * 0.35 * frontMask;
+
+                    // Hollow cheeks underneath for dramatic sculpted lighting
+                    const cheekHollow = gauss(ax - 0.32, ny + 0.26, 0.12, 0.12) * -0.065;
+                    zDelta += cheekHollow;
+
+                    // Mouth muzzle mound
+                    const muzzle = gauss(nx, ny + 0.31, 0.19, 0.11) * 0.075;
+                    zDelta += muzzle;
+
+                    // Upper & lower lips + mouth parting crease
+                    const lipWidth = Math.exp(-(ax * ax) / (2 * 0.13 * 0.13));
+                    const cupidsBow = 1.0 - 0.22 * Math.exp(-(nx * nx) / (2 * 0.03 * 0.03));
+                    const upperLip = gauss(ax - 0.05, ny + 0.265, 0.10, 0.025) * 0.075 * cupidsBow;
+                    const mouthSplit = gauss(nx, ny + 0.31, 0.14, 0.022) * -0.105;
+                    const lowerLip = gauss(nx, ny + 0.36, 0.11, 0.032) * 0.085 * lipWidth;
+                    zDelta += upperLip + mouthSplit + lowerLip;
+
+                    // Chin cleft / strong heroic chin
+                    const chin = gauss(nx, ny + 0.54, 0.13, 0.09) * 0.135;
+                    zDelta += chin;
+                    yDelta -= chin * 0.18;
+
+                    // Jawline angularity
+                    const jawAngle = gauss(ax - 0.48, ny + 0.34, 0.12, 0.12) * 0.06;
+                    sx += Math.sign(x) * jawAngle * 0.5 * frontMask;
+
+                    sz += zDelta * frontMask;
+                    sy += yDelta * frontMask;
+                }
+
+                // Subtle sculpted ear silhouettes on the sides
+                const earMask = gauss(ax - 0.96, ny + 0.02, 0.10, 0.16) * THREE.MathUtils.smoothstep(nz, -0.35, 0.15) * (1.0 - THREE.MathUtils.smoothstep(nz, 0.15, 0.45));
+                sx += Math.sign(x) * earMask * 0.09;
+
+                pos.setXYZ(i, sx, sy, sz);
+
+                // Compute Jaw Articulation Weight (lower lip, chin, and lower jaw move smoothly during speech)
+                const isLowerMouth = THREE.MathUtils.smoothstep(-ny, 0.30, 0.44);
+                const notNeck = 1.0 - THREE.MathUtils.smoothstep(-ny, 0.66, 0.84);
+                const mouthFront = THREE.MathUtils.smoothstep(nz, 0.10, 0.55);
+                const mouthCenter = 1.0 - THREE.MathUtils.smoothstep(ax, 0.18, 0.55);
+                jawWeights[i] = isLowerMouth * notNeck * mouthFront * (0.45 + 0.55 * mouthCenter);
+            }
+
+            geo.setAttribute('aJawWeight', new THREE.BufferAttribute(jawWeights, 1));
+            geo.computeVertexNormals();
+            return geo;
+        }
+
+        // -------------------- 4. CUSTOM GLSL SHADERS --------------------
+
+        // A. Procedural 3D Hologram Head Shader
+        const HOLO_HEAD_VERT = `
+            attribute float aJawWeight;
+            uniform float uTime;
+            uniform float uAudio;
+            uniform float uPlasmaWarp;
+            uniform float uGlitch;
+
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+            varying vec3 vLocalPos;
+            varying float vGlitchPulse;
+
+            float hash(float n) { return fract(sin(n) * 43758.5453123); }
+
+            void main() {
+                vec3 pos = position;
+
+                // 1. Speech Jaw Articulation (opens mouth downward & slightly inward on audio peaks)
+                float jawDrop = aJawWeight * uAudio * 0.24;
+                pos.y -= jawDrop;
+                pos.z -= jawDrop * 0.22;
+
+                // 2. Zordon / Oz Ethereal Plasma Ripple Displacement
+                float wave1 = sin(pos.y * 5.2 - uTime * 3.1 + pos.x * 2.5);
+                float wave2 = cos(pos.x * 4.4 + uTime * 2.3 - pos.z * 3.0);
+                float ripple = (wave1 * 0.6 + wave2 * 0.4) * uPlasmaWarp * (0.045 + uAudio * 0.06);
+                pos += normal * ripple;
+
+                // 3. Horizontal Signal Glitch Strips
+                float slice = floor(pos.y * 14.0 + uTime * 9.0);
+                float rnd = hash(slice + floor(uTime * 16.0));
+                float glitchTrigger = step(1.0 - uGlitch * 0.32, rnd);
+                float glitchShift = (hash(slice * 3.1) - 0.5) * 0.28 * uGlitch * glitchTrigger * (1.0 + uAudio * 1.5);
+                pos.x += glitchShift;
+                vGlitchPulse = glitchTrigger * uGlitch;
+
+                vLocalPos = pos;
+                vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+                vViewPos = -mvPosition.xyz;
+                vNormal = normalize(normalMatrix * normal);
+
+                gl_Position = projectionMatrix * mvPosition;
+            }
+        `;
+
+        const HOLO_HEAD_FRAG = `
+            uniform float uTime;
+            uniform float uAudio;
+            uniform vec3 uPrimaryColor;
+            uniform vec3 uSecondaryColor;
+            uniform float uScanlines;
+            uniform float uWireframe;
+            uniform float uOpacity;
+            uniform float uGlitch;
+
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+            varying vec3 vLocalPos;
+            varying float vGlitchPulse;
+
+            // Fast 3D procedural plasma energy field
+            float plasma(vec3 p, float t) {
+                float v = sin(p.x * 4.0 + t * 1.4);
+                v += sin((p.y * 5.0 - t * 2.1));
+                v += sin((p.x * 3.0 + p.y * 3.0 + p.z * 3.0 + t * 1.6));
+                return v * 0.333 + 0.5;
+            }
+
+            void main() {
+                vec3 N = normalize(vNormal);
+                vec3 V = normalize(vViewPos);
+
+                // Fresnel Holographic Rim
+                float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
+                float fresnel = pow(1.0 - ndotv, 2.2);
+
+                // Dramatic Theatrical Tube Lighting (Top + Bottom uplight like Oz / Zordon)
+                vec3 topLight = normalize(vec3(0.15, 0.9, 0.55));
+                vec3 bottomLight = normalize(vec3(-0.15, -0.85, 0.6));
+                float diffTop = max(dot(N, topLight), 0.0);
+                float diffBot = max(dot(N, bottomLight), 0.0);
+                float facialRelief = diffTop * 0.65 + diffBot * 0.55 + 0.18;
+
+                // Animated Energy Plasma
+                float pField = plasma(vLocalPos * 1.6, uTime);
+
+                // Base Duotone Color Mixing (Primary shadows/rim, Secondary glowing highlights)
+                vec3 col = mix(uPrimaryColor * 0.55, uPrimaryColor * 1.35, facialRelief);
+                col = mix(col, uSecondaryColor * 1.25, pow(facialRelief, 2.6) * 0.55 + pField * 0.22);
+
+                // Fresnel Edge Energy Boost + Audio Surge
+                col += uPrimaryColor * fresnel * (1.25 + uAudio * 1.4);
+                col += uSecondaryColor * pow(fresnel, 3.5) * (0.45 + uAudio * 0.9);
+
+                // CRT Scanlines (horizontal shimmering lines)
+                float scan = 0.5 + 0.5 * sin(vLocalPos.y * 95.0 - uTime * 12.0);
+                float scanFactor = mix(1.0, 0.58 + 0.42 * scan, uScanlines);
+                col *= scanFactor;
+
+                // Optional Holographic Wire-Grid Projection Overlay
+                if (uWireframe > 0.01) {
+                    vec3 gridCoord = abs(fract(vLocalPos * 10.0 - 0.5) - 0.5) / 0.055;
+                    float line = 1.0 - min(min(gridCoord.x, gridCoord.y), 1.0);
+                    col += uSecondaryColor * line * uWireframe * 0.75;
+                }
+
+                // Glitch Chromatic Accent
+                if (vGlitchPulse > 0.05) {
+                    col = mix(col, vec3(col.b, col.r, col.g) * 1.45, vGlitchPulse * 0.75);
+                }
+
+                // Traveling vertical energy scan band
+                float bandY = mod(uTime * 0.9, 3.2) - 1.6;
+                float band = exp(-pow((vLocalPos.y - bandY) * 6.0, 2.0));
+                col += uSecondaryColor * band * (0.35 + uAudio * 0.5);
+
+                // Smooth dissolve at the bottom of the neck into ethereal mist
+                float neckFade = smoothstep(-1.38, -0.78, vLocalPos.y);
+                float alpha = clamp((0.32 + fresnel * 0.72 + facialRelief * 0.25) * uOpacity * neckFade, 0.0, 0.98);
+
+                gl_FragColor = vec4(col, alpha);
+            }
+        `;
+
+        // B. Curved Media Projection Shader (Webcam & Uploaded Portrait/Video)
+        const MEDIA_HEAD_VERT = `
+            uniform sampler2D uMap;
+            uniform float uTime;
+            uniform float uAudio;
+            uniform float uPlasmaWarp;
+            uniform float uReliefDepth;
+            uniform float uGlitch;
+
+            varying vec2 vUv;
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+            varying float vLuma;
+
+            float hash(float n) { return fract(sin(n) * 43758.5453123); }
+
+            void main() {
+                vUv = uv;
+                vec3 pos = position;
+
+                // Curve plane gently into a cylindrical face dome
+                float cx = (uv.x - 0.5) * 2.0;
+                float cy = (uv.y - 0.5) * 2.0;
+                pos.z += (1.0 - cx * cx * 0.65 - cy * cy * 0.25) * 0.35;
+
+                // Sample video/image brightness for real-time 3D sculptural relief!
+                vec4 tex = texture2D(uMap, uv);
+                float luma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+                vLuma = luma;
+                pos.z += luma * uReliefDepth * 0.55;
+
+                // Plasma energy ripple
+                float wave = sin(pos.y * 5.0 - uTime * 3.5 + pos.x * 3.0);
+                pos.z += wave * uPlasmaWarp * (0.06 + uAudio * 0.08);
+
+                // Glitch strip jitter
+                float slice = floor(uv.y * 20.0 + uTime * 10.0);
+                float rnd = hash(slice + floor(uTime * 15.0));
+                float trig = step(1.0 - uGlitch * 0.3, rnd);
+                pos.x += (hash(slice * 2.3) - 0.5) * 0.25 * uGlitch * trig;
+
+                vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+                vViewPos = -mvPosition.xyz;
+                vNormal = normalize(normalMatrix * normal);
+
+                gl_Position = projectionMatrix * mvPosition;
+            }
+        `;
+
+        const MEDIA_HEAD_FRAG = `
+            uniform sampler2D uMap;
+            uniform float uTime;
+            uniform float uAudio;
+            uniform vec3 uPrimaryColor;
+            uniform vec3 uSecondaryColor;
+            uniform float uScanlines;
+            uniform float uGlitch;
+            uniform float uOpacity;
+            uniform float uKeyThreshold;
+            uniform float uVignetteMask;
+            uniform float uWireframe;
+            uniform float uMirror;
+
+            varying vec2 vUv;
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+
+            void main() {
+                vec2 uv = vUv;
+                if (uMirror > 0.5) {
+                    uv.x = 1.0 - uv.x;
+                }
+
+                // Chromatic RGB split driven by Glitch + Audio
+                float shift = (uGlitch * 0.018 + uAudio * 0.008);
+                float r = texture2D(uMap, uv + vec2(shift, 0.0)).r;
+                float g = texture2D(uMap, uv).g;
+                float b = texture2D(uMap, uv - vec2(shift, 0.0)).b;
+                vec3 src = vec3(r, g, b);
+
+                float luma = dot(src, vec3(0.299, 0.587, 0.114));
+
+                // Oval Head Vignette Mask (removes rectangular frame edges)
+                vec2 centered = (vUv - 0.5) * vec2(2.35, 2.05);
+                float dist = length(centered);
+                float ovalMask = 1.0 - smoothstep(1.0 - uVignetteMask * 0.72, 1.02, dist);
+
+                // Luma Background Keying (transparent where dark background exists)
+                float lumaKey = smoothstep(uKeyThreshold, uKeyThreshold + 0.24, luma);
+
+                // Duotone Holographic Color Grading
+                vec3 holoCol = mix(uPrimaryColor * 0.35, uPrimaryColor * 1.45, luma);
+                holoCol = mix(holoCol, uSecondaryColor * 1.4, pow(luma, 2.2) * 0.65);
+
+                // Edge glow & audio brightness boost
+                holoCol *= (1.0 + uAudio * 0.75);
+
+                // Scanlines
+                float scan = 0.5 + 0.5 * sin(vUv.y * 170.0 - uTime * 14.0);
+                holoCol *= mix(1.0, 0.52 + 0.48 * scan, uScanlines);
+
+                // Optional Holo-Grid
+                if (uWireframe > 0.01) {
+                    vec2 g = abs(fract(vUv * 24.0 - 0.5) - 0.5) / 0.06;
+                    float line = 1.0 - min(min(g.x, g.y), 1.0);
+                    holoCol += uSecondaryColor * line * uWireframe * 0.5;
+                }
+
+                float alpha = ovalMask * lumaKey * uOpacity;
+                if (alpha < 0.02) discard;
+
+                gl_FragColor = vec4(holoCol, alpha);
+            }
+        `;
+
+        // C. Containment Glass Cylinder Shader
+        const GLASS_TUBE_VERT = `
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                vViewPos = -mvPosition.xyz;
+                vNormal = normalize(normalMatrix * normal);
+                gl_Position = projectionMatrix * mvPosition;
+            }
+        `;
+
+        const GLASS_TUBE_FRAG = `
+            uniform vec3 uPrimaryColor;
+            uniform float uOpacity;
+            uniform float uTime;
+            uniform float uAudio;
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+            varying vec2 vUv;
+
+            void main() {
+                vec3 N = normalize(vNormal);
+                vec3 V = normalize(vViewPos);
+
+                // Glass Fresnel edge reflection
+                float fresnel = pow(1.0 - abs(dot(N, V)), 2.4);
+
+                // Vertical studio specular highlight streaks on glass
+                float spec1 = pow(max(dot(reflect(-normalize(vec3(0.7, 0.2, 0.7)), N), V), 0.0), 28.0);
+                float spec2 = pow(max(dot(reflect(-normalize(vec3(-0.8, 0.1, 0.5)), N), V), 0.0), 18.0);
+
+                // Etched sci-fi calibration tick marks on glass cylinder
+                float tickY = step(0.955, fract(vUv.y * 24.0));
+                float tickMask = smoothstep(0.02, 0.0, abs(vUv.x - 0.25)) + smoothstep(0.02, 0.0, abs(vUv.x - 0.75));
+                float ticks = tickY * clamp(tickMask, 0.0, 1.0) * 0.45;
+
+                // Subtle vertical energy shimmer
+                float shimmer = 0.5 + 0.5 * sin(vUv.y * 30.0 - uTime * 3.0);
+
+                vec3 col = uPrimaryColor * (0.45 + fresnel * 1.45 + uAudio * 0.45) + vec3(1.0) * (spec1 * 0.9 + spec2 * 0.45 + ticks);
+                float alpha = clamp((fresnel * 0.75 + spec1 * 0.45 + spec2 * 0.22 + ticks + shimmer * 0.04) * uOpacity, 0.0, 0.92);
+
+                gl_FragColor = vec4(col, alpha);
+            }
+        `;
+
+        // D. Volumetric Core Light Beam Shader
+        const BEAM_VERT = `
+            varying vec2 vUv;
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+            void main() {
+                vUv = uv;
+                vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                vViewPos = -mvPosition.xyz;
+                vNormal = normalize(normalMatrix * normal);
+                gl_Position = projectionMatrix * mvPosition;
+            }
+        `;
+
+        const BEAM_FRAG = `
+            uniform vec3 uPrimaryColor;
+            uniform vec3 uSecondaryColor;
+            uniform float uTime;
+            uniform float uIntensity;
+            uniform float uAudio;
+            varying vec2 vUv;
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+
+            void main() {
+                vec3 N = normalize(vNormal);
+                vec3 V = normalize(vViewPos);
+                float softEdge = pow(abs(dot(N, V)), 1.6);
+
+                // Rising misty plasma streaks
+                float streak = 0.5 + 0.5 * sin(vUv.x * 18.84 + sin(vUv.y * 6.0 - uTime * 1.5) * 2.0);
+                float verticalFade = sin(vUv.y * 3.14159);
+                float hotEnds = pow(1.0 - abs(vUv.y - 0.5) * 2.0, 0.45);
+
+                vec3 col = mix(uPrimaryColor, uSecondaryColor, streak * 0.35 + uAudio * 0.3);
+                float alpha = softEdge * verticalFade * (0.14 + streak * 0.14) * uIntensity * (1.0 + uAudio * 0.9) * hotEnds;
+
+                gl_FragColor = vec4(col, alpha);
+            }
+        `;
+
+        // E. Glowing Energy Embers / Bubbles Particle Shader (No external sprite needed)
+        const PARTICLE_VERT = `
+            attribute float aSize;
+            attribute float aPhase;
+            uniform float uTime;
+            uniform float uAudio;
+            varying float vAlpha;
+            varying float vPhase;
+
+            void main() {
+                vPhase = aPhase;
+                vec3 pos = position;
+
+                // Spiral upward drift inside the tube
+                float speed = 0.45 + fract(aPhase * 3.7) * 0.55;
+                float yOffset = mod(pos.y + 2.1 + uTime * speed * (1.0 + uAudio * 1.2), 4.2) - 2.1;
+                pos.y = yOffset;
+
+                float angle = uTime * (0.4 + fract(aPhase) * 0.5) + aPhase * 6.283;
+                float rad = length(pos.xz);
+                pos.x = cos(angle) * rad;
+                pos.z = sin(angle) * rad;
+
+                // Fade softly near top and bottom caps
+                vAlpha = smoothstep(-2.1, -1.5, pos.y) * (1.0 - smoothstep(1.5, 2.1, pos.y));
+
+                vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+                gl_PointSize = aSize * (220.0 / -mvPosition.z) * (1.0 + uAudio * 0.45);
+                gl_Position = projectionMatrix * mvPosition;
+            }
+        `;
+
+        const PARTICLE_FRAG = `
+            uniform vec3 uPrimaryColor;
+            uniform vec3 uSecondaryColor;
+            uniform float uDensity;
+            varying float vAlpha;
+            varying float vPhase;
+
+            void main() {
+                float d = length(gl_PointCoord - vec2(0.5));
+                if (d > 0.5) discard;
+
+                // Hide subset of particles smoothly based on density slider
+                if (vPhase > uDensity) discard;
+
+                float glow = pow(1.0 - d * 2.0, 2.0);
+                vec3 col = mix(uPrimaryColor, uSecondaryColor, fract(vPhase * 7.3));
+                gl_FragColor = vec4(col * 1.5, glow * vAlpha * 0.9);
+            }
+        `;
+
+        // F. Real-Time 3D Raymarched Lava Lamp Metaball & Heated Fluid Shader
+        const LAVA_LAMP_VERT = `
+            varying vec3 vWorldPos;
+            void main() {
+                vec4 wp = modelMatrix * vec4(position, 1.0);
+                vWorldPos = wp.xyz;
+                gl_Position = projectionMatrix * viewMatrix * wp;
+            }
+        `;
+
+        const LAVA_LAMP_FRAG = `
+            uniform float uLavaTime;
+            uniform float uAudio;
+            uniform vec3 uWaxColor;
+            uniform vec3 uCoreColor;
+            uniform vec3 uLiquidColor;
+            uniform float uOpacity;
+            uniform float uBlobSize;
+            uniform float uViscosity;
+            uniform float uBlobCount;
+            uniform float uLiquidTint;
+
+            varying vec3 vWorldPos;
+
+            // Polynomial smooth-min for organic gooey wax merging
+            float smin(float a, float b, float k) {
+                float h = clamp(0.5 + 0.5 * (b - a) / max(k, 0.001), 0.0, 1.0);
+                return mix(b, a, h) - k * h * (1.0 - h);
+            }
+
+            // Analytical ray intersection against upright containment cylinder
+            vec2 intersectCylinder(vec3 ro, vec3 rd, float rad, float halfH) {
+                float a = dot(rd.xz, rd.xz);
+                float b = 2.0 * dot(ro.xz, rd.xz);
+                float c = dot(ro.xz, ro.xz) - rad * rad;
+                float tMin = -1e5;
+                float tMax = 1e5;
+
+                if (a > 0.00001) {
+                    float disc = b * b - 4.0 * a * c;
+                    if (disc < 0.0) return vec2(1.0, -1.0);
+                    float sq = sqrt(disc);
+                    tMin = (-b - sq) / (2.0 * a);
+                    tMax = (-b + sq) / (2.0 * a);
+                } else if (c > 0.0) {
+                    return vec2(1.0, -1.0);
+                }
+
+                if (abs(rd.y) > 0.00001) {
+                    float ty1 = (-halfH - ro.y) / rd.y;
+                    float ty2 = (halfH - ro.y) / rd.y;
+                    tMin = max(tMin, min(ty1, ty2));
+                    tMax = min(tMax, max(ty1, ty2));
+                } else if (abs(ro.y) > halfH) {
+                    return vec2(1.0, -1.0);
+                }
+
+                return vec2(max(0.0, tMin), tMax);
+            }
+
+            // 3D Signed Distance Field for buoyant molten wax blobs & pools
+            float mapLava(vec3 p) {
+                float t = uLavaTime;
+                float k = 0.16 + uViscosity * 0.56;
+
+                // Heated undulating bottom wax reservoir & cooled top cap
+                float d = (p.y + 1.88) - 0.13 * sin(p.x * 2.2 + t * 1.1) * cos(p.z * 2.2 - t * 0.85);
+                float dTop = (1.96 - p.y) - 0.08 * sin(p.x * 2.6 - t * 0.7) * cos(p.z * 2.6 + t * 0.6);
+                d = min(d, dTop);
+
+                // Up to 10 buoyant lava globs weaving gracefully around the tube
+                for (int i = 0; i < 10; i++) {
+                    float fi = float(i);
+                    if (fi >= uBlobCount) break;
+
+                    float h1 = fract(sin(fi * 12.9898 + 1.23) * 43758.5453);
+                    float h2 = fract(sin(fi * 78.233 + 4.56) * 43758.5453);
+
+                    float freq = 0.55 + h1 * 0.65;
+                    float phase = fi * 2.17 + t * freq;
+                    float by = sin(phase) * 1.66 + cos(phase * 0.45 + fi) * 0.18;
+
+                    // Keep blobs mostly orbiting the mid-outer perimeter so the head stays dramatic & legible
+                    float ang = fi * 2.39996 + t * (0.20 + 0.14 * h2) * (mod(fi, 2.0) < 0.5 ? 1.0 : -1.0);
+                    float ringR = 0.66 + 0.48 * sin(phase * 0.65 + fi * 1.9);
+                    vec3 bp = vec3(cos(ang) * ringR, by, sin(ang) * ringR);
+
+                    // Slight vertical teardrop stretch during fast rise/fall
+                    vec3 q = p - bp;
+                    float stretch = 1.0 + 0.24 * abs(cos(phase));
+                    q.y /= stretch;
+
+                    float rad = (0.24 + 0.16 * h2) * uBlobSize * (1.0 + uAudio * 0.14);
+                    float dBlob = (length(q) - rad) * 0.84;
+                    d = smin(d, dBlob, k);
+                }
+
+                // Gently flatten blobs against inner glass tube wall
+                float wall = length(p.xz) - 1.44;
+                d = max(d, wall);
+                return d;
+            }
+
+            vec3 calcLavaNormal(vec3 p) {
+                vec2 e = vec2(0.007, -0.007);
+                return normalize(
+                    e.xyy * mapLava(p + e.xyy) +
+                    e.yyx * mapLava(p + e.yyx) +
+                    e.yxy * mapLava(p + e.yxy) +
+                    e.xxx * mapLava(p + e.xxx)
+                );
+            }
+
+            void main() {
+                vec3 ro = cameraPosition;
+                vec3 rd = normalize(vWorldPos - cameraPosition);
+
+                vec2 bounds = intersectCylinder(ro, rd, 1.50, 2.06);
+                if (bounds.x >= bounds.y) discard;
+
+                float t = bounds.x;
+                float tEnd = bounds.y;
+                float hit = 0.0;
+
+                // Sphere-tracing through the cylindrical fluid volume
+                float lastT = t;
+                for (int s = 0; s < 48; s++) {
+                    vec3 p = ro + rd * t;
+                    float dist = mapLava(p);
+                    if (dist < 0.004) {
+                        hit = 1.0;
+                        break;
+                    }
+                    lastT = t;
+                    t += max(dist * 0.85, 0.014);
+                    if (t > tEnd) break;
+                }
+                // Tidy the hit point with a few bisection steps so surfaces are smooth
+                if (hit > 0.5) {
+                    float a0 = lastT, a1 = t;
+                    for (int r = 0; r < 5; r++) {
+                        float m = 0.5 * (a0 + a1);
+                        if (mapLava(ro + rd * m) < 0.004) a1 = m; else a0 = m;
+                    }
+                    t = a1;
+                }
+
+                // Ambient heated liquid column glow (warmer toward bottom incandescent lamp bulb)
+                float rayLen = clamp((tEnd - bounds.x) / 3.0, 0.0, 1.0);
+                vec3 midPt = ro + rd * (bounds.x + tEnd) * 0.5;
+                float liquidHeat = clamp(1.0 - (midPt.y + 2.06) / 4.12, 0.0, 1.0);
+                vec3 fluidCol = mix(uLiquidColor * 0.75, mix(uLiquidColor, uCoreColor, 0.35), pow(liquidHeat, 1.8));
+                float fluidAlpha = rayLen * uLiquidTint * (0.30 + 0.32 * liquidHeat + uAudio * 0.12) * uOpacity;
+
+                if (hit > 0.5) {
+                    vec3 p = ro + rd * t;
+                    vec3 N = calcLavaNormal(p);
+                    vec3 V = -rd;
+
+                    // Bottom heat bulb + overhead studio rim lighting
+                    float heatGrad = clamp(1.0 - (p.y + 2.05) / 4.1, 0.0, 1.0);
+                    float bottomLight = max(dot(N, normalize(vec3(0.0, -1.0, 0.25))), 0.0);
+                    float frontLight = max(dot(N, normalize(vec3(0.35, 0.55, 0.75))), 0.0);
+                    float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.3);
+                    float spec = pow(max(dot(reflect(-normalize(vec3(0.4, 0.65, 0.65)), N), V), 0.0), 26.0);
+
+                    // Translucent subsurface molten wax look
+                    vec3 waxCol = mix(uWaxColor * 0.42, uWaxColor * 1.25, frontLight * 0.65 + 0.35);
+                    waxCol = mix(waxCol, uCoreColor * 1.45, pow(heatGrad, 1.55) * 0.62 + bottomLight * 0.42);
+                    waxCol += mix(uWaxColor, uCoreColor, 0.6) * fresnel * (0.85 + uAudio * 0.55);
+                    waxCol += vec3(1.0, 0.96, 0.9) * spec * 0.55;
+
+                    // Soft vertical fade right at mechanical caps
+                    float capSoft = smoothstep(2.06, 1.94, abs(p.y));
+                    float waxAlpha = clamp((0.80 + fresnel * 0.20) * uOpacity * (0.65 + 0.35 * capSoft), 0.0, 0.96);
+
+                    // Composite molten wax over warm lamp liquid
+                    vec3 finalCol = mix(fluidCol, waxCol, waxAlpha);
+                    float finalAlpha = max(waxAlpha, fluidAlpha);
+                    gl_FragColor = vec4(finalCol, finalAlpha);
+                } else {
+                    if (fluidAlpha < 0.01) discard;
+                    gl_FragColor = vec4(fluidCol, fluidAlpha);
+                }
+            }
+        `;
+
+        // -------------------- 5. SCENE CONSTRUCTION --------------------
+        function initThreeScene() {
+            const container = document.getElementById('viewportContainer');
+            const width = container.clientWidth || 800;
+            const height = container.clientHeight || 600;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(PRESETS.zordon.bgTop);
+            scene.fog = new THREE.FogExp2(PRESETS.zordon.bgFog, 0.068);
+
+            camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+            updateCameraPosition();
+
+            try {
+                renderer = new THREE.WebGLRenderer({
+                    antialias: true,
+                    alpha: false,
+                    preserveDrawingBuffer: true // Required for reliable PNG snapshots
+                });
+            } catch (err) {
+                showToast('WebGL initialization failed on this device.', true);
+                console.error(err);
+                return;
+            }
+
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(width, height);
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+            container.insertBefore(renderer.domElement, container.firstChild);
+
+            clock = new THREE.Clock();
+
+            // Studio Lighting for Metallic Containment Hardware
+            const ambient = new THREE.AmbientLight(0x334155, 0.9);
+            scene.add(ambient);
+
+            const keyLight = new THREE.PointLight(0x38bdf8, 2.8, 18);
+            keyLight.position.set(3.5, 3.2, 4.5);
+            keyLight.name = 'keyLight';
+            scene.add(keyLight);
+
+            const coreLight = new THREE.PointLight(0x22d3ee, 3.5, 12);
+            coreLight.position.set(0, 0, 0);
+            coreLight.name = 'coreLight';
+            scene.add(coreLight);
+
+            const rimLight = new THREE.DirectionalLight(0xe0f2fe, 1.1);
+            rimLight.position.set(-4, 5, -3);
+            scene.add(rimLight);
+
+            buildHeadAssembly();
+            buildContainmentTube();
+            buildVolumetricEffects();
+            buildLightningSystem();
+            buildLabFloor();
+
+            // Observe container size changes cleanly (works on mobile rotate & window resize)
+            const resizeObserver = new ResizeObserver(() => handleResize());
+            resizeObserver.observe(container);
+            window.addEventListener('resize', handleResize);
+
+            setupOrbitControls(renderer.domElement);
+        }
+
+        function buildHeadAssembly() {
+            headGroup = new THREE.Group();
+            scene.add(headGroup);
+
+            // 1. Procedural 3D Sculpted Hologram Head
+            const sculptedGeo = createSculptedHeadGeometry();
+            holoShaderMat = new THREE.ShaderMaterial({
+                vertexShader: HOLO_HEAD_VERT,
+                fragmentShader: HOLO_HEAD_FRAG,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uAudio: { value: 0 },
+                    uPrimaryColor: { value: state.primaryColor.clone() },
+                    uSecondaryColor: { value: state.secondaryColor.clone() },
+                    uPlasmaWarp: { value: state.plasmaWarp },
+                    uScanlines: { value: state.scanlines },
+                    uGlitch: { value: state.glitchAmt },
+                    uWireframe: { value: state.wireframeMix },
+                    uOpacity: { value: state.holoOpacity }
+                },
+                transparent: true,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending
+            });
+
+            proceduralHeadMesh = new THREE.Mesh(sculptedGeo, holoShaderMat);
+            proceduralHeadMesh.renderOrder = 3;
+            headGroup.add(proceduralHeadMesh);
+
+            // Glowing Ethereal Eyes nested inside the sculpted sockets
+            const eyeGeo = new THREE.SphereGeometry(0.072, 20, 20);
+            const eyeMat = new THREE.MeshBasicMaterial({
+                color: state.secondaryColor.clone(),
+                transparent: true,
+                opacity: state.eyeGlow,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+            leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+            leftEye.position.set(-0.20, 0.12, 0.65);
+            rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+            rightEye.position.set(0.20, 0.12, 0.65);
+            proceduralHeadMesh.add(leftEye, rightEye);
+
+            // 2. Curved Media Projection Mesh (for Live Webcam or Uploaded Portrait/Video)
+            const mediaGeo = new THREE.PlaneGeometry(2.1, 2.45, 64, 64);
+            // Placeholder procedural canvas texture until Webcam/Upload is chosen
+            const fallbackCanvas = document.createElement('canvas');
+            fallbackCanvas.width = 64;
+            fallbackCanvas.height = 64;
+            const fCtx = fallbackCanvas.getContext('2d');
+            fCtx.fillStyle = '#000';
+            fCtx.fillRect(0, 0, 64, 64);
+            const fallbackTex = new THREE.CanvasTexture(fallbackCanvas);
+
+            mediaShaderMat = new THREE.ShaderMaterial({
+                vertexShader: MEDIA_HEAD_VERT,
+                fragmentShader: MEDIA_HEAD_FRAG,
+                uniforms: {
+                    uMap: { value: fallbackTex },
+                    uTime: { value: 0 },
+                    uAudio: { value: 0 },
+                    uPrimaryColor: { value: state.primaryColor.clone() },
+                    uSecondaryColor: { value: state.secondaryColor.clone() },
+                    uPlasmaWarp: { value: state.plasmaWarp },
+                    uScanlines: { value: state.scanlines },
+                    uGlitch: { value: state.glitchAmt },
+                    uWireframe: { value: state.wireframeMix },
+                    uOpacity: { value: state.holoOpacity },
+                    uKeyThreshold: { value: state.keyThreshold },
+                    uVignetteMask: { value: state.vignetteMask },
+                    uReliefDepth: { value: state.reliefDepth },
+                    uMirror: { value: 1.0 }
+                },
+                transparent: true,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending
+            });
+
+            mediaHeadMesh = new THREE.Mesh(mediaGeo, mediaShaderMat);
+            mediaHeadMesh.visible = false;
+            mediaHeadMesh.renderOrder = 3;
+            headGroup.add(mediaHeadMesh);
+        }
+
+        function buildContainmentTube() {
+            // Outer Glass Cylinder
+            const glassGeo = new THREE.CylinderGeometry(1.62, 1.62, 4.3, 64, 1, true);
+            glassShaderMat = new THREE.ShaderMaterial({
+                vertexShader: GLASS_TUBE_VERT,
+                fragmentShader: GLASS_TUBE_FRAG,
+                uniforms: {
+                    uPrimaryColor: { value: state.primaryColor.clone() },
+                    uOpacity: { value: state.glassOpacity },
+                    uTime: { value: 0 },
+                    uAudio: { value: 0 }
+                },
+                transparent: true,
+                depthWrite: false,
+                side: THREE.FrontSide,
+                blending: THREE.AdditiveBlending
+            });
+            const glassMesh = new THREE.Mesh(glassGeo, glassShaderMat);
+            glassMesh.renderOrder = 5;
+            scene.add(glassMesh);
+
+            // Heavy Metallic Industrial Caps, Coils, and Framing Struts
+            tubeHardwareGroup = new THREE.Group();
+            scene.add(tubeHardwareGroup);
+
+            const darkMetalMat = new THREE.MeshStandardMaterial({
+                color: 0x1e293b,
+                metalness: 0.85,
+                roughness: 0.32
+            });
+            const brassAccentMat = new THREE.MeshStandardMaterial({
+                color: 0x475569,
+                metalness: 0.9,
+                roughness: 0.24
+            });
+            const ledRingMat = new THREE.MeshBasicMaterial({
+                color: state.primaryColor.clone()
+            });
+            ledRingMat.name = 'ledRingMat';
+
+            // Helper to build symmetrical Top & Bottom Mechanical Containment Caps
+            const createCap = (yPos, flip) => {
+                const cap = new THREE.Group();
+                cap.position.y = yPos;
+                const dir = flip ? -1 : 1;
+
+                // Main collar
+                const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.82, 1.92, 0.34, 48), darkMetalMat);
+                cap.add(collar);
+
+                // Stepped outer flange
+                const flange = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.15, 0.24, 32), brassAccentMat);
+                flange.position.y = dir * 0.24;
+                cap.add(flange);
+
+                // Glowing emitter ring facing inward into the tube
+                const emitter = new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.045, 16, 64), ledRingMat);
+                emitter.rotation.x = Math.PI / 2;
+                emitter.position.y = -dir * 0.16;
+                cap.add(emitter);
+
+                // Inner plasma emitter disc
+                const disc = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.42, 1.42, 0.06, 48),
+                    new THREE.MeshBasicMaterial({
+                        color: state.primaryColor.clone(),
+                        transparent: true,
+                        opacity: 0.35,
+                        depthWrite: false, // a glow: don't hide the lava behind it (stops the "spoke" flicker)
+                        blending: THREE.AdditiveBlending
+                    })
+                );
+                disc.name = 'emitterDisc';
+                disc.position.y = -dir * 0.15;
+                cap.add(disc);
+
+                // Industrial bolts / ribs around perimeter
+                for (let i = 0; i < 12; i++) {
+                    const ang = (i / 12) * Math.PI * 2;
+                    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, 0.22), brassAccentMat);
+                    rib.position.set(Math.cos(ang) * 1.92, dir * 0.05, Math.sin(ang) * 1.92);
+                    rib.rotation.y = -ang;
+                    cap.add(rib);
+                }
+
+                return cap;
+            };
+
+            tubeHardwareGroup.add(createCap(2.26, false));  // Top Cap
+            tubeHardwareGroup.add(createCap(-2.26, true));  // Bottom Pedestal Cap
+
+            // 3 Heavy Rear/Side Structural Containment Struts (leaving front completely unobstructed!)
+            const strutAngles = [Math.PI * 0.72, Math.PI * 1.0, Math.PI * 1.28];
+            strutAngles.forEach(ang => {
+                const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 4.5, 12), brassAccentMat);
+                strut.position.set(Math.cos(ang) * 1.88, 0, Math.sin(ang) * 1.88);
+                tubeHardwareGroup.add(strut);
+
+                // Conduit clamps
+                [-1.1, 0, 1.1].forEach(cy => {
+                    const clamp = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.14, 12), darkMetalMat);
+                    clamp.position.set(Math.cos(ang) * 1.88, cy, Math.sin(ang) * 1.88);
+                    tubeHardwareGroup.add(clamp);
+                });
+            });
+        }
+
+        function buildVolumetricEffects() {
+            // 0. 3D Raymarched Lava Lamp Fluid & Molten Wax Volume
+            const lavaGeo = new THREE.CylinderGeometry(1.52, 1.52, 4.16, 48, 1, false);
+            lavaShaderMat = new THREE.ShaderMaterial({
+                vertexShader: LAVA_LAMP_VERT,
+                fragmentShader: LAVA_LAMP_FRAG,
+                uniforms: {
+                    uLavaTime: { value: 0 },
+                    uAudio: { value: 0 },
+                    uWaxColor: { value: state.lavaWaxColor.clone() },
+                    uCoreColor: { value: state.lavaCoreColor.clone() },
+                    uLiquidColor: { value: state.lavaLiquidColor.clone() },
+                    uOpacity: { value: state.lavaOpacity },
+                    uBlobSize: { value: state.lavaBlobSize },
+                    uViscosity: { value: state.lavaViscosity },
+                    uBlobCount: { value: state.lavaBlobCount },
+                    uLiquidTint: { value: state.lavaLiquidTint }
+                },
+                transparent: true,
+                depthWrite: false,
+                side: THREE.BackSide
+            });
+            lavaMesh = new THREE.Mesh(lavaGeo, lavaShaderMat);
+            lavaMesh.renderOrder = 1;
+            lavaMesh.visible = state.lavaEnabled;
+            scene.add(lavaMesh);
+
+            // 1. Volumetric Inner Plasma Column Beam
+            const beamGeo = new THREE.CylinderGeometry(1.38, 1.38, 4.2, 36, 1, true);
+            beamShaderMat = new THREE.ShaderMaterial({
+                vertexShader: BEAM_VERT,
+                fragmentShader: BEAM_FRAG,
+                uniforms: {
+                    uPrimaryColor: { value: state.primaryColor.clone() },
+                    uSecondaryColor: { value: state.secondaryColor.clone() },
+                    uTime: { value: 0 },
+                    uIntensity: { value: state.beamIntensity },
+                    uAudio: { value: 0 }
+                },
+                transparent: true,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending
+            });
+            const beamMesh = new THREE.Mesh(beamGeo, beamShaderMat);
+            beamMesh.renderOrder = 2;
+            scene.add(beamMesh);
+
+            // 2. Traveling Zordon-Style Energy Wave Rings
+            for (let i = 0; i < 4; i++) {
+                const ringGeo = new THREE.TorusGeometry(1.48, 0.018, 12, 64);
+                const ringMat = new THREE.MeshBasicMaterial({
+                    color: state.primaryColor.clone(),
+                    transparent: true,
+                    opacity: 0.45,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending
+                });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.rotation.x = Math.PI / 2;
+                ring.userData.phase = i / 4;
+                scene.add(ring);
+                energyRings.push(ring);
+            }
+
+            // 3. Swirling Energy Embers / Bubbles Particle System
+            const pGeo = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const sizes = new Float32Array(particleCount);
+            const phases = new Float32Array(particleCount);
+
+            for (let i = 0; i < particleCount; i++) {
+                const rad = 0.25 + Math.sqrt(Math.random()) * 1.25;
+                const ang = Math.random() * Math.PI * 2;
+                positions[i * 3] = Math.cos(ang) * rad;
+                positions[i * 3 + 1] = (Math.random() - 0.5) * 4.0;
+                positions[i * 3 + 2] = Math.sin(ang) * rad;
+                sizes[i] = 0.14 + Math.random() * 0.34;
+                phases[i] = Math.random();
+            }
+
+            pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            pGeo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+            pGeo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+
+            particleShaderMat = new THREE.ShaderMaterial({
+                vertexShader: PARTICLE_VERT,
+                fragmentShader: PARTICLE_FRAG,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uAudio: { value: 0 },
+                    uPrimaryColor: { value: state.primaryColor.clone() },
+                    uSecondaryColor: { value: state.secondaryColor.clone() },
+                    uDensity: { value: state.particleDensity }
+                },
+                transparent: true,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+
+            particlesMesh = new THREE.Points(pGeo, particleShaderMat);
+            particlesMesh.renderOrder = 4;
+            scene.add(particlesMesh);
+        }
+
+        function buildLightningSystem() {
+            // Create 6 dynamic jagged electrical arcs inside the glass cylinder
+            const numBolts = 6;
+            const segments = 22;
+
+            for (let b = 0; b < numBolts; b++) {
+                const geo = new THREE.BufferGeometry();
+                const pts = new Float32Array((segments + 1) * 3);
+                geo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+
+                const mat = new THREE.LineBasicMaterial({
+                    color: b % 2 === 0 ? state.secondaryColor.clone() : state.primaryColor.clone(),
+                    transparent: true,
+                    opacity: 0.0,
+                    blending: THREE.AdditiveBlending
+                });
+
+                const line = new THREE.Line(geo, mat);
+                line.userData = {
+                    segments,
+                    angle: (b / numBolts) * Math.PI * 2,
+                    timer: Math.random() * 0.2,
+                    active: false
+                };
+                scene.add(line);
+                lightningBolts.push(line);
+            }
+        }
+
+        function updateLightningBolts(dt) {
+            const intensity = state.lightningAmt;
+            const surgeBoost = state.smoothAudio * 0.75;
+
+            lightningBolts.forEach((bolt, idx) => {
+                bolt.userData.timer -= dt;
+                if (bolt.userData.timer <= 0) {
+                    const prob = intensity * 0.85 + surgeBoost;
+                    bolt.userData.active = Math.random() < prob;
+                    bolt.userData.timer = 0.04 + Math.random() * 0.09;
+
+                    if (bolt.userData.active) {
+                        const pos = bolt.geometry.attributes.position;
+                        const segs = bolt.userData.segments;
+                        const startAng = Math.random() * Math.PI * 2;
+                        const endAng = startAng + (Math.random() - 0.5) * 1.4;
+                        const rad = 1.05 + Math.random() * 0.45;
+                        const startY = -2.0 + Math.random() * 0.6;
+                        const endY = 1.4 + Math.random() * 0.6;
+
+                        for (let i = 0; i <= segs; i++) {
+                            const t = i / segs;
+                            const ang = THREE.MathUtils.lerp(startAng, endAng, t);
+                            const midFactor = Math.sin(t * Math.PI);
+                            const jitter = (0.14 + surgeBoost * 0.22) * midFactor;
+                            const r = rad + (Math.random() - 0.5) * jitter;
+                            const x = Math.cos(ang) * r + (Math.random() - 0.5) * jitter;
+                            const z = Math.sin(ang) * r + (Math.random() - 0.5) * jitter;
+                            const y = THREE.MathUtils.lerp(startY, endY, t) + (Math.random() - 0.5) * jitter * 0.5;
+                            pos.setXYZ(i, x, y, z);
+                        }
+                        pos.needsUpdate = true;
+                        bolt.material.opacity = Math.min(1.0, (0.35 + Math.random() * 0.6) * (intensity + surgeBoost));
+                        bolt.material.color.copy(idx % 2 === 0 ? state.secondaryColor : state.primaryColor);
+                    } else {
+                        bolt.material.opacity = 0;
+                    }
+                }
+            });
+        }
+
+        function buildLabFloor() {
+            floorGroup = new THREE.Group();
+            floorGroup.position.y = -2.62;
+            scene.add(floorGroup);
+
+            // Sci-Fi Polar Grid
+            const grid = new THREE.PolarGridHelper(9, 16, 8, 64, 0x1e3a5f, 0x111e33);
+            floorGroup.add(grid);
+
+            // Subtle Glowing Pedestal Base Ring
+            const baseGlow = new THREE.Mesh(
+                new THREE.RingGeometry(2.1, 2.55, 64),
+                new THREE.MeshBasicMaterial({
+                    color: state.primaryColor.clone(),
+                    transparent: true,
+                    opacity: 0.22,
+                    side: THREE.DoubleSide,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending
+                })
+            );
+            baseGlow.name = 'floorGlow';
+            baseGlow.rotation.x = -Math.PI / 2;
+            baseGlow.position.y = 0.02;
+            floorGroup.add(baseGlow);
+        }
+
+        // -------------------- 6. INTERACTIVE MOUSE & TOUCH ORBIT CONTROLS --------------------
+        function updateCameraPosition(dt = 1 / 60) {
+            const k = 1 - Math.pow(0.88, dt * 60); // same feel at any refresh rate
+            state.camTheta += (state.targetTheta - state.camTheta) * k;
+            state.camPhi += (state.targetPhi - state.camPhi) * k;
+            state.camRadius += (state.targetRadius - state.camRadius) * k;
+
+            const x = state.camRadius * Math.sin(state.camPhi) * Math.sin(state.camTheta);
+            const y = state.camRadius * Math.cos(state.camPhi);
+            const z = state.camRadius * Math.sin(state.camPhi) * Math.cos(state.camTheta);
+            camera.position.set(x, y, z);
+            camera.lookAt(0, 0, 0);
+        }
+
+        function setupOrbitControls(domEl) {
+            let isDragging = false;
+            let prevX = 0, prevY = 0;
+            let pinchStartDist = 0, pinchStartRadius = 6.4;
+
+            // Mouse events
+            domEl.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevX;
+                const dy = e.clientY - prevY;
+                prevX = e.clientX;
+                prevY = e.clientY;
+                state.targetTheta -= dx * 0.0075;
+                state.targetPhi = THREE.MathUtils.clamp(state.targetPhi - dy * 0.0075, 0.35, Math.PI - 0.35);
+            });
+
+            // Scroll wheel zoom
+            domEl.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                state.targetRadius = THREE.MathUtils.clamp(state.targetRadius + e.deltaY * 0.004, 3.2, 11.5);
+            }, { passive: false });
+
+            // Touch events (Single finger orbit + Two finger pinch zoom)
+            domEl.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevX = e.touches[0].clientX;
+                    prevY = e.touches[0].clientY;
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    pinchStartDist = Math.hypot(dx, dy);
+                    pinchStartRadius = state.targetRadius;
+                }
+            }, { passive: false });
+
+            domEl.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (e.touches.length === 1 && isDragging) {
+                    const dx = e.touches[0].clientX - prevX;
+                    const dy = e.touches[0].clientY - prevY;
+                    prevX = e.touches[0].clientX;
+                    prevY = e.touches[0].clientY;
+                    state.targetTheta -= dx * 0.009;
+                    state.targetPhi = THREE.MathUtils.clamp(state.targetPhi - dy * 0.009, 0.35, Math.PI - 0.35);
+                } else if (e.touches.length === 2 && pinchStartDist > 0) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.hypot(dx, dy);
+                    const scale = pinchStartDist / Math.max(dist, 1);
+                    state.targetRadius = THREE.MathUtils.clamp(pinchStartRadius * scale, 3.2, 11.5);
+                }
+            }, { passive: false });
+
+            domEl.addEventListener('touchend', () => {
+                isDragging = false;
+                pinchStartDist = 0;
+            });
+        }
+
+        function handleResize() {
+            const container = document.getElementById('viewportContainer');
+            if (!container || !renderer || !camera) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (w <= 0 || h <= 0) return;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        // -------------------- 7. AUDIO ENGINE (MIC + BOOMING VOICE SURGE SYNTH) --------------------
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AC();
+                // The broadcast drone goes to the speakers and the recording;
+                // the mic goes only to the recording (no feedback through speakers).
+                audioOut = audioCtx.createGain();
+                audioOut.connect(audioCtx.destination);
+                if (audioCtx.createMediaStreamDestination) {
+                    recDest = audioCtx.createMediaStreamDestination();
+                    audioOut.connect(recDest);
+                    micRecGain = audioCtx.createGain();
+                    micRecGain.connect(recDest);
+                }
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        /**
+         * Starts a theatrical booming Oz/Zordon resonant bass & harmonic vocal-formant drone
+         * while holding the Broadcast/Speak button!
+         */
+        function startBroadcastSurge() {
+            state.isSurging = true;
+            try {
+                ensureAudioContext();
+                if (surgeOsc1) stopBroadcastSurgeAudio();
+
+                const now = audioCtx.currentTime;
+                surgeGain = audioCtx.createGain();
+                surgeGain.gain.setValueAtTime(0.001, now);
+                surgeGain.gain.exponentialRampToValueAtTime(0.22, now + 0.14);
+
+                surgeFilter = audioCtx.createBiquadFilter();
+                surgeFilter.type = 'lowpass';
+                surgeFilter.frequency.setValueAtTime(320, now);
+                surgeFilter.Q.setValueAtTime(6.0, now);
+
+                // Deep sub-octave + detuned sawtooth for commanding holographic resonance
+                surgeOsc1 = audioCtx.createOscillator();
+                surgeOsc1.type = 'sawtooth';
+                surgeOsc1.frequency.setValueAtTime(65.4, now); // C2
+
+                surgeOsc2 = audioCtx.createOscillator();
+                surgeOsc2.type = 'triangle';
+                surgeOsc2.frequency.setValueAtTime(98.1, now); // G2
+
+                surgeOsc1.connect(surgeFilter);
+                surgeOsc2.connect(surgeFilter);
+                surgeFilter.connect(surgeGain);
+                surgeGain.connect(audioOut);
+
+                surgeOsc1.start(now);
+                surgeOsc2.start(now);
+            } catch (err) {
+                // Visual surge still works even if audio is blocked
+            }
+        }
+
+        function stopBroadcastSurgeAudio() {
+            if (surgeGain && audioCtx) {
+                const now = audioCtx.currentTime;
+                try {
+                    surgeGain.gain.cancelScheduledValues(now);
+                    surgeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+                    const o1 = surgeOsc1, o2 = surgeOsc2;
+                    setTimeout(() => {
+                        try { o1 && o1.stop(); o2 && o2.stop(); } catch (_) {}
+                    }, 280);
+                } catch (_) {}
+            }
+            surgeOsc1 = null;
+            surgeOsc2 = null;
+            surgeGain = null;
+            surgeFilter = null;
+        }
+
+        function stopBroadcastSurge() {
+            state.isSurging = false;
+            stopBroadcastSurgeAudio();
+        }
+
+        async function toggleMicrophone() {
+            const btn = document.getElementById('micBtn');
+            const label = document.getElementById('micLabel');
+
+            if (state.micActive) {
+                state.micActive = false;
+                if (micStream) {
+                    micStream.getTracks().forEach(t => t.stop());
+                    micStream = null;
+                }
+                if (micSource) {
+                    try { micSource.disconnect(); } catch (_) {}
+                    micSource = null;
+                }
+                micAnalyser = null;
+                label.textContent = 'Mic: Off';
+                btn.classList.remove('bg-cyan-500/20', 'border-cyan-400/60', 'text-cyan-200');
+                showToast('Microphone reactivity disabled.');
+                return;
+            }
+
+            try {
+                ensureAudioContext();
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const source = audioCtx.createMediaStreamSource(micStream);
+                micSource = source;
+                micAnalyser = audioCtx.createAnalyser();
+                micAnalyser.fftSize = 256;
+                source.connect(micAnalyser);
+                if (micRecGain) source.connect(micRecGain); // your voice goes into recordings
+                micDataArray = new Uint8Array(micAnalyser.frequencyBinCount);
+                state.micActive = true;
+                label.textContent = 'Mic: Live';
+                btn.classList.add('bg-cyan-500/20', 'border-cyan-400/60', 'text-cyan-200');
+                showToast('Mic on: talk and the head talks. Your voice is included when you record.');
+            } catch (err) {
+                const name = err && err.name;
+                showToast(name === 'NotAllowedError' ? "Microphone permission was blocked. Allow it in your browser's site settings." :
+                          name === 'NotFoundError' ? 'No microphone found.' : 'Microphone unavailable.', true);
+            }
+        }
+
+        function sampleAudioLevel(elapsed, dt = 1 / 60) {
+            let level = 0;
+
+            // 1. Live Microphone Input
+            if (state.micActive && micAnalyser && micDataArray) {
+                micAnalyser.getByteTimeDomainData(micDataArray);
+                let sum = 0;
+                for (let i = 0; i < micDataArray.length; i++) {
+                    const v = (micDataArray[i] - 128) / 128;
+                    sum += v * v;
+                }
+                const rms = Math.sqrt(sum / micDataArray.length);
+                level = Math.max(level, Math.min(1.0, rms * 4.5));
+            }
+
+            // 2. Manual Broadcast Surge Button (modulated speech-like syllables)
+            if (state.isSurging) {
+                const syllable = 0.55 + 0.45 * Math.sin(elapsed * 14.0) * Math.cos(elapsed * 5.7);
+                level = Math.max(level, 0.55 + syllable * 0.45);
+                if (surgeFilter && audioCtx) {
+                    surgeFilter.frequency.setTargetAtTime(240 + syllable * 580, audioCtx.currentTime, 0.04);
+                }
+            }
+
+            // 3. Auto-Speech Demo Cadence
+            if (state.autoSpeak) {
+                const phrase = Math.sin(elapsed * 1.4);
+                if (phrase > -0.15) {
+                    const talk = Math.abs(Math.sin(elapsed * 11.5) * Math.sin(elapsed * 4.3));
+                    level = Math.max(level, talk * 0.85);
+                }
+            }
+
+            state.audioLevel = level;
+            state.smoothAudio += (level - state.smoothAudio) * (1 - Math.pow(0.78, dt * 60));
+        }
+
+        // -------------------- 8. SOURCE SWITCHING (3D / WEBCAM / UPLOAD) --------------------
+        function stopWebcam() {
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(t => t.stop());
+                webcamStream = null;
+            }
+        }
+
+        async function setSourceMode(mode) {
+            const videoEl = document.getElementById('sourceVideo');
+
+            if (mode === 'procedural') {
+                stopWebcam();
+                videoEl.pause();
+                state.sourceMode = 'procedural';
+                proceduralHeadMesh.visible = true;
+                mediaHeadMesh.visible = false;
+                document.getElementById('hudSourceTag').textContent = '3D_SCULPT';
+                updateSourceButtons('procedural');
+                showToast('Switched to 3D Sculpted Hologram Head.');
+                return;
+            }
+
+            if (mode === 'webcam') {
+                try {
+                    stopWebcam();
+                    webcamStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
+                        audio: false
+                    });
+                    videoEl.srcObject = webcamStream;
+                    await videoEl.play();
+
+                    if (activeMediaTexture) activeMediaTexture.dispose();
+                    activeMediaTexture = new THREE.VideoTexture(videoEl);
+                    activeMediaTexture.minFilter = THREE.LinearFilter;
+                    activeMediaTexture.magFilter = THREE.LinearFilter;
+
+                    mediaShaderMat.uniforms.uMap.value = activeMediaTexture;
+                    mediaShaderMat.uniforms.uMirror.value = 1.0;
+                    fitMediaAspect(videoEl.videoWidth, videoEl.videoHeight);
+
+                    state.sourceMode = 'webcam';
+                    proceduralHeadMesh.visible = false;
+                    mediaHeadMesh.visible = true;
+                    document.getElementById('hudSourceTag').textContent = 'LIVE_CAM';
+                    updateSourceButtons('webcam');
+                    showToast('Webcam active! Adjust Luma Key & Oval Mask to isolate your head.');
+                } catch (err) {
+                    const name = err && err.name;
+                    showToast(name === 'NotAllowedError' ? "Camera permission was blocked. Allow it in your browser's site settings, or upload a photo." :
+                              name === 'NotFoundError' ? 'No camera found. Try uploading a photo or video.' :
+                              name === 'NotReadableError' ? 'Your camera is busy in another app.' : 'Camera unavailable.', true);
+                }
+                return;
+            }
+
+            if (mode === 'upload') {
+                document.getElementById('fileInput').click();
+            }
+        }
+
+        // Keep photos and videos at their real shape (no squashed faces)
+        function fitMediaAspect(w, h) {
+            if (!w || !h || !mediaHeadMesh) return;
+            mediaHeadMesh.scale.x = THREE.MathUtils.clamp((w / h) / (2.1 / 2.45), 0.55, 1.9);
+        }
+
+        function handleFileUpload(file) {
+            if (!file) return;
+            if (!file.type.startsWith('video/') && !file.type.startsWith('image/')) {
+                showToast("That isn't a photo or video file.", true);
+                return;
+            }
+            stopWebcam();
+            const videoEl = document.getElementById('sourceVideo');
+            const url = URL.createObjectURL(file);
+
+            if (file.type.startsWith('video/')) {
+                videoEl.srcObject = null;
+                videoEl.src = url;
+                videoEl.play().then(() => {
+                    if (activeMediaTexture) activeMediaTexture.dispose();
+                    activeMediaTexture = new THREE.VideoTexture(videoEl);
+                    mediaShaderMat.uniforms.uMap.value = activeMediaTexture;
+                    mediaShaderMat.uniforms.uMirror.value = 0.0;
+                    fitMediaAspect(videoEl.videoWidth, videoEl.videoHeight);
+                    state.sourceMode = 'upload';
+                    proceduralHeadMesh.visible = false;
+                    mediaHeadMesh.visible = true;
+                    document.getElementById('hudSourceTag').textContent = 'VIDEO_PROJ';
+                    updateSourceButtons('upload');
+                    showToast(`Loaded video: ${file.name}`);
+                }).catch(() => showToast('Could not play uploaded video.', true));
+            } else if (file.type.startsWith('image/')) {
+                const img = new Image();
+                img.onload = () => {
+                    if (activeMediaTexture) activeMediaTexture.dispose();
+                    activeMediaTexture = new THREE.Texture(img);
+                    activeMediaTexture.needsUpdate = true;
+                    mediaShaderMat.uniforms.uMap.value = activeMediaTexture;
+                    mediaShaderMat.uniforms.uMirror.value = 0.0;
+                    fitMediaAspect(img.naturalWidth, img.naturalHeight);
+                    state.sourceMode = 'upload';
+                    proceduralHeadMesh.visible = false;
+                    mediaHeadMesh.visible = true;
+                    document.getElementById('hudSourceTag').textContent = 'IMG_PROJ';
+                    updateSourceButtons('upload');
+                    showToast(`Projected portrait: ${file.name}`);
+                };
+                img.onerror = () => showToast('Failed to load image file.', true);
+                img.src = url;
+            }
+        }
+
+        function updateSourceButtons(activeMode) {
+            document.querySelectorAll('.source-btn').forEach(btn => {
+                const isMatch = btn.dataset.source === activeMode;
+                btn.className = isMatch
+                    ? 'source-btn p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1.5 bg-cyan-500/15 border-cyan-400/60 text-cyan-200'
+                    : 'source-btn p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1.5 bg-studio-800/70 border-studio-700 text-slate-300 hover:bg-studio-800';
+            });
+        }
+
+        // -------------------- 9. EXPORT TOOLS (PNG SNAPSHOT & WEBM VIDEO) --------------------
+        function downloadBlobUrl(url, name) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        function captureSnapshot() {
+            try {
+                renderer.render(scene, camera);
+                downloadBlobUrl(renderer.domElement.toDataURL('image/png'), `aether-tube-${state.preset}-${Date.now()}.png`);
+                showToast('Saved a PNG of this frame.');
+            } catch (err) {
+                showToast('Snapshot failed.', true);
+            }
+        }
+
+        function setRecordingUI(on) {
+            const recBtn = document.getElementById('recordBtn');
+            const recBadge = document.getElementById('recBadge');
+            document.getElementById('recordLabel').textContent = on ? 'Stop' : 'Rec';
+            recBadge.classList.toggle('hidden', !on);
+            recBadge.classList.toggle('flex', on);
+            recBtn.classList.toggle('bg-red-600/50', on);
+            recBtn.classList.toggle('border-red-400', on);
+        }
+
+        function toggleRecording() {
+            if (isRecording && mediaRecorder) {
+                isRecording = false;
+                if (mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+                setRecordingUI(false);
+                return;
+            }
+            if (typeof MediaRecorder === 'undefined' || !renderer.domElement.captureStream) {
+                showToast("Recording isn't supported in this browser. Try a recent Chrome, Edge, Firefox or Safari.", true);
+                return;
+            }
+            try {
+                ensureAudioContext(); // inside the click, so the sound can start
+                const stream = renderer.domElement.captureStream(30);
+                const audioTrack = recDest && recDest.stream.getAudioTracks()[0];
+                if (audioTrack) stream.addTrack(audioTrack);
+                const mimeTypes = [
+                    'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4',
+                    'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'
+                ];
+                const chosenType = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+                recordedChunks = [];
+                try {
+                    mediaRecorder = chosenType ? new MediaRecorder(stream, { mimeType: chosenType, videoBitsPerSecond: 8000000 }) : new MediaRecorder(stream);
+                } catch (err) {
+                    mediaRecorder = new MediaRecorder(stream);
+                }
+                const rec = mediaRecorder;
+                rec.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+                };
+                rec.onstop = () => {
+                    const type = rec.mimeType || chosenType || 'video/webm';
+                    const ext = type.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+                    const url = URL.createObjectURL(new Blob(recordedChunks, { type }));
+                    downloadBlobUrl(url, `aether-tube-${state.preset}-${Date.now()}.${ext}`);
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                    stream.getVideoTracks().forEach(t => t.stop());
+                    showToast(`Saved your clip (.${ext}).`);
+                };
+                rec.start(250);
+                isRecording = true;
+                setRecordingUI(true);
+                showToast(state.micActive ? 'Recording, with your mic…' : 'Recording… (turn on Mic to record your voice)');
+            } catch (err) {
+                showToast("Couldn't start recording: " + (err && err.message ? err.message : 'unknown error'), true);
+            }
+        }
+
+        // High-DPI rendering is sharp but heavy (the lava lamp especially).
+        // If frames get slow, step the resolution down a notch.
+        let perfFrames = 0, perfTime = 0, perfSince = performance.now();
+        function watchPerformance(dt) {
+            if (isRecording || document.hidden || performance.now() - perfSince < 2500) return;
+            perfFrames++;
+            perfTime += dt;
+            if (perfFrames < 45) return;
+            const avg = perfTime / perfFrames;
+            perfFrames = 0;
+            perfTime = 0;
+            const pr = renderer.getPixelRatio();
+            if (avg > 1 / 32 && pr > 1) {
+                renderer.setPixelRatio(Math.max(1, pr - 0.5));
+                handleResize();
+            }
+        }
+
+        // -------------------- 10. PRESETS & UI PARAMETER BINDINGS --------------------
+        function syncColorsToScene() {
+            holoShaderMat.uniforms.uPrimaryColor.value.copy(state.primaryColor);
+            holoShaderMat.uniforms.uSecondaryColor.value.copy(state.secondaryColor);
+            mediaShaderMat.uniforms.uPrimaryColor.value.copy(state.primaryColor);
+            mediaShaderMat.uniforms.uSecondaryColor.value.copy(state.secondaryColor);
+            glassShaderMat.uniforms.uPrimaryColor.value.copy(state.primaryColor);
+            beamShaderMat.uniforms.uPrimaryColor.value.copy(state.primaryColor);
+            beamShaderMat.uniforms.uSecondaryColor.value.copy(state.secondaryColor);
+            particleShaderMat.uniforms.uPrimaryColor.value.copy(state.primaryColor);
+            particleShaderMat.uniforms.uSecondaryColor.value.copy(state.secondaryColor);
+
+            leftEye.material.color.copy(state.secondaryColor);
+            energyRings.forEach(r => r.material.color.copy(state.primaryColor));
+
+            const coreLight = scene.getObjectByName('coreLight');
+            const keyLight = scene.getObjectByName('keyLight');
+            if (coreLight) coreLight.color.copy(state.primaryColor);
+            if (keyLight) keyLight.color.copy(state.primaryColor);
+
+            tubeHardwareGroup.traverse(obj => {
+                if (obj.material && (obj.material.name === 'ledRingMat' || obj.name === 'emitterDisc')) {
+                    obj.material.color.copy(state.primaryColor);
+                }
+            });
+            const floorGlow = floorGroup.getObjectByName('floorGlow');
+            if (floorGlow) floorGlow.material.color.copy(state.primaryColor);
+        }
+
+        function syncLavaToScene() {
+            if (!lavaShaderMat || !lavaMesh) return;
+            lavaShaderMat.uniforms.uWaxColor.value.copy(state.lavaWaxColor);
+            lavaShaderMat.uniforms.uCoreColor.value.copy(state.lavaCoreColor);
+            lavaShaderMat.uniforms.uLiquidColor.value.copy(state.lavaLiquidColor);
+            lavaShaderMat.uniforms.uOpacity.value = state.lavaOpacity;
+            lavaShaderMat.uniforms.uBlobSize.value = state.lavaBlobSize;
+            lavaShaderMat.uniforms.uViscosity.value = state.lavaViscosity;
+            lavaShaderMat.uniforms.uBlobCount.value = state.lavaBlobCount;
+            lavaShaderMat.uniforms.uLiquidTint.value = state.lavaLiquidTint;
+            lavaMesh.visible = state.lavaEnabled && state.lavaOpacity > 0.005;
+
+            // Keep DOM controls synchronized
+            const toggleEl = document.getElementById('toggleLava');
+            const statusEl = document.getElementById('lavaStatusText');
+            if (toggleEl) toggleEl.checked = state.lavaEnabled;
+            if (statusEl) {
+                statusEl.textContent = state.lavaEnabled ? 'ON' : 'OFF';
+                statusEl.className = state.lavaEnabled ? 'text-xs font-mono text-fuchsia-400 font-semibold' : 'text-xs font-mono text-slate-400';
+            }
+
+            const hexWax = '#' + state.lavaWaxColor.getHexString();
+            const hexCore = '#' + state.lavaCoreColor.getHexString();
+            const hexLiq = '#' + state.lavaLiquidColor.getHexString();
+            document.getElementById('lavaWaxColor').value = hexWax;
+            document.getElementById('lavaWaxHex').textContent = hexWax.toUpperCase();
+            document.getElementById('lavaCoreColor').value = hexCore;
+            document.getElementById('lavaCoreHex').textContent = hexCore.toUpperCase();
+            document.getElementById('lavaLiquidColor').value = hexLiq;
+            document.getElementById('lavaLiquidHex').textContent = hexLiq.toUpperCase();
+
+            const syncSlider = (id, val, display) => {
+                const el = document.getElementById(id);
+                const lbl = document.getElementById(id + 'Val');
+                if (el) el.value = val;
+                if (lbl) lbl.textContent = display;
+            };
+            syncSlider('lavaOpacity', Math.round(state.lavaOpacity * 100), Math.round(state.lavaOpacity * 100) + '%');
+            syncSlider('lavaSpeed', Math.round(state.lavaSpeed * 100), Math.round(state.lavaSpeed * 100) + '%');
+            syncSlider('lavaBlobSize', Math.round(state.lavaBlobSize * 100), Math.round(state.lavaBlobSize * 100) + '%');
+            syncSlider('lavaViscosity', Math.round(state.lavaViscosity * 100), Math.round(state.lavaViscosity * 100) + '%');
+            syncSlider('lavaBlobCount', state.lavaBlobCount, String(state.lavaBlobCount));
+            syncSlider('lavaLiquidTint', Math.round(state.lavaLiquidTint * 100), Math.round(state.lavaLiquidTint * 100) + '%');
+        }
+
+        function enableLavaIfOff() {
+            if (!state.lavaEnabled) {
+                state.lavaEnabled = true;
+                syncLavaToScene();
+            }
+        }
+
+        function applyPreset(key) {
+            const p = PRESETS[key];
+            if (!p) return;
+            state.preset = key;
+            state.primaryColor.set(p.primaryColor);
+            state.secondaryColor.set(p.secondaryColor);
+            state.plasmaWarp = p.plasmaWarp;
+            state.scanlines = p.scanlines;
+            state.glitchAmt = p.glitchAmt;
+            state.wireframeMix = p.wireframeMix;
+            state.holoOpacity = p.holoOpacity;
+            state.lightningAmt = p.lightningAmt;
+            state.particleDensity = p.particleDensity;
+            state.glassOpacity = p.glassOpacity;
+            state.beamIntensity = p.beamIntensity;
+            state.ringSpeed = p.ringSpeed;
+            state.eyeGlow = p.eyeGlow;
+
+            // Sync Lava Lamp preset fields
+            state.lavaEnabled = Boolean(p.lavaEnabled);
+            state.lavaWaxColor.set(p.lavaWaxColor);
+            state.lavaCoreColor.set(p.lavaCoreColor);
+            state.lavaLiquidColor.set(p.lavaLiquidColor);
+            state.lavaOpacity = p.lavaOpacity;
+            state.lavaSpeed = p.lavaSpeed;
+            state.lavaBlobSize = p.lavaBlobSize;
+            state.lavaViscosity = p.lavaViscosity;
+            state.lavaBlobCount = p.lavaBlobCount;
+            state.lavaLiquidTint = p.lavaLiquidTint;
+
+            scene.background.setHex(p.bgTop);
+            scene.fog.color.setHex(p.bgFog);
+
+            // Sync shader uniforms
+            holoShaderMat.uniforms.uPlasmaWarp.value = p.plasmaWarp;
+            holoShaderMat.uniforms.uScanlines.value = p.scanlines;
+            holoShaderMat.uniforms.uGlitch.value = p.glitchAmt;
+            holoShaderMat.uniforms.uWireframe.value = p.wireframeMix;
+            holoShaderMat.uniforms.uOpacity.value = p.holoOpacity;
+            mediaShaderMat.uniforms.uPlasmaWarp.value = p.plasmaWarp;
+            mediaShaderMat.uniforms.uScanlines.value = p.scanlines;
+            mediaShaderMat.uniforms.uGlitch.value = p.glitchAmt;
+            mediaShaderMat.uniforms.uWireframe.value = p.wireframeMix;
+            mediaShaderMat.uniforms.uOpacity.value = p.holoOpacity;
+            glassShaderMat.uniforms.uOpacity.value = p.glassOpacity;
+            beamShaderMat.uniforms.uIntensity.value = p.beamIntensity;
+            particleShaderMat.uniforms.uDensity.value = p.particleDensity;
+            leftEye.material.opacity = p.eyeGlow;
+
+            syncColorsToScene();
+            syncLavaToScene();
+
+            // Update DOM inputs to reflect preset values
+            const setRange = (id, val, suffix = '%') => {
+                const el = document.getElementById(id);
+                const lbl = document.getElementById(id + 'Val');
+                if (el) el.value = Math.round(val * 100);
+                if (lbl) lbl.textContent = Math.round(val * 100) + suffix;
+            };
+            setRange('plasmaWarp', p.plasmaWarp);
+            setRange('scanlines', p.scanlines);
+            setRange('glitchAmt', p.glitchAmt);
+            setRange('wireframeMix', p.wireframeMix);
+            setRange('holoOpacity', p.holoOpacity);
+            setRange('lightningAmt', p.lightningAmt);
+            setRange('particleDensity', p.particleDensity);
+            setRange('glassOpacity', p.glassOpacity);
+            setRange('beamIntensity', p.beamIntensity);
+            setRange('ringSpeed', p.ringSpeed);
+            setRange('eyeGlow', p.eyeGlow);
+
+            document.getElementById('primaryColor').value = p.primaryColor;
+            document.getElementById('primaryHex').textContent = p.primaryColor.toUpperCase();
+            document.getElementById('secondaryColor').value = p.secondaryColor;
+            document.getElementById('secondaryHex').textContent = p.secondaryColor.toUpperCase();
+            document.getElementById('hudPresetLabel').textContent = `PRESET: ${p.name}`;
+
+            // Update preset button active style
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                const active = btn.dataset.preset === key;
+                btn.className = active
+                    ? 'preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 whitespace-nowrap bg-cyan-500/20 border-cyan-400/60 text-cyan-200 shadow-sm'
+                    : 'preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 whitespace-nowrap bg-studio-800/80 border-studio-700 text-slate-300 hover:bg-studio-700';
+            });
+        }
+
+        function bindUIEvents() {
+            // Inspector Tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.tab;
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        const on = b.dataset.tab === target;
+                        b.className = on
+                            ? 'tab-btn py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors bg-studio-800 text-cyan-300 border border-cyan-500/30'
+                            : 'tab-btn py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-slate-200 hover:bg-studio-800/50 border border-transparent';
+                    });
+                    document.querySelectorAll('.tab-panel').forEach(p => {
+                        p.classList.toggle('hidden', p.id !== `tab-${target}`);
+                    });
+                });
+            });
+
+            // Presets
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+            });
+
+            // Sources
+            document.querySelectorAll('.source-btn').forEach(btn => {
+                btn.addEventListener('click', () => setSourceMode(btn.dataset.source));
+            });
+            document.getElementById('fileInput').addEventListener('change', (e) => {
+                handleFileUpload(e.target.files[0]);
+                e.target.value = '';
+            });
+
+            // Header Buttons
+            document.getElementById('toggleHudBtn').addEventListener('click', (e) => {
+                state.showHud = !state.showHud;
+                document.getElementById('hudOverlay').style.opacity = state.showHud ? '1' : '0';
+                e.currentTarget.textContent = state.showHud ? 'HUD: ON' : 'HUD: OFF';
+                e.currentTarget.setAttribute('aria-pressed', String(state.showHud));
+            });
+
+            // Drop a photo or video straight onto the viewport
+            const vp = document.getElementById('viewportContainer');
+            vp.addEventListener('dragover', (e) => { e.preventDefault(); });
+            vp.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (file) handleFileUpload(file);
+            });
+
+            // Let go of the camera and mic when leaving the page
+            window.addEventListener('pagehide', () => {
+                stopWebcam();
+                if (micStream) micStream.getTracks().forEach(t => t.stop());
+                if (isRecording) toggleRecording();
+            });
+            document.getElementById('snapshotBtn').addEventListener('click', captureSnapshot);
+            document.getElementById('recordBtn').addEventListener('click', toggleRecording);
+
+            // Transport & Audio Surge (Supports Mouse & Touch Hold)
+            const surgeBtn = document.getElementById('surgeBtn');
+            let surgeKeyHeld = false;
+            const onSurgeEnd = () => { if (state.isSurging) stopBroadcastSurge(); };
+            surgeBtn.addEventListener('pointerdown', (e) => {
+                if (e.button > 0) return;
+                e.preventDefault();
+                startBroadcastSurge();
+            });
+            surgeBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+            window.addEventListener('pointerup', () => { if (!surgeKeyHeld) onSurgeEnd(); });
+            window.addEventListener('pointercancel', () => { if (!surgeKeyHeld) onSurgeEnd(); });
+            // Space bar: hold to speak (leaves typing, checkboxes and other buttons alone)
+            window.addEventListener('keydown', (e) => {
+                if (e.code !== 'Space' || e.ctrlKey || e.metaKey || e.altKey) return;
+                const t = e.target;
+                const tag = t && t.tagName;
+                if (t && t !== surgeBtn && (t.isContentEditable || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY' ||
+                    (tag === 'INPUT' && t.type !== 'range'))) return;
+                e.preventDefault();
+                if (e.repeat || surgeKeyHeld) return;
+                surgeKeyHeld = true;
+                startBroadcastSurge();
+            });
+            window.addEventListener('keyup', (e) => {
+                if (e.code !== 'Space' || !surgeKeyHeld) return;
+                e.preventDefault();
+                surgeKeyHeld = false;
+                onSurgeEnd();
+            });
+            window.addEventListener('blur', () => { surgeKeyHeld = false; onSurgeEnd(); });
+
+            document.getElementById('micBtn').addEventListener('click', toggleMicrophone);
+            document.getElementById('autoSpeakBtn').addEventListener('click', (e) => {
+                state.autoSpeak = !state.autoSpeak;
+                e.currentTarget.textContent = state.autoSpeak ? 'Auto-Speech: On' : 'Auto-Speech: Off';
+                e.currentTarget.classList.toggle('border-cyan-400/60', state.autoSpeak);
+                e.currentTarget.classList.toggle('text-cyan-300', state.autoSpeak);
+            });
+            document.getElementById('resetCamBtn').addEventListener('click', () => {
+                state.targetTheta = 0.0;
+                state.targetPhi = Math.PI / 2 - 0.06;
+                state.targetRadius = 6.4;
+            });
+
+            // Helper for binding range sliders cleanly
+            const bindRange = (id, callback, formatter = (v) => v + '%') => {
+                const el = document.getElementById(id);
+                const lbl = document.getElementById(id + 'Val');
+                el.addEventListener('input', () => {
+                    const num = Number(el.value);
+                    if (lbl) lbl.textContent = formatter(num);
+                    callback(num / 100);
+                });
+            };
+
+            bindRange('keyThreshold', v => { state.keyThreshold = v; mediaShaderMat.uniforms.uKeyThreshold.value = v; });
+            bindRange('vignetteMask', v => { state.vignetteMask = v; mediaShaderMat.uniforms.uVignetteMask.value = v; });
+            bindRange('reliefDepth', v => { state.reliefDepth = v; mediaShaderMat.uniforms.uReliefDepth.value = v; });
+            bindRange('headScale', v => { state.headScale = v; }, v => (v / 100).toFixed(2) + '×');
+            bindRange('floatAmp', v => { state.floatAmp = v; });
+            bindRange('eyeGlow', v => { state.eyeGlow = v; leftEye.material.opacity = v; });
+
+            bindRange('plasmaWarp', v => {
+                state.plasmaWarp = v;
+                holoShaderMat.uniforms.uPlasmaWarp.value = v;
+                mediaShaderMat.uniforms.uPlasmaWarp.value = v;
+            });
+            bindRange('scanlines', v => {
+                state.scanlines = v;
+                holoShaderMat.uniforms.uScanlines.value = v;
+                mediaShaderMat.uniforms.uScanlines.value = v;
+            });
+            bindRange('glitchAmt', v => {
+                state.glitchAmt = v;
+                holoShaderMat.uniforms.uGlitch.value = v;
+                mediaShaderMat.uniforms.uGlitch.value = v;
+            });
+            bindRange('wireframeMix', v => {
+                state.wireframeMix = v;
+                holoShaderMat.uniforms.uWireframe.value = v;
+                mediaShaderMat.uniforms.uWireframe.value = v;
+            });
+            bindRange('holoOpacity', v => {
+                state.holoOpacity = v;
+                holoShaderMat.uniforms.uOpacity.value = v;
+                mediaShaderMat.uniforms.uOpacity.value = v;
+            });
+
+            bindRange('lightningAmt', v => { state.lightningAmt = v; });
+            bindRange('particleDensity', v => { state.particleDensity = v; particleShaderMat.uniforms.uDensity.value = v; });
+            bindRange('glassOpacity', v => { state.glassOpacity = v; glassShaderMat.uniforms.uOpacity.value = v; });
+            bindRange('beamIntensity', v => { state.beamIntensity = v; beamShaderMat.uniforms.uIntensity.value = v; });
+            bindRange('ringSpeed', v => { state.ringSpeed = v; });
+
+            // Color Pickers
+            document.getElementById('primaryColor').addEventListener('input', (e) => {
+                state.primaryColor.set(e.target.value);
+                document.getElementById('primaryHex').textContent = e.target.value.toUpperCase();
+                syncColorsToScene();
+            });
+            document.getElementById('secondaryColor').addEventListener('input', (e) => {
+                state.secondaryColor.set(e.target.value);
+                document.getElementById('secondaryHex').textContent = e.target.value.toUpperCase();
+                syncColorsToScene();
+            });
+
+            // Hardware Checkboxes
+            document.getElementById('toggleHardware').addEventListener('change', (e) => {
+                state.showHardware = e.target.checked;
+                tubeHardwareGroup.visible = state.showHardware;
+            });
+            document.getElementById('toggleFloor').addEventListener('change', (e) => {
+                state.showFloor = e.target.checked;
+                floorGroup.visible = state.showFloor;
+            });
+            document.getElementById('toggleAutoOrbit').addEventListener('change', (e) => {
+                state.autoOrbit = e.target.checked;
+            });
+
+            // ---- Lava Lamp Controls ----
+            document.getElementById('toggleLava').addEventListener('change', (e) => {
+                state.lavaEnabled = e.target.checked;
+                syncLavaToScene();
+                showToast(state.lavaEnabled ? '3D Lava Lamp activated!' : 'Lava Lamp turned off.');
+            });
+
+            document.querySelectorAll('.lava-pal-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const pal = LAVA_PALETTES[btn.dataset.lavaPalette];
+                    if (!pal) return;
+                    state.lavaEnabled = true;
+                    state.lavaWaxColor.set(pal.wax);
+                    state.lavaCoreColor.set(pal.core);
+                    state.lavaLiquidColor.set(pal.liquid);
+                    syncLavaToScene();
+                });
+            });
+
+            document.getElementById('syncLavaHoloBtn').addEventListener('click', () => {
+                state.lavaEnabled = true;
+                state.lavaWaxColor.copy(state.primaryColor);
+                state.lavaCoreColor.copy(state.secondaryColor);
+                state.lavaLiquidColor.copy(state.primaryColor).multiplyScalar(0.35);
+                syncLavaToScene();
+                showToast('Synced Lava Lamp colors to Hologram palette!');
+            });
+
+            document.getElementById('lavaWaxColor').addEventListener('input', (e) => {
+                state.lavaWaxColor.set(e.target.value);
+                document.getElementById('lavaWaxHex').textContent = e.target.value.toUpperCase();
+                enableLavaIfOff();
+                lavaShaderMat.uniforms.uWaxColor.value.copy(state.lavaWaxColor);
+            });
+            document.getElementById('lavaCoreColor').addEventListener('input', (e) => {
+                state.lavaCoreColor.set(e.target.value);
+                document.getElementById('lavaCoreHex').textContent = e.target.value.toUpperCase();
+                enableLavaIfOff();
+                lavaShaderMat.uniforms.uCoreColor.value.copy(state.lavaCoreColor);
+            });
+            document.getElementById('lavaLiquidColor').addEventListener('input', (e) => {
+                state.lavaLiquidColor.set(e.target.value);
+                document.getElementById('lavaLiquidHex').textContent = e.target.value.toUpperCase();
+                enableLavaIfOff();
+                lavaShaderMat.uniforms.uLiquidColor.value.copy(state.lavaLiquidColor);
+            });
+
+            bindRange('lavaOpacity', v => {
+                state.lavaOpacity = v;
+                enableLavaIfOff();
+                lavaShaderMat.uniforms.uOpacity.value = v;
+                lavaMesh.visible = state.lavaEnabled && v > 0.005;
+            });
+            bindRange('lavaSpeed', v => {
+                state.lavaSpeed = v;
+                enableLavaIfOff();
+            });
+            bindRange('lavaBlobSize', v => {
+                state.lavaBlobSize = v;
+                enableLavaIfOff();
+                lavaShaderMat.uniforms.uBlobSize.value = v;
+            });
+            bindRange('lavaViscosity', v => {
+                state.lavaViscosity = v;
+                enableLavaIfOff();
+                lavaShaderMat.uniforms.uViscosity.value = v;
+            });
+            bindRange('lavaBlobCount', v => {
+                const count = Math.round(v * 100);
+                state.lavaBlobCount = count;
+                enableLavaIfOff();
+                lavaShaderMat.uniforms.uBlobCount.value = count;
+            }, v => String(v));
+            bindRange('lavaLiquidTint', v => {
+                state.lavaLiquidTint = v;
+                enableLavaIfOff();
+                lavaShaderMat.uniforms.uLiquidTint.value = v;
+            });
+        }
+
+        // -------------------- 11. REAL-TIME RENDER & HUD LOOP --------------------
+        function updateHudReadouts(now) {
+            frameCounter++;
+            if (now - lastFpsTime >= 450) {
+                currentFps = Math.round((frameCounter * 1000) / (now - lastFpsTime));
+                frameCounter = 0;
+                lastFpsTime = now;
+                const c = renderer.domElement;
+                document.getElementById('hudResFps').textContent = `${c.width}×${c.height} • ${currentFps} FPS`;
+            }
+
+            // SMPTE-style Timecode
+            const ms = now - startTimeMs;
+            const hrs = String(Math.floor(ms / 3600000) % 24).padStart(2, '0');
+            const mins = String(Math.floor(ms / 60000) % 60).padStart(2, '0');
+            const secs = String(Math.floor(ms / 1000) % 60).padStart(2, '0');
+            const frms = String(Math.floor((ms % 1000) / 33.33)).padStart(2, '0');
+            document.getElementById('hudTimecode').textContent = `${hrs}:${mins}:${secs}:${frms}`;
+
+            // Audio Bar
+            const pct = Math.min(100, Math.round(state.smoothAudio * 100));
+            document.getElementById('hudAudioBar').style.width = `${pct}%`;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (!renderer || !scene || !camera) return;
+
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const elapsed = clock.getElapsedTime();
+
+            // 1. Sample audio reactivity
+            sampleAudioLevel(elapsed, dt);
+
+            // 2. Auto-orbit if enabled
+            if (state.autoOrbit) {
+                state.targetTheta += dt * 0.35;
+            }
+            updateCameraPosition(dt);
+            watchPerformance(dt);
+
+            // 3. Animate Head Levitation, Subtle Gaze & Scale Pulse
+            const floatY = Math.sin(elapsed * 1.45) * 0.16 * state.floatAmp;
+            const swayY = Math.sin(elapsed * 0.72) * 0.18 * state.floatAmp;
+            const tiltX = Math.cos(elapsed * 0.95) * 0.06 * state.floatAmp;
+            headGroup.position.y = floatY;
+            headGroup.rotation.y = swayY;
+            headGroup.rotation.x = tiltX;
+
+            const audioScale = state.headScale * (1.0 + state.smoothAudio * 0.045);
+            headGroup.scale.set(audioScale, audioScale, audioScale);
+
+            // 4. Update Shader Uniforms
+            holoShaderMat.uniforms.uTime.value = elapsed;
+            holoShaderMat.uniforms.uAudio.value = state.smoothAudio;
+            mediaShaderMat.uniforms.uTime.value = elapsed;
+            mediaShaderMat.uniforms.uAudio.value = state.smoothAudio;
+            glassShaderMat.uniforms.uTime.value = elapsed;
+            glassShaderMat.uniforms.uAudio.value = state.smoothAudio;
+            beamShaderMat.uniforms.uTime.value = elapsed;
+            beamShaderMat.uniforms.uAudio.value = state.smoothAudio;
+            particleShaderMat.uniforms.uTime.value = elapsed;
+            particleShaderMat.uniforms.uAudio.value = state.smoothAudio;
+
+            // Advance 3D Lava Lamp buoyancy smoothly (audio gives a subtle thermal surge)
+            if (lavaShaderMat && state.lavaEnabled) {
+                lavaPhase += dt * (0.14 + state.lavaSpeed * 1.45) * (1.0 + state.smoothAudio * 0.55);
+                lavaShaderMat.uniforms.uLavaTime.value = lavaPhase;
+                lavaShaderMat.uniforms.uAudio.value = state.smoothAudio;
+            }
+
+            // Pulse core light & eyes with audio
+            const coreLight = scene.getObjectByName('coreLight');
+            if (coreLight) {
+                coreLight.intensity = 3.2 + Math.sin(elapsed * 4.0) * 0.4 + state.smoothAudio * 4.0;
+            }
+            leftEye.material.opacity = Math.min(1.0, state.eyeGlow + state.smoothAudio * 0.35);
+
+            // 5. Animate Rising Energy Wave Rings inside Tube
+            energyRings.forEach((ring) => {
+                ring.userData.phase = (ring.userData.phase + dt * (0.12 + state.ringSpeed * 0.55) * (1.0 + state.smoothAudio * 0.9)) % 1.0;
+                const y = -2.05 + ring.userData.phase * 4.1;
+                ring.position.y = y;
+                const edgeFade = Math.sin(ring.userData.phase * Math.PI);
+                ring.material.opacity = edgeFade * (0.28 + state.smoothAudio * 0.55);
+                const pulseRad = 0.96 + 0.06 * Math.sin(elapsed * 6.0 + ring.userData.phase * 6.28);
+                ring.scale.set(pulseRad, pulseRad, 1);
+            });
+
+            // 6. Update 3D Branching Lightning Arcs
+            updateLightningBolts(dt);
+
+            // 7. Render & Update HUD
+            renderer.render(scene, camera);
+            updateHudReadouts(performance.now());
+        }
+
+        // Start Application on Window Load
+        window.onload = function () {
+            if (typeof THREE === 'undefined') {
+                showToast("The 3D engine didn't load. Check your connection and refresh.", true);
+                return;
+            }
+            initThreeScene();
+            if (!renderer) return; // no WebGL: initThreeScene already said so
+            try {
+                bindUIEvents();
+            } catch (err) {
+                console.error('Control setup failed:', err); // keep rendering even if a control is missing
+            }
+            applyPreset('zordon');
+            animate();
+        };
+    </script>
+</body>
+</html>
