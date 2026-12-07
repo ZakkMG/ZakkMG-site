@@ -15,6 +15,14 @@ def check(name, ok, detail=''):
     results.append(bool(ok))
     print(('PASS ' if ok else 'FAIL ') + name + (f'  [{detail}]' if detail else ''), flush=True)
 
+MEAN_JS = '''() => {
+  const c = document.querySelector('#viewportContainer canvas');
+  const t = document.createElement('canvas'); t.width = 160; t.height = 90;
+  const x = t.getContext('2d'); x.drawImage(c, 0, 0, 160, 90);
+  const d = x.getImageData(0, 0, 160, 90).data; let s = 0;
+  for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2];
+  return s / (160 * 90 * 3 * 255);
+}'''
 BRIGHT_JS = '''() => {
   const c = document.querySelector('#viewportContainer canvas');
   const t = document.createElement('canvas'); t.width = 160; t.height = 90;
@@ -52,6 +60,46 @@ with sync_playwright() as p:
         page.screenshot(path=f'{OUT}/aether-{key}.png')
     page.click('[data-preset="zordon"]'); page.wait_for_timeout(300)
     check('presets turn the lava lamp back off', not page.evaluate('lavaMesh.visible'))
+
+    # Cinematic finish is on
+    check('cinematic glow (bloom) pipeline is running', page.evaluate('post.ok'))
+
+    # Colour sliders
+    page.click('[data-tab="holo"]'); page.wait_for_timeout(100)
+    page.locator('#primaryHue').fill('300'); page.wait_for_timeout(200)
+    hsl = page.evaluate('(() => { const o = {}; state.primaryColor.getHSL(o); return [Math.round(o.h * 360), o.s]; })()')
+    picker = page.input_value('#primaryColor')
+    check('Glow color slider changes the color (and the picker follows)', abs(hsl[0] - 300) <= 2 and hsl[1] > 0.3 and picker.lower() == '#' + page.evaluate("state.primaryColor.getHexString()"), f'hue {hsl[0]} picker {picker}')
+    page.locator('#holoOpacity').scroll_into_view_if_needed()
+    page.locator('aside').screenshot(path=f'{OUT}/aether-hue-panel.png')
+    page.click('[data-preset="zordon"]'); page.wait_for_timeout(200)
+    check('presets move the color sliders too', abs(int(page.input_value('#primaryHue')) - 187) <= 3, page.input_value('#primaryHue'))
+    page.locator('#bloomAmt').fill('0'); page.locator('#grainAmt').fill('0'); page.locator('#fringeAmt').fill('0'); page.wait_for_timeout(300)
+    plain = page.evaluate(MEAN_JS)
+    page.locator('#bloomAmt').fill('100'); page.wait_for_timeout(600)
+    glow = page.evaluate(MEAN_JS)
+    check('Glow Bloom slider makes light spread', glow > plain * 1.04, f'mean brightness {plain:.3f} -> {glow:.3f}')
+    page.click('[data-preset="zordon"]')
+
+    # The face as a lava bubble
+    page.click('[data-preset="lavalamp"]')
+    page.wait_for_function('bubbleMix > 0.97', timeout=60000)
+    y1 = page.evaluate('headGroup.position.y'); page.evaluate('bubblePhase += 1.2'); page.wait_for_timeout(300); y2 = page.evaluate('headGroup.position.y')
+    check('lava lamp: the face becomes a wax bubble that rises and sinks',
+          page.evaluate('bubbleMix') > 0.95 and page.evaluate('waxModeOn') and page.evaluate('lavaShaderMat.uniforms.uHeadOn.value') > 0.95 and abs(y2 - y1) > 0.3,
+          f'y {y1:.2f} -> {y2:.2f}')
+    page.screenshot(path=f'{OUT}/aether-face-bubble.png')
+    page.click('[data-tab="lava"]'); page.uncheck('#toggleFaceBubble')
+    try:
+        page.wait_for_function('bubbleMix < 0.03', timeout=60000)
+    except Exception:
+        pass
+    check('the face-bubble switch puts the face back in the middle', page.evaluate('bubbleMix') < 0.05 and not page.evaluate('waxModeOn'))
+    page.check('#toggleFaceBubble')
+    page.locator('#lavaWaxHue').fill('120'); page.wait_for_timeout(200)
+    wax = page.evaluate('(() => { const o = {}; state.lavaWaxColor.getHSL(o); return Math.round(o.h * 360); })()')
+    check('Wax color slider recolors the lava (and the face bubble)', abs(wax - 120) <= 2 and page.evaluate("holoShaderMat.uniforms.uWaxColor.value.getHexString() === state.lavaWaxColor.getHexString()"), str(wax))
+    page.click('[data-tab="source"]'); page.click('[data-preset="zordon"]'); page.wait_for_timeout(300)
 
     # Tabs
     page.click('[data-tab="lava"]'); page.wait_for_timeout(100)
