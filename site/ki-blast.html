@@ -17,6 +17,9 @@
     <link rel="stylesheet" href="/css/tools/ki-blast.css?v=3">
     <style>
         #stageContainer.edit-stage { height: min(52vh, 620px); }
+        .tbtn { width: 1.6rem; height: 1.6rem; border-radius: 0.5rem; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 0.8rem; line-height: 1; }
+        .tbtn:hover { background: #334155; }
+        #shotFireRow.hidden { display: none; }
     </style>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ki Blast VFX","url":"https://zakkmg.com/ki-blast","applicationCategory":"MultimediaApplication","operatingSystem":"Any (modern web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser anime energy effects (Kamehameha-style wave beam, Death Beam-style finger beam, ki blasts) with webcam hand tracking and video export.","author":{"@type":"Person","name":"Zakk M.G.","url":"https://zakkmg.com/"}}</script>
 
@@ -208,7 +211,7 @@
             </div>
             <canvas id="edTimeline" class="w-full h-16 block rounded-lg cursor-pointer touch-none" aria-label="Timeline. Click to jump; drag a shot to move it, its left edge to change the charge, its white line to change when it fires."></canvas>
             <p id="edStatus" class="text-xs text-slate-400 min-h-[1rem]" role="status" aria-live="polite"></p>
-            <p id="edEmptyHint" class="hidden text-xs text-slate-500">Click a shot on the timeline to change it. Hold the button (or Space) while the clip plays to perform a new one, or use + Add shot. Left/Right arrows step one frame.</p>
+            <p id="edEmptyHint" class="hidden text-xs text-slate-500">Click a shot on the timeline to change it. Hold the button (or Space) while the clip plays to perform a new one, or use + Add shot. Shots can run the whole clip: untick Fires for a charge that never fires, or start one firing right away. Edges snap together. Left/Right arrows step one frame.</p>
 
             <div id="shotInspector" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-3 pt-3 border-t border-slate-800 text-xs text-slate-300">
                 <div class="space-y-1.5">
@@ -226,21 +229,42 @@
                         <button data-shot-theme="violet" class="w-5 h-5 rounded-md bg-violet-500" aria-label="Violet"></button>
                     </div>
                 </div>
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <span>Fires at <strong id="shotFireAt" class="font-mono text-white">0:00.00</strong></span>
-                        <button id="shotToPlayhead" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px]" title="Move the shot so it fires at the playhead">Fire here</button>
+                <div class="space-y-1.5">
+                    <div class="grid grid-cols-[4.6rem_1fr_auto] items-center gap-x-1.5 gap-y-1.5">
+                        <label for="shotStart" class="text-slate-400">Starts</label>
+                        <input id="shotStart" type="number" min="0" step="0.01" class="w-full px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono text-white text-xs">
+                        <span class="flex gap-0.5">
+                            <button data-time-field="start" data-time-op="-1" class="tbtn" title="One frame earlier" aria-label="Start one frame earlier">‹</button>
+                            <button data-time-field="start" data-time-op="1" class="tbtn" title="One frame later" aria-label="Start one frame later">›</button>
+                            <button data-time-field="start" data-time-op="here" class="tbtn" title="Start at the playhead" aria-label="Start at the playhead">⌖</button>
+                        </span>
+                        <label id="shotFireRow" for="shotFire" class="contents">
+                            <span class="text-slate-400">Fires</span>
+                            <input id="shotFire" type="number" min="0" step="0.01" class="w-full px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono text-white text-xs">
+                            <span class="flex gap-0.5">
+                                <button data-time-field="fire" data-time-op="-1" class="tbtn" title="One frame earlier" aria-label="Fire one frame earlier">‹</button>
+                                <button data-time-field="fire" data-time-op="1" class="tbtn" title="One frame later" aria-label="Fire one frame later">›</button>
+                                <button data-time-field="fire" data-time-op="here" class="tbtn" title="Fire at the playhead" aria-label="Fire at the playhead">⌖</button>
+                            </span>
+                        </label>
+                        <label id="shotEndLabel" for="shotEnd" class="text-slate-400">Ends</label>
+                        <input id="shotEnd" type="number" min="0" step="0.01" class="w-full px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono text-white text-xs">
+                        <span class="flex gap-0.5">
+                            <button data-time-field="end" data-time-op="-1" class="tbtn" title="One frame earlier" aria-label="End one frame earlier">‹</button>
+                            <button data-time-field="end" data-time-op="1" class="tbtn" title="One frame later" aria-label="End one frame later">›</button>
+                            <button data-time-field="end" data-time-op="here" class="tbtn" title="End at the playhead" aria-label="End at the playhead">⌖</button>
+                        </span>
                     </div>
-                    <label class="block"><span class="flex justify-between"><span>Charge</span><span id="shotChargeVal" class="font-mono text-cyan-300">1.00s</span></span>
-                        <input id="shotCharge" type="range" min="0" max="4" step="0.05" value="1" class="w-full"></label>
-                    <label id="shotLengthRow" class="block"><span class="flex justify-between"><span>Length</span><span id="shotLengthVal" class="font-mono text-cyan-300">1.50s</span></span>
-                        <input id="shotLength" type="range" min="0.2" max="6" step="0.05" value="1.5" class="w-full"></label>
+                    <p id="shotSummary" class="text-[11px] text-slate-400"></p>
+                    <label class="flex items-center gap-2" title="Untick for a charge that never fires"><input id="shotFires" type="checkbox" checked class="rounded bg-slate-800 border-slate-600 text-cyan-400 focus:ring-0"> Fires (untick for charge only)</label>
                 </div>
                 <div class="space-y-2">
                     <label class="block"><span class="flex justify-between"><span>Power</span><span id="shotPowerVal" class="font-mono text-cyan-300">90%</span></span>
                         <input id="shotPower" type="range" min="0.3" max="1" step="0.01" value="0.9" class="w-full"></label>
                     <label class="block"><span class="flex justify-between"><span>Size</span><span id="shotSizeVal" class="font-mono text-cyan-300">100%</span></span>
                         <input id="shotSize" type="range" min="0.4" max="2.5" step="0.01" value="1" class="w-full"></label>
+                    <label id="shotRateRow" class="block"><span class="flex justify-between"><span>Throws</span><span id="shotRateVal" class="font-mono text-cyan-300">6 a second</span></span>
+                        <input id="shotRate" type="range" min="2" max="12" step="0.5" value="6" class="w-full"></label>
                 </div>
                 <div class="space-y-2">
                     <label class="block"><span class="flex justify-between"><span>Aim</span><span id="shotAngleVal" class="font-mono text-cyan-300">0°</span></span>
@@ -338,7 +362,7 @@
             </ol>
             <p>In Mouse / Touch mode, press and hold to charge, drag to aim, and let go to fire. A short tap fires straight at the camera (or throws a quick ki blast).</p>
             <h3 class="font-semibold text-white">Editing an uploaded video</h3>
-            <p>Upload a clip and it's scanned frame by frame for your hands, so every effect lines up with the exact frame it belongs to. Each move it finds becomes a <strong class="text-white">shot</strong> on the timeline. Click one to change its move, colour, power, size, aim and timing. Drag the dot on the video to move it and the arrow to aim it. Drag the shot on the timeline to retime it. Add your own with <strong class="text-white">+ Add shot</strong>, or hold the button while the clip plays to perform one. <strong class="text-white">Export video</strong> plays the clip through once and saves it with its own sound plus the effects.</p>
+            <p>Upload a clip and it's scanned frame by frame for your hands, so every effect lines up with the exact frame it belongs to. Each move it finds becomes a <strong class="text-white">shot</strong> on the timeline. Click one to change its move, colour, power, size, aim and timing. Drag the dot on the video to move it and the arrow to aim it. Drag the shot on the timeline to retime it. Add your own with <strong class="text-white">+ Add shot</strong>, or hold the button while the clip plays to perform one. A shot can run as long as the clip: untick <strong class="text-white">Fires</strong> for a charge that never fires, start one already firing, or stretch a Ki Blast into a barrage. Type exact times or nudge them a frame at a time; edges snap together so shots butt up with no gap. <strong class="text-white">Export video</strong> renders every frame at your clip's own size and saves an MP4 with its sound plus the effects, so nothing stutters (older browsers play it through once and record instead).</p>
             <p><strong class="text-white">Real light</strong> (on by default) makes the energy light up the scene around it, glow, and make the air shimmer, so it looks like part of the shot instead of a sticker on top.</p>
             <h3 class="font-semibold text-white">Privacy</h3>
             <p>Everything runs on your device. Your camera feed and videos are never uploaded. The hand-tracking model (MediaPipe Hands by Google, Apache 2.0) is downloaded from the jsDelivr CDN the first time you choose Live Camera or Upload Video.</p>
@@ -442,10 +466,38 @@
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (!AC) return false;
                 try {
-                    const ctx = this.ctx = new AC();
+                    return this.build(new AC());
+                } catch (err) {
+                    console.warn('Audio unavailable:', err);
+                    this.ctx = null;
+                    return false;
+                }
+            }
+
+            // For exports: the same sounds, rendered offline. clock.t says "now" for each call.
+            initOn(offline, clock) {
+                const ctx = new Proxy(offline, {
+                    get(target, key) {
+                        if (key === 'currentTime') return clock.t;
+                        const v = target[key];
+                        return typeof v === 'function' ? v.bind(target) : v;
+                    }
+                });
+                try {
+                    return this.build(ctx);
+                } catch (err) {
+                    console.warn('Offline audio unavailable:', err);
+                    this.ctx = null;
+                    return false;
+                }
+            }
+
+            build(ctx) {
+                {
+                    this.ctx = ctx;
                     this.out = ctx.createGain();
                     this.out.connect(ctx.destination);
-                    this.recDest = ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
+                    this.recDest = typeof ctx.createMediaStreamDestination === 'function' ? ctx.createMediaStreamDestination() : null;
                     if (this.recDest) this.out.connect(this.recDest);
 
                     this.comp = ctx.createDynamicsCompressor();
@@ -500,10 +552,6 @@
                     this.beamFilter.connect(this.beamGain);
                     this.beamGain.connect(this.sfxBus);
                     return true;
-                } catch (err) {
-                    console.warn('Audio unavailable:', err);
-                    this.ctx = null;
-                    return false;
                 }
             }
 
@@ -1928,17 +1976,26 @@
             get duration() { return this.video.duration && isFinite(this.video.duration) ? this.video.duration : 0; }
             get step() { return this.track ? this.track.step : 1 / 30; }
 
-            // The time of the frame on screen (exact while playing, where the browser can tell us)
+            // The time of the frame on screen. While playing it only ever moves forward, from one
+            // source (the frame the browser actually showed, where it can tell us), so a late or
+            // early reading can never look like a jump back and wipe the effects. Real jumps
+            // (seeks, starting over) are flagged by the 'seeking' event instead.
             time() {
-                if (!this.video.paused && this.frameTime != null && Math.abs(this.frameTime - this.video.currentTime) < 0.25) return this.frameTime;
-                return this.video.currentTime || 0;
+                if (this.forceT != null) return this.forceT;
+                const v = this.video;
+                if (v.paused || this.jumped) return v.currentTime || 0;
+                const raw = this.hasFrameCB ? (this.frameTime != null ? this.frameTime : v.currentTime) : v.currentTime;
+                return this.lastT != null ? Math.max(this.lastT, raw) : raw;
             }
 
             watchFrames() {
                 const v = this.video;
-                if (typeof v.requestVideoFrameCallback !== 'function') return;
+                v.addEventListener('seeking', () => { this.jumped = true; this.frameTime = null; });
+                v.addEventListener('play', () => { this.frameTime = null; });
+                this.hasFrameCB = typeof v.requestVideoFrameCallback === 'function';
+                if (!this.hasFrameCB) return;
                 const cb = (now, meta) => {
-                    this.frameTime = meta && typeof meta.mediaTime === 'number' ? meta.mediaTime : null;
+                    if (meta && typeof meta.mediaTime === 'number' && !v.seeking) this.frameTime = meta.mediaTime;
                     v.requestVideoFrameCallback(cb);
                 };
                 v.requestVideoFrameCallback(cb);
@@ -1973,8 +2030,17 @@
 
             togglePlay() {
                 if (this.scanning || this.exporting) return;
-                if (this.video.paused) this.video.play().catch(() => {});
-                else this.video.pause();
+                const v = this.video;
+                if (v.paused) {
+                    // at the end, start again from the top (the editor doesn't loop on its own)
+                    if (v.ended || v.currentTime >= this.duration - 0.05) {
+                        this.seekTo(0).then(() => v.play().catch(() => {}));
+                    } else {
+                        v.play().catch(() => {});
+                    }
+                } else {
+                    v.pause();
+                }
             }
 
             stepFrames(n) {
@@ -2079,72 +2145,177 @@
                         return { x: sx / sw, y: sy / sw };
                     });
                 }
-                this.track = { step, frames, per, paths, aspect };
+                const known = {};
+                for (const key of ['wave', 'finger', 'blast']) {
+                    known[key] = [];
+                    paths[key].forEach((p, i) => { if (p) known[key].push(i); });
+                }
+                this.track = { step, frames, per, paths, known, aspect };
             }
 
-            // Runs the same gesture rules as the live camera over the scanned frames
+            // Fill short tracking dropouts (a blurred or half-hidden hand for a few frames) by
+            // blending between the frames either side, so one move isn't cut in two.
+            bridgeFrames(frames, maxGap) {
+                const out = frames.slice();
+                const wrist = (h) => h[0];
+                const mix = (a, b, f) => a.map((p, k) => ({ x: p.x + (b[k].x - p.x) * f, y: p.y + (b[k].y - p.y) * f, z: (p.z || 0) + ((b[k].z || 0) - (p.z || 0)) * f }));
+                let i = 0;
+                while (i < frames.length) {
+                    if (frames[i]) { i++; continue; }
+                    const a = i - 1;
+                    let b = i;
+                    while (b < frames.length && !frames[b]) b++;
+                    const gap = b - i;
+                    if (a >= 0 && b < frames.length && gap <= maxGap) {
+                        const A = frames[a], B = frames[b];
+                        if (A.lms.length === B.lms.length) {
+                            // keep each hand matched to itself, even if the tracker swapped their order
+                            let bl = B.lms, bw = B.worlds;
+                            if (A.lms.length === 2) {
+                                const d0 = Math.hypot(wrist(A.lms[0]).x - wrist(bl[0]).x, wrist(A.lms[0]).y - wrist(bl[0]).y);
+                                const d1 = Math.hypot(wrist(A.lms[0]).x - wrist(bl[1]).x, wrist(A.lms[0]).y - wrist(bl[1]).y);
+                                if (d1 < d0) { bl = [bl[1], bl[0]]; if (bw) bw = [bw[1], bw[0]]; }
+                            }
+                            for (let j = i; j < b; j++) {
+                                const f = (j - a) / (b - a);
+                                out[j] = {
+                                    lms: A.lms.map((h, k) => mix(h, bl[k], f)),
+                                    worlds: A.worlds && bw ? A.worlds.map((h, k) => mix(h, bw[k], f)) : null,
+                                    bridged: true
+                                };
+                            }
+                        } else {
+                            for (let j = i; j < b; j++) out[j] = Object.assign({ bridged: true }, j - a <= b - j ? A : B);
+                        }
+                    }
+                    i = b;
+                }
+                return out;
+            }
+
+            // Runs the same gesture rules as the live camera over the scanned frames, then tidies
+            // the result the way a person would: a charge that blinks out for a moment is one charge,
+            // a beam lasts as long as the pose is held, and pieces that nearly touch are one shot.
             detect(move) {
                 if (!this.track) return 0;
                 const { frames, step, aspect } = this.track;
+                const sens = this.app.gesture.sensitivity;
+                const bridged = this.bridgeFrames(frames, Math.round(0.5 / step));
                 const reader = new HandReader();
                 const eng = new GestureEngine();
                 eng.setMove(move);
-                eng.sensitivity = this.app.gesture.sensitivity;
+                eng.sensitivity = sens;
                 const found = [];
-                let start = null;
-                frames.forEach((f, i) => {
+                const ds = [];
+                let start = null, idleSince = null;
+                bridged.forEach((f, i) => {
                     const t = i * step;
                     const d = f ? reader.read(f.lms, f.worlds, false, aspect, 1000 + t) : null;
+                    ds[i] = d;
                     const st = eng.update(d, step * 60, step);
-                    if (st.state === 'CHARGING' && start == null) start = t;
+                    if (st.state === 'CHARGING') {
+                        if (start == null) start = t;
+                        idleSince = null;
+                    } else if (st.state === 'IDLE' && start != null) {
+                        // a charge that drops for a moment and comes back is the same charge
+                        if (idleSince == null) idleSince = t;
+                        else if (t - idleSince > 0.6) { start = null; idleSince = null; }
+                    }
                     if (st.justFired) {
                         const dir = eng.screenDir();
                         // the push is recognised a frame or two after it starts
                         const fa = Math.max(start == null ? t : start + 0.1, t - 1.5 * step);
-                        found.push({ cs: start == null ? Math.max(0, t - 0.6) : start, fa, power: eng.power, dir });
+                        found.push({ cs: start == null ? Math.max(0, t - 0.6) : start, fa, i, power: eng.power, dir });
                         start = null;
+                        idleSince = null;
                     }
-                    if (st.state === 'IDLE') start = null;
                 });
-                this.shots = this.shots.filter((s) => !s.auto);
+
+                // How long the firing pose is held (short breaks allowed)
+                const held = (d) => {
+                    if (!d) return false;
+                    if (move === 'finger') return !!d.pointing;
+                    if (move === 'wave') return d.handCount >= 1 && d.hands.some((h) => !h.curled); // open fingers pushed out (charging is curled)
+                    return false;
+                };
+                const minLen = { wave: 0.8, finger: 0.45 };
                 for (const f of found) {
+                    f.len = MOVES[move].duration;
+                    if (move === 'blast') continue;
+                    let last = f.i, j = f.i + 1, miss = 0;
+                    while (j < ds.length && miss * step <= 0.3) {
+                        if (held(ds[j])) { last = j; miss = 0; } else miss++;
+                        j++;
+                    }
+                    f.len = Math.max(minLen[move], (last - f.i + 1) * step);
+                }
+
+                // Merge pieces that nearly touch; quick runs of ki blasts become one barrage
+                const merged = [];
+                for (const f of found) {
+                    const prev = merged[merged.length - 1];
+                    if (prev && move !== 'blast' && f.cs - (prev.fa + prev.len) < 0.5) {
+                        prev.len = Math.max(prev.len, f.fa + f.len - prev.fa);
+                        prev.power = Math.max(prev.power, f.power);
+                        continue;
+                    }
+                    if (prev && move === 'blast' && f.fa - prev.lastFa < 0.45) {
+                        prev.throws++;
+                        prev.lastFa = f.fa;
+                        continue;
+                    }
+                    merged.push(Object.assign({ throws: 1, lastFa: f.fa }, f));
+                }
+
+                this.shots = this.shots.filter((s) => !s.auto);
+                for (const f of merged) {
                     const s = this.makeShot(move, f.cs, f.fa);
                     s.auto = true;
                     s.power = clamp(f.power, 0.3, 1);
                     s.headOn = !f.dir;
-                    if (f.dir) s.angle = Math.atan2(f.dir.y, f.dir.x) / DEG;
+                    if (f.dir) s.angle = ((Math.atan2(f.dir.y, f.dir.x) / DEG) + 360) % 360;
+                    if (move === 'blast' && f.throws > 1) {
+                        s.rate = clamp((f.throws - 1) / Math.max(0.05, f.lastFa - f.fa), 2, 12);
+                        s.length = f.throws / s.rate;
+                    } else if (move !== 'blast') {
+                        s.length = f.len;
+                    }
                     this.shots.push(s);
                 }
                 this.select(null);
-                return found.length;
+                return merged.length;
             }
 
-            // Smoothed hand position at any time (between frames, and across short gaps)
+            // Smoothed hand position at any time: between frames, across gaps of any length
+            // (blending from where the hands were to where they reappear), and held at the ends,
+            // so a shot never jumps away when the tracker loses the hands for a moment.
             anchorAt(move, t) {
                 if (!this.track) return null;
                 const path = this.track.paths[move];
+                const idx = this.track.known[move];
+                if (!idx.length) return null;
                 const f = t / this.track.step;
-                const i0 = Math.floor(f);
-                const near = (i, dirn) => {
-                    for (let k = 0; k <= 8; k++) {
-                        const j = i + k * dirn;
-                        if (j < 0 || j >= path.length) return null;
-                        if (path[j]) return j;
-                    }
-                    return null;
-                };
-                const a = near(clamp(i0, 0, path.length - 1), -1);
-                const b = near(clamp(i0 + 1, 0, path.length - 1), 1);
-                if (a == null && b == null) return null;
-                if (a == null) return path[b];
-                if (b == null || a === b) return path[a];
-                return lerp2(path[a], path[b], clamp((f - a) / (b - a), 0, 1));
+                // binary search for the last known frame at or before f
+                let lo = 0, hi = idx.length - 1;
+                if (f <= idx[0]) return path[idx[0]];
+                if (f >= idx[hi]) return path[idx[hi]];
+                while (hi - lo > 1) {
+                    const mid = (lo + hi) >> 1;
+                    if (idx[mid] <= f) lo = mid; else hi = mid;
+                }
+                const a = idx[lo], b = idx[hi];
+                return lerp2(path[a], path[b], clamp((f - a) / Math.max(1, b - a), 0, 1));
             }
 
             handsAt(t) {
                 if (!this.track) return null;
-                const i = clamp(Math.round(t / this.track.step), 0, this.track.per.length - 1);
-                return this.track.per[i] ? this.track.per[i].hands : null;
+                const per = this.track.per;
+                const i = clamp(Math.round(t / this.track.step), 0, per.length - 1);
+                for (let k = 0; k <= 10; k++) {
+                    if (per[i - k]) return per[i - k].hands;
+                    if (per[i + k]) return per[i + k].hands;
+                }
+                return null;
             }
 
             // ---- shots ----
@@ -2155,10 +2326,24 @@
                 return {
                     id: this.nextId++, move, theme, auto: false,
                     chargeStart: Math.max(0, Math.min(cs, fa)), fireAt: fa,
-                    length: MOVES[move].duration, power: move === 'blast' ? 0.6 : 0.9, size: 1,
+                    fires: true,                       // false: a charge that never fires
+                    length: move === 'blast' ? 1 / 6 : MOVES[move].duration,
+                    rate: 6,                           // ki blast throws per second (a barrage if length allows several)
+                    power: move === 'blast' ? 0.6 : 0.9, size: 1,
                     headOn: false, angle: pin.x < 0.5 ? 0 : 180,
                     follow: !!a, pin, off: { x: 0, y: 0 }
                 };
+            }
+
+            throwsOf(s) { return s.move === 'blast' && s.fires ? Math.max(1, Math.floor(s.length * s.rate + 0.001)) : 1; }
+
+            // Every moment this shot lets go: once for beams, once per throw for a barrage
+            fireTimes(s) {
+                if (!s.fires) return [];
+                const n = this.throwsOf(s);
+                const out = [];
+                for (let k = 0; k < n; k++) out.push(s.fireAt + k / s.rate);
+                return out;
             }
 
             originAt(s, t) {
@@ -2170,16 +2355,28 @@
             }
 
             dirOf(s) { return s.headOn ? null : { x: Math.cos(s.angle * DEG), y: Math.sin(s.angle * DEG) }; }
-            endOf(s) { return s.fireAt + (s.move === 'blast' ? MOVES.blast.duration : s.length); }
+            endOf(s) {
+                if (!s.fires) return s.fireAt;
+                if (s.move === 'blast') return s.fireAt + (this.throwsOf(s) - 1) / s.rate + MOVES.blast.duration;
+                return s.fireAt + s.length;
+            }
 
             stateAt(s, t) {
                 if (t < s.chargeStart || t >= this.endOf(s)) return null;
-                if (t < s.fireAt) {
+                if (!s.fires || t < s.fireAt) {
+                    // builds up over (at most) 3 seconds, then holds at full power until it fires
                     const span = Math.max(0.05, s.fireAt - s.chargeStart);
-                    return { state: 'CHARGING', level: s.power * smooth01((t - s.chargeStart) / span) };
+                    let level = s.power * smooth01((t - s.chargeStart) / Math.min(span, 3));
+                    if (!s.fires && span > 0.4) level *= smooth01((s.fireAt - t) / 0.3); // a charge-only shot fades out
+                    return { state: 'CHARGING', level };
                 }
-                const len = s.move === 'blast' ? MOVES.blast.duration : s.length;
-                return { state: 'FIRING', fireTime: t - s.fireAt, p: clamp((t - s.fireAt) / len, 0, 1) };
+                const ft = t - s.fireAt;
+                if (s.move === 'blast') {
+                    const k = Math.min(this.throwsOf(s) - 1, Math.floor(ft * s.rate));
+                    const since = ft - k / s.rate;
+                    return { state: 'FIRING', fireTime: since, p: clamp(since / MOVES.blast.duration, 0, 1), len: MOVES.blast.duration };
+                }
+                return { state: 'FIRING', fireTime: ft, p: clamp(ft / s.length, 0, 1), len: s.length };
             }
 
             addAt(t, cs) {
@@ -2214,8 +2411,9 @@
 
             applyMove(move) {
                 if (!this.sel) return;
+                if (this.sel.move === move) return;
                 this.sel.move = move;
-                if (move !== 'blast') this.sel.length = MOVES[move].duration;
+                this.sel.length = move === 'blast' ? 1 / this.sel.rate : MOVES[move].duration;
                 this.touched(this.sel);
             }
 
@@ -2246,11 +2444,19 @@
                 const app = this.app;
                 const vfx = app.vfx;
                 const t = this.time();
-                const playing = !this.video.paused;
+                const playing = !this.video.paused && this.forceT == null;
+                const jumped = this.jumped;
+                this.jumped = false;
                 let dt = this.lastT == null ? null : t - this.lastT;
-                if (dt == null || dt < -1e-4 || dt > 0.35) {
+                if (dt == null || dt < -1e-4 || (jumped && Math.abs(dt) > 1e-4) || dt > 2) {
+                    // a real jump (seek, start over, edit): rebuild from the second before
                     this.preroll(t, w, h, toCanvas, drawRect);
                     dt = 0;
+                } else if (dt > 0.1) {
+                    // playback stalled for a moment: catch the effects up quietly instead of wiping them
+                    this.simulate(this.lastT, t - 1 / 60, w, h, toCanvas, drawRect, false);
+                    this.fireBetween(t - 1 / 60, t, w, h, toCanvas, true);
+                    dt = 1 / 60;
                 } else if (dt > 0) {
                     this.fireBetween(this.lastT, t, w, h, toCanvas, !playing || this.scanning);
                 }
@@ -2271,15 +2477,21 @@
             // After a jump, replay the last second quietly so sparks and blasts are where they'd be
             preroll(t, w, h, toCanvas, drawRect) {
                 const vfx = this.app.vfx;
-                this.inPreroll = true;
+                this.prerolls = (this.prerolls || 0) + 1;
                 vfx.clear();
                 vfx.bolts = [];
+                this.simulate(Math.max(0, t - 1.0), t, w, h, toCanvas, drawRect, true);
+            }
+
+            // Run the effects forward from a to b without showing them (sparks, flying blasts, shockwaves)
+            simulate(a0, b0, w, h, toCanvas, drawRect, fromStart) {
+                const vfx = this.app.vfx;
+                this.inPreroll = true;
                 const step = 1 / 30;
-                const from = Math.max(0, t - 1.0);
                 const sc = this.scratchCtx;
-                for (let a = from; a < t - 1e-6; a += step) {
-                    const b = Math.min(t, a + step);
-                    this.fireBetween(a - (a === from ? 1e-6 : 0), b, w, h, toCanvas, true);
+                for (let a = a0; a < b0 - 1e-6; a += step) {
+                    const b = Math.min(b0, a + step);
+                    this.fireBetween(a - (fromStart && a === a0 ? 1e-6 : 0), b, w, h, toCanvas, true);
                     this.drawShots(sc, sc, b, b - a, w, h, toCanvas, drawRect);
                     vfx.updateBlasts(sc, b - a, b, w, h);
                     vfx.updateParticles(sc, b - a);
@@ -2291,16 +2503,42 @@
                 sc.clearRect(0, 0, 4, 4);
             }
 
+            // Barrage throws spray a little, like a real flurry (the same way every time)
+            jitterOf(s, k) {
+                if (k === 0) return 0;
+                const r = Math.sin((s.id * 97.13 + k * 12.9898)) * 43758.5453;
+                return ((r - Math.floor(r)) - 0.5) * 16;
+            }
+
             fireBetween(a, b, w, h, toCanvas, quiet) {
                 const app = this.app;
                 for (const s of this.shots) {
-                    if (s.fireAt > a && s.fireAt <= b) {
-                        const o = toCanvas(this.originAt(s, s.fireAt));
+                    this.fireTimes(s).forEach((ft, k) => {
+                        if (!(ft > a && ft <= b)) return;
+                        const o = toCanvas(this.originAt(s, ft));
+                        let dir = this.dirOf(s);
+                        if (dir && k > 0) {
+                            const ang = (s.angle + this.jitterOf(s, k)) * DEG;
+                            dir = { x: Math.cos(ang), y: Math.sin(ang) };
+                        }
                         app.vfx.sizeScale = app.baseScale * s.size;
-                        app.onFire({ move: s.move, o, dir: this.dirOf(s), power: s.power, theme: COLOR_THEMES[s.theme] }, w, h, quiet);
-                    }
+                        app.onFire({ move: s.move, o, dir, power: s.power, theme: COLOR_THEMES[s.theme], len: s.length }, w, h, quiet);
+                    });
                 }
                 app.vfx.sizeScale = app.baseScale;
+            }
+
+            // What's happening at time t, for the label and the sound (no drawing)
+            statusAt(t) {
+                let status = { state: 'IDLE', chargeLevel: 0, justFired: false, move: this.app.gesture.move };
+                for (const s of this.shots) {
+                    const st = this.stateAt(s, t);
+                    if (!st) continue;
+                    if (status.state === 'IDLE' || st.state === 'FIRING') {
+                        status = { state: st.state, chargeLevel: st.state === 'CHARGING' ? st.level : s.power, justFired: false, move: s.move };
+                    }
+                }
+                return status;
             }
 
             drawShots(fx, base, t, dt, w, h, toCanvas, drawRect) {
@@ -2314,7 +2552,7 @@
                     app.vfx.sizeScale = app.baseScale * s.size;
                     app.drawMove(fx, base, {
                         move: s.move, state: st.state, level: st.level || 0, o, dir: this.dirOf(s),
-                        fireTime: st.fireTime || 0, p: st.p || 0, theme: COLOR_THEMES[s.theme],
+                        fireTime: st.fireTime || 0, p: st.p || 0, len: st.len || s.length, theme: COLOR_THEMES[s.theme],
                         hands: s.follow ? hands : null, power: s.power
                     }, w, h, t, dt, toCanvas, drawRect);
                     if (status.state === 'IDLE' || st.state === 'FIRING') {
@@ -2460,22 +2698,30 @@
                         ctx.fillRect(x, L.laneY + L.laneH - 4, Math.max(1, this.tToX(step, L) - L.pad + 0.5), 3);
                     }
                 }
-                // shots
+                // shots: charge part dim, firing part bright, a white line where it lets go
                 for (const s of this.shots) {
                     const th = COLOR_THEMES[s.theme];
-                    const x0 = this.tToX(s.chargeStart, L), x1 = this.tToX(s.fireAt, L), x2 = Math.max(x1 + 3, this.tToX(this.endOf(s), L));
+                    const x0 = this.tToX(s.chargeStart, L), x1 = this.tToX(s.fireAt, L);
+                    const x2 = s.fires ? Math.max(x1 + 3, this.tToX(this.endOf(s), L)) : x1;
                     const y = L.laneY + 4, hh = L.laneH - 12;
-                    ctx.fillStyle = hexA(th.outer, 0.45);
-                    ctx.fillRect(x0, y, Math.max(0, x1 - x0), hh);
-                    ctx.fillStyle = th.inner;
-                    ctx.fillRect(x1, y, x2 - x1, hh);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(x1 - 1, y, 2, hh);
+                    ctx.fillStyle = hexA(th.outer, s.fires ? 0.45 : 0.6);
+                    ctx.fillRect(x0, y, Math.max(2, x1 - x0), hh);
+                    if (s.fires) {
+                        ctx.fillStyle = th.inner;
+                        ctx.fillRect(x1, y, x2 - x1, hh);
+                        ctx.fillStyle = '#ffffff';
+                        for (const ft of this.fireTimes(s)) ctx.fillRect(this.tToX(ft, L) - 1, y, 2, hh);
+                    } else {
+                        ctx.fillStyle = hexA(th.inner, 0.9);
+                        ctx.fillRect(x1 - 2, y, 2, hh);
+                    }
                     if (x2 - x0 > 46) {
-                        ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+                        const label = !s.fires ? 'Charge only' : s.move === 'blast' && this.throwsOf(s) > 1 ? `Barrage ×${this.throwsOf(s)}` : MOVES[s.move].name;
+                        ctx.fillStyle = s.fires ? 'rgba(2, 6, 23, 0.85)' : 'rgba(255, 255, 255, 0.9)';
                         ctx.font = '600 10px Inter, system-ui, sans-serif';
                         ctx.textAlign = 'left';
-                        ctx.fillText(MOVES[s.move].name, Math.min(x1 + 4, x2 - 40), y + hh / 2 + 3.5);
+                        const lx = s.fires && x2 - x1 > 60 ? x1 + 4 : x0 + 4;
+                        ctx.fillText(label, Math.min(lx, x2 - 50), y + hh / 2 + 3.5);
                     }
                     if (s === this.sel) {
                         ctx.strokeStyle = '#ffffff';
@@ -2502,12 +2748,13 @@
                 let hit = null, kind = 'scrub';
                 if (y >= L.laneY && y <= L.laneY + L.laneH) {
                     for (const s of this.shots.slice().reverse()) {
-                        const x0 = this.tToX(s.chargeStart, L), x1 = this.tToX(s.fireAt, L), x2 = Math.max(x1 + 3, this.tToX(this.endOf(s), L));
+                        const x0 = this.tToX(s.chargeStart, L), x1 = this.tToX(s.fireAt, L);
+                        const x2 = s.fires ? Math.max(x1 + 3, this.tToX(this.endOf(s), L)) : x1;
                         if (x < x0 - 6 || x > x2 + 6) continue;
                         hit = s;
                         if (Math.abs(x - x0) <= 6 && x1 - x0 > 8) kind = 'charge';
-                        else if (Math.abs(x - x1) <= 5) kind = 'fire';
-                        else if (s.move !== 'blast' && Math.abs(x - x2) <= 6) kind = 'length';
+                        else if (s.fires && Math.abs(x - x2) <= 6 && x2 - x1 > 8) kind = 'length';
+                        else if (Math.abs(x - x1) <= 6) kind = 'fire';
                         else kind = 'move';
                         break;
                     }
@@ -2515,9 +2762,25 @@
                 this.video.pause();
                 if (hit) this.select(hit);
                 else this.select(null);
-                this.tlDrag = { kind, s: hit, t0: t, cs: hit && hit.chargeStart, fa: hit && hit.fireAt, len: hit && hit.length };
+                this.tlDrag = { kind, s: hit, t0: t, cs: hit && hit.chargeStart, fa: hit && hit.fireAt, len: hit && hit.length, end: hit && this.endOf(hit) };
                 if (kind === 'scrub' || kind === 'move') this.seekTo(t);
                 try { this.el.tl.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+            }
+
+            // Edges snap to other shots, the playhead and the ends of the clip, so shots can butt
+            // right up against each other with no gap
+            snap(t, L, self) {
+                const cands = [0, this.duration, this.time()];
+                for (const o of this.shots) {
+                    if (o === self) continue;
+                    cands.push(o.chargeStart, o.fireAt, this.endOf(o));
+                }
+                let best = t, bestPx = 7;
+                for (const c of cands) {
+                    const px = Math.abs(this.tToX(c, L) - this.tToX(t, L));
+                    if (px < bestPx) { best = c; bestPx = px; }
+                }
+                return best;
             }
 
             tlPointerMove(e) {
@@ -2531,20 +2794,45 @@
                 if (d.kind === 'scrub') { this.seekTo(t); return; }
                 const dt = t - d.t0;
                 if (d.kind === 'move') {
-                    const shift = clamp(dt, -d.cs, D - 0.05 - d.fa);
+                    let shift = clamp(dt, -d.cs, D - d.end);
+                    // snap whichever edge lands near something
+                    const sStart = this.snap(d.cs + shift, L, s) - d.cs;
+                    const sEnd = this.snap(d.end + shift, L, s) - d.end;
+                    if (Math.abs(sStart - shift) > 1e-6) shift = sStart; else if (Math.abs(sEnd - shift) > 1e-6) shift = sEnd;
+                    shift = clamp(shift, -d.cs, D - d.end);
                     s.chargeStart = d.cs + shift;
                     s.fireAt = d.fa + shift;
                     this.seekTo(s.fireAt);
                 } else if (d.kind === 'charge') {
-                    s.chargeStart = clamp(d.cs + dt, 0, s.fireAt);
+                    s.chargeStart = clamp(this.snap(d.cs + dt, L, s), 0, s.fireAt);
                     this.seekTo(s.chargeStart);
                 } else if (d.kind === 'fire') {
-                    s.fireAt = clamp(d.fa + dt, s.chargeStart, D - 0.05);
-                    this.seekTo(s.fireAt);
+                    s.fireAt = clamp(this.snap(d.fa + dt, L, s), s.chargeStart, D);
+                    this.seekTo(Math.min(s.fireAt, D - 0.01));
                 } else if (d.kind === 'length') {
-                    s.length = clamp(d.len + dt, 0.2, 6);
+                    this.setEnd(s, this.snap(d.end + dt, L, s));
                 }
                 this.touched(s);
+            }
+
+            // ---- exact times (also used by the inspector fields) ----
+            setStart(s, v) { s.chargeStart = clamp(v, 0, s.fireAt); }
+            setFire(s, v) {
+                const end = this.endOf(s);
+                s.fireAt = clamp(v, 0, this.duration);
+                if (s.chargeStart > s.fireAt) s.chargeStart = s.fireAt;
+                if (s.fires && s.move !== 'blast' && end > s.fireAt) s.length = Math.max(0.1, Math.min(s.length, this.duration - s.fireAt));
+            }
+            setEnd(s, v) {
+                v = clamp(v, 0, this.duration);
+                if (!s.fires) { s.fireAt = Math.max(s.chargeStart, v); return; }
+                if (s.move === 'blast') {
+                    // the last throw leaves a blast-length before the end
+                    const n = Math.max(1, Math.floor((v - s.fireAt - MOVES.blast.duration) * s.rate + 1.001));
+                    s.length = n / s.rate;
+                } else {
+                    s.length = Math.max(0.1, v - s.fireAt);
+                }
             }
 
             tlPointerUp() { this.tlDrag = null; }
@@ -2570,18 +2858,27 @@
                     b.classList.toggle('opacity-60', !on);
                 });
                 const setR = (id, v, label) => { const r = $(id); if (document.activeElement !== r) r.value = v; $(id + 'Val').textContent = label; };
+                const setN = (id, v) => { const r = $(id); r.max = this.duration.toFixed(2); if (document.activeElement !== r) r.value = v.toFixed(2); };
+                setN('shotStart', s.chargeStart);
+                setN('shotFire', s.fireAt);
+                setN('shotEnd', this.endOf(s));
+                $('shotFires').checked = s.fires;
+                $('shotFireRow').classList.toggle('hidden', !s.fires);
+                $('shotEndLabel').textContent = s.fires ? 'Ends' : 'Charge ends';
                 const charge = s.fireAt - s.chargeStart;
-                setR('shotCharge', charge.toFixed(2), `${charge.toFixed(2)}s`);
-                setR('shotLength', s.length.toFixed(2), `${s.length.toFixed(2)}s`);
+                const n = this.throwsOf(s);
+                $('shotSummary').textContent = !s.fires ? `Charge only, ${charge.toFixed(2)}s`
+                    : s.move === 'blast' ? `Charge ${charge.toFixed(2)}s, then ${n > 1 ? `a barrage of ${n} blasts` : 'one blast'}`
+                    : `Charge ${charge.toFixed(2)}s, then fires for ${s.length.toFixed(2)}s`;
+                $('shotRateRow').classList.toggle('hidden', s.move !== 'blast' || !s.fires);
+                setR('shotRate', s.rate.toFixed(1), `${s.rate.toFixed(1)} a second`);
                 setR('shotPower', s.power.toFixed(2), `${Math.round(s.power * 100)}%`);
                 setR('shotSize', s.size.toFixed(2), `${Math.round(s.size * 100)}%`);
                 setR('shotAngle', Math.round(s.angle), s.headOn ? 'at camera' : `${Math.round(s.angle)}°`);
                 $('shotAngle').disabled = s.headOn;
-                $('shotLengthRow').classList.toggle('hidden', s.move === 'blast');
                 $('shotHeadOn').checked = s.headOn;
                 $('shotFollow').checked = s.follow;
                 $('shotFollow').disabled = !this.track;
-                $('shotFireAt').textContent = fmtTime(s.fireAt);
             }
 
             updateButtons() {
@@ -2606,26 +2903,233 @@
                     this.el.playIcon.setAttribute('d', paused ? PLAY_PATH : PAUSE_PATH);
                     this.el.play.setAttribute('aria-label', paused ? 'Play' : 'Pause');
                 }
-                if (this.exporting && this.duration) this.setStatus(`Exporting… ${Math.round((t / this.duration) * 100)}%  (plays through once in real time)`);
+                if (this.exporting && this.realtime && this.duration) this.setStatus(`Exporting… ${Math.round((t / this.duration) * 100)}%  (plays through once in real time)`);
                 this.drawTimeline();
             }
 
-            // ---- export: plays the whole clip once, in real time, recording the result with sound ----
+            // ---- export ----
+            // Best: every frame rendered one at a time at the clip's own size and encoded straight to
+            // MP4, with the clip's sound and the effects mixed offline, so nothing can stutter or
+            // drift. Where the browser can't encode video itself, it plays through once and records.
+            canExportFrames() {
+                return typeof VideoEncoder === 'function' && typeof VideoFrame === 'function' &&
+                    typeof OfflineAudioContext === 'function' && typeof AudioEncoder === 'function';
+            }
+
             async exportVideo() {
-                const app = this.app;
-                if (this.exporting) { this.finishExport(true); return; }
+                if (this.exporting) {
+                    if (this.realtime) this.finishExport(true);
+                    else this.stopExport = true;
+                    return;
+                }
                 if (this.scanning || !this.duration) return;
+                if (this.canExportFrames()) {
+                    try {
+                        const done = await this.exportFrames();
+                        if (done !== 'unsupported') return;
+                    } catch (err) {
+                        console.warn('Frame-by-frame export failed, recording in real time instead:', err);
+                        this.exporting = false;
+                        this.app.exportFull = false;
+                        this.app.resize();
+                    }
+                }
+                return this.exportRealtime();
+            }
+
+            async pickCodecs(W, H, fps) {
+                const bitrate = Math.round(clamp(W * H * fps * 0.18, 2e6, 16e6));
+                const videos = [
+                    { codec: 'avc1.640034', mux: 'avc' }, { codec: 'avc1.640028', mux: 'avc' }, { codec: 'avc1.4d0034', mux: 'avc' },
+                    { codec: 'vp09.00.40.08', mux: 'vp9' }, { codec: 'av01.0.08M.08', mux: 'av1' }
+                ];
+                let video = null;
+                for (const c of videos) {
+                    const cfg = { codec: c.codec, width: W, height: H, bitrate, framerate: fps };
+                    if (c.mux === 'avc') cfg.avc = { format: 'avc' };
+                    try {
+                        const r = await VideoEncoder.isConfigSupported(cfg);
+                        if (r.supported) { video = { ...c, cfg }; break; }
+                    } catch (err) { /* try the next */ }
+                }
+                let audio = null;
+                for (const c of [{ codec: 'mp4a.40.2', mux: 'aac' }, { codec: 'opus', mux: 'opus' }]) {
+                    const cfg = { codec: c.codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 };
+                    try {
+                        const r = await AudioEncoder.isConfigSupported(cfg);
+                        if (r.supported) { audio = { ...c, cfg }; break; }
+                    } catch (err) { /* try the next */ }
+                }
+                return { video, audio };
+            }
+
+            // The clip's own sound plus the effects, mixed offline at exactly the right moments
+            async renderAudio(dur) {
+                const app = this.app;
+                const sr = 48000;
+                const off = new OfflineAudioContext(2, Math.max(1, Math.ceil(dur * sr)), sr);
+                let any = false;
+                if (app.uploadedFile) {
+                    try {
+                        const buf = await off.decodeAudioData(await app.uploadedFile.arrayBuffer());
+                        const src = off.createBufferSource();
+                        src.buffer = buf;
+                        src.connect(off.destination);
+                        src.start(0);
+                        any = true;
+                    } catch (err) { /* the clip has no sound, or a kind this browser can't decode */ }
+                }
+                if (app.sound.enabled && this.shots.length) {
+                    const clock = { t: 0 };
+                    const se = new SoundEngine();
+                    se.enabled = true;
+                    if (se.initOn(off, clock)) {
+                        any = true;
+                        // the same sound decisions as playback, made every 1/60 s
+                        const events = [];
+                        for (const s of this.shots) {
+                            this.fireTimes(s).forEach((ft) => events.push({ t: ft, s }));
+                            if (s.move === 'blast' && s.headOn && s.fires) this.fireTimes(s).forEach((ft) => events.push({ t: ft + 0.45, s, boom: true }));
+                        }
+                        events.sort((a, b) => a.t - b.t);
+                        let e = 0;
+                        const step = 1 / 60;
+                        for (let t = 0; t <= dur + 1e-6; t += step) {
+                            while (e < events.length && events[e].t <= t) {
+                                const ev = events[e++];
+                                clock.t = ev.t;
+                                if (ev.boom) se.boom(ev.s.power);
+                                else if (ev.s.move === 'wave') se.beam(ev.s.length);
+                                else if (ev.s.move === 'finger') se.zap(ev.s.length);
+                                else se.whoosh(ev.s.power);
+                            }
+                            clock.t = t;
+                            const st = this.statusAt(t);
+                            if (st.state === 'CHARGING') se.updateCharge(st.chargeLevel, st.move);
+                            else if (st.state !== 'FIRING' && se.isChargingSoundActive) se.silenceAll();
+                        }
+                    }
+                }
+                return any ? off.startRendering() : null;
+            }
+
+            async exportFrames() {
+                const app = this.app;
                 const v = this.video;
                 v.pause();
                 this.exporting = true;
+                this.realtime = false;
+                this.stopExport = false;
                 this.updateButtons();
-                v.loop = false;
+                this.setStatus('Getting the export ready…');
+                try {
+                    if (typeof Mp4Muxer === 'undefined') await loadScript('/js/vendor/mp4-muxer-5.2.2.min.js', 20000);
+                    const fps = 30;
+                    const dur = this.duration;
+                    const N = Math.max(1, Math.round(dur * fps));
+                    // render at the clip's own size (up to 1080p) for the export
+                    app.exportFull = true;
+                    app.resize();
+                    const W = app.canvas.width, H = app.canvas.height;
+                    const { video, audio } = await this.pickCodecs(W, H, fps);
+                    if (!video) return 'unsupported';
+                    this.setStatus('Mixing the sound…');
+                    const sound = await this.renderAudio(N / fps);
+                    if (sound && !audio) return 'unsupported';
+
+                    const muxer = new Mp4Muxer.Muxer({
+                        target: new Mp4Muxer.ArrayBufferTarget(),
+                        video: { codec: video.mux, width: W, height: H, frameRate: fps },
+                        audio: sound ? { codec: audio.mux, numberOfChannels: 2, sampleRate: sound.sampleRate } : undefined,
+                        fastStart: 'in-memory',
+                        firstTimestampBehavior: 'offset'
+                    });
+                    let failed = null;
+                    const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { failed = e; } });
+                    venc.configure(video.cfg);
+                    this.lastT = null;
+                    app.vfx.clear();
+                    for (let i = 0; i < N; i++) {
+                        if (this.stopExport || failed) break;
+                        const t = Math.min(i / fps, dur - 0.001);
+                        await this.seekTo(t);
+                        this.forceT = t;
+                        app.renderFrame(performance.now(), { time: t, dt: 1 / fps });
+                        const frame = new VideoFrame(app.canvas, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
+                        venc.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+                        frame.close();
+                        while (venc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 4));
+                        if (i % 5 === 0) {
+                            this.setStatus(`Exporting frame ${i + 1} of ${N} (${Math.round(((i + 1) / N) * 100)}%)…`);
+                            await new Promise((r) => setTimeout(r, 0)); // let the page breathe
+                        }
+                    }
+                    this.forceT = null;
+                    if (failed) throw failed;
+                    if (this.stopExport) {
+                        venc.close();
+                        this.setStatus('Export stopped.');
+                        return 'stopped';
+                    }
+                    await venc.flush();
+                    venc.close();
+                    if (sound) {
+                        this.setStatus('Adding the sound…');
+                        const aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: (e) => { failed = e; } });
+                        aenc.configure({ ...audio.cfg, sampleRate: sound.sampleRate });
+                        const total = Math.min(sound.length, Math.round((N / fps) * sound.sampleRate));
+                        const chunk = 4800;
+                        const L = sound.getChannelData(0), R = sound.numberOfChannels > 1 ? sound.getChannelData(1) : L;
+                        for (let o = 0; o < total; o += chunk) {
+                            const n = Math.min(chunk, total - o);
+                            const data = new Float32Array(n * 2);
+                            data.set(L.subarray(o, o + n), 0);
+                            data.set(R.subarray(o, o + n), n);
+                            const ad = new AudioData({ format: 'f32-planar', sampleRate: sound.sampleRate, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((o / sound.sampleRate) * 1e6), data });
+                            aenc.encode(ad);
+                            ad.close();
+                        }
+                        await aenc.flush();
+                        aenc.close();
+                        if (failed) throw failed;
+                    }
+                    muxer.finalize();
+                    const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+                    a.href = url;
+                    a.download = `ki-blast-edit-${stamp}.mp4`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                    this.setStatus(`Exported ${N} frames at ${W}×${H}${sound ? ' with sound' : ''}. Check your downloads.`);
+                    app.showToast('Export saved. Check your downloads.');
+                    return 'done';
+                } finally {
+                    this.forceT = null;
+                    this.exporting = false;
+                    this.lastT = null;
+                    app.exportFull = false;
+                    app.resize();
+                    this.updateButtons();
+                }
+            }
+
+            // ---- fallback export: plays the whole clip once, in real time, recording the result ----
+            async exportRealtime() {
+                const app = this.app;
+                const v = this.video;
+                v.pause();
+                this.exporting = true;
+                this.realtime = true;
+                this.updateButtons();
                 await this.seekTo(0);
                 this.lastT = null;
                 app.vfx.clear();
                 if (!app.startRecording('ki-blast-edit')) {
                     this.exporting = false;
-                    v.loop = true;
                     this.updateButtons();
                     return;
                 }
@@ -2644,7 +3148,6 @@
                 if (this.onEnded) v.removeEventListener('ended', this.onEnded);
                 this.exporting = false;
                 v.pause();
-                v.loop = true;
                 this.app.stopRecording();
                 this.setStatus(cancelled ? 'Export stopped. The part so far was saved.' : 'Exported. Check your downloads.');
                 this.updateButtons();
@@ -2677,8 +3180,40 @@
                     fn(this.sel, parseFloat(e.target.value));
                     this.touched(this.sel);
                 });
-                onRange('shotCharge', (s, v) => { s.chargeStart = Math.max(0, s.fireAt - v); });
-                onRange('shotLength', (s, v) => { s.length = v; });
+                // Exact times: type them, nudge a frame either way, or set them to the playhead
+                const fieldSet = { start: (s, v) => this.setStart(s, v), fire: (s, v) => this.setFire(s, v), end: (s, v) => this.setEnd(s, v) };
+                const fieldGet = { start: (s) => s.chargeStart, fire: (s) => s.fireAt, end: (s) => this.endOf(s) };
+                [['shotStart', 'start'], ['shotFire', 'fire'], ['shotEnd', 'end']].forEach(([id, key]) => {
+                    $(id).addEventListener('change', (e) => {
+                        const v = parseFloat(e.target.value);
+                        if (!this.sel || !isFinite(v)) return;
+                        fieldSet[key](this.sel, v);
+                        this.touched(this.sel);
+                        this.seekTo(Math.min(fieldGet[key](this.sel), this.duration - 0.01));
+                    });
+                });
+                document.querySelectorAll('[data-time-field]').forEach((b) => b.addEventListener('click', () => {
+                    const s = this.sel;
+                    if (!s) return;
+                    const key = b.dataset.timeField, op = b.dataset.timeOp;
+                    this.video.pause();
+                    const v = op === 'here' ? this.time() : fieldGet[key](s) + Number(op) * this.step;
+                    fieldSet[key](s, v);
+                    this.touched(s);
+                    this.seekTo(Math.min(fieldGet[key](s), this.duration - 0.01));
+                }));
+                $('shotFires').addEventListener('change', (e) => {
+                    const s = this.sel;
+                    if (!s) return;
+                    s.fires = e.target.checked;
+                    if (s.fires && s.fireAt >= this.duration - 0.05) s.fireAt = Math.max(s.chargeStart, this.duration - Math.min(this.duration, s.length));
+                    this.touched(s);
+                });
+                onRange('shotRate', (s, v) => {
+                    const n = this.throwsOf(s);
+                    s.rate = v;
+                    s.length = n / v; // keep the number of throws, change how fast they come
+                });
                 onRange('shotPower', (s, v) => { s.power = v; });
                 onRange('shotSize', (s, v) => { s.size = v; });
                 onRange('shotAngle', (s, v) => { s.angle = v; s.headOn = false; });
@@ -2693,14 +3228,6 @@
                     const a = s.follow ? this.anchorAt(s.move, t) : null;
                     if (a) s.off = { x: here.x - a.x, y: here.y - a.y };
                     else s.pin = { x: here.x, y: here.y };
-                    this.touched(s);
-                });
-                $('shotToPlayhead').addEventListener('click', () => {
-                    const s = this.sel;
-                    if (!s) return;
-                    const shift = this.time() - s.fireAt;
-                    s.fireAt += shift;
-                    s.chargeStart = Math.max(0, s.chargeStart + shift);
                     this.touched(s);
                 });
                 $('shotPlayFrom').addEventListener('click', async () => {
@@ -2874,7 +3401,9 @@
                         if (a > cw / ch) ch = cw / a; else cw = ch * a;
                         this.cssW = Math.floor(cw);
                         this.cssH = Math.floor(ch);
-                        const cap = Math.min(1920, v.videoWidth, Math.max(1280, this.cssW * Math.max(1, this.scaleCap))); // exports stay at least 720p
+                        // preview at screen sharpness (light on the machine); exports at the clip's own size
+                        const screen = this.cssW * Math.min(this.scaleCap, window.devicePixelRatio || 1);
+                        const cap = this.exportFull ? Math.min(1920, v.videoWidth) : Math.min(1920, v.videoWidth, Math.max(640, screen));
                         W = Math.max(2, Math.round(cap / 2) * 2);
                         H = Math.max(2, Math.round(W / a / 2) * 2);
                         this.dpr = W / this.cssW;
@@ -3010,9 +3539,10 @@
                 if (this.uploadedVideoUrl) URL.revokeObjectURL(this.uploadedVideoUrl);
                 this.editor.reset();
                 this.uploadedVideoUrl = URL.createObjectURL(file);
+                this.uploadedFile = file;
                 const v = this.uploadedVideo;
                 v.src = this.uploadedVideoUrl;
-                v.loop = true;
+                v.loop = false;
                 v.muted = false;
                 v.load();
                 const ready = await new Promise((resolve) => {
@@ -3452,12 +3982,13 @@
                 ctx.restore();
             }
 
-            // Swell, hold with a flicker, then fade
-            beamEnvelope(p, t) {
+            // Swell, hold with a flicker, then fade (in seconds, so a 20-second beam holds for 20 seconds)
+            beamEnvelope(ft, len, t) {
+                const up = Math.min(0.105, len * 0.3), settle = Math.min(0.12, len * 0.3), fade = Math.min(0.32, len * 0.3);
                 let e;
-                if (p < 0.07) e = (p / 0.07) * 1.18;
-                else if (p < 0.15) e = 1.18 - ((p - 0.07) / 0.08) * 0.18;
-                else if (p > 0.8) e = (1 - p) / 0.2;
+                if (ft < up) e = (ft / up) * 1.18;
+                else if (ft < up + settle) e = 1.18 - ((ft - up) / settle) * 0.18;
+                else if (ft > len - fade) e = (len - ft) / fade;
                 else e = 1;
                 return Math.max(0, e) * (0.94 + 0.06 * noise(t * 30));
             }
@@ -3468,13 +3999,13 @@
                 const { move, o, dir, theme } = shot;
                 const ox = o.x, oy = o.y;
                 if (move === 'wave') {
-                    if (!quiet) this.sound.beam(MOVES.wave.duration);
+                    if (!quiet) this.sound.beam(shot.len || MOVES.wave.duration);
                     vfx.flash(dir ? 0.4 : 0.3, theme.spark);
                     vfx.kick(14);
                     vfx.addShockwave(ox, oy, Math.max(w, h) * 0.6, theme);
                     vfx.spawnSparks(ox, oy, dir ? dir.x : 1, dir ? dir.y : 0, dir ? 1.4 : Math.PI * 2, 40, 300, 1200, theme, 1.8);
                 } else if (move === 'finger') {
-                    if (!quiet) this.sound.zap(MOVES.finger.duration);
+                    if (!quiet) this.sound.zap(shot.len || MOVES.finger.duration);
                     vfx.flash(0.2, theme.spark);
                     vfx.kick(4);
                     vfx.addShockwave(ox, oy, 90 * vfx.sizeScale, theme);
@@ -3513,7 +4044,7 @@
                         vfx.drawBall(fx, o.x, o.y, (8 + lvl * 24) * ss, theme, t, 1);
                     }
                 } else if (s.state === 'FIRING') {
-                    const env = this.beamEnvelope(s.p, t);
+                    const env = this.beamEnvelope(s.fireTime, s.len || MOVES[s.move].duration, t);
                     const dir = s.dir;
                     const maxLen = Math.hypot(w, h) * 1.3;
                     if (s.move === 'wave') {
@@ -3623,7 +4154,7 @@
                 }
                 const s = {
                     move: g.move, state: status.state, level: status.chargeLevel, o, dir,
-                    fireTime: g.fireTime, p: g.fireProgress, theme, hands: this.handData && this.handData.hands
+                    fireTime: g.fireTime, p: g.fireProgress, len: g.fireDuration, theme, hands: this.handData && this.handData.hands
                 };
                 if (status.state === 'CHARGING') {
                     this.drawMove(fx, base, s, w, h, t, dt, toCanvas, drawRect);
@@ -3643,13 +4174,22 @@
 
             startRenderLoop() {
                 const loop = (now) => {
+                    // a frame-by-frame export draws its own frames
+                    if (!(this.editor.exporting && !this.editor.realtime)) this.renderFrame(now);
+                    requestAnimationFrame(loop);
+                };
+                requestAnimationFrame(loop);
+            }
+
+            renderFrame(now, forced) {
+                {
                     const rawDt = this.lastFrame ? (now - this.lastFrame) / 1000 : 0;
-                    const dt = this.lastFrame ? clamp(rawDt, 0.001, 0.05) : 1 / 60;
+                    const dt = forced ? forced.dt : this.lastFrame ? clamp(rawDt, 0.001, 0.05) : 1 / 60;
                     this.lastFrame = now;
                     this.clock += dt;
                     const k = dt * 60;
-                    const t = this.clock;
-                    this.watchPerformance(rawDt, now);
+                    const t = forced ? forced.time : this.clock;
+                    if (!forced) this.watchPerformance(rawDt, now);
 
                     const w = this.cssW;
                     const h = this.cssH;
@@ -3689,7 +4229,7 @@
                     }
                     const toCanvas = (p) => ({ x: drawRect.x + p.x * drawRect.w, y: drawRect.y + p.y * drawRect.h });
 
-                    const shake = vfx.shakeOffset(t);
+                    const shake = vfx.shakeOffset(this.mode === 'UPLOAD' && activeVideo ? this.editor.time() : t);
                     base.save();
                     fx.save();
                     base.translate(shake.x, shake.y);
@@ -3720,7 +4260,8 @@
                     }
                     base.restore();
                     fx.restore();
-                    this.composite(now / 1000);
+                    this.composite(forced ? forced.time : now / 1000);
+                    if (forced) return;
 
                     if (this.mode === 'UPLOAD') {
                         if (this.showMesh && activeVideo && this.editor.track) {
@@ -3732,9 +4273,7 @@
                         this.editor.refreshUI();
                     }
                     this.updateHUD(status);
-                    requestAnimationFrame(loop);
-                };
-                requestAnimationFrame(loop);
+                }
             }
 
             updateHUD(status) {

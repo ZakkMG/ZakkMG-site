@@ -99,8 +99,12 @@ fire the beam.
 
 An uploaded video opens Ki Blast's clip editor: the clip is scanned frame by
 frame, each move becomes a shot on a timeline you can retime, re-aim, move,
-recolour or delete, and Export video plays it through once and saves it at the
-clip's own size. The "Real light" look is a WebGL pass (the energy lights the
+recolour or delete. A shot can run the whole clip (charge only, firing the
+whole time, or a ki blast barrage), and edges snap together. Export video renders
+every frame at the clip's own size and encodes it straight to MP4 with the clip's
+sound plus the effects mixed offline (WebCodecs, packaged by mp4-muxer 5.2.2,
+MIT, kept in `site/js/vendor/` with its licence and loaded only when exporting);
+browsers without WebCodecs play it through once and record instead. The "Real light" look is a WebGL pass (the energy lights the
 scene, blooms, and shimmers the air); browsers without WebGL get the plain look.
 Tests: `tests/ki-edit-check.py` (fake hand tracker, needs a clip of 3s+ with sound
 in TEST_VIDEO), plus the Ki parts of `tests/tools-check.py` and `tests/gesture-check.py`.
