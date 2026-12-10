@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ki Blast VFX — Free Kamehameha-Style Beam, Finger Beam &amp; Ki Blast Effects | Zakk M.G.</title>
-    <meta name="description" content="Free anime VFX in your browser: charge a Kamehameha-style energy wave, fire a Death Beam-style finger beam or throw ki blasts with your own hands, on webcam or your video. Hand tracking runs on your device; record MP4 with sound.">
+    <meta name="description" content="Free anime VFX in your browser: charge a Kamehameha-style energy wave, fire a Death Beam-style finger beam or throw ki blasts with your own hands, live on webcam, or add them to your own video and fine-tune each shot on a timeline. Hand tracking runs on your device; export MP4 with sound.">
     <link rel="canonical" href="https://zakkmg.com/ki-blast">
     <meta name="theme-color" content="#020617">
     <meta property="og:type" content="website">
@@ -14,7 +14,10 @@
     <meta property="og:url" content="https://zakkmg.com/ki-blast">
     <meta name="twitter:card" content="summary">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/css/tools/ki-blast.css?v=2">
+    <link rel="stylesheet" href="/css/tools/ki-blast.css?v=3">
+    <style>
+        #stageContainer.edit-stage { height: min(52vh, 620px); }
+    </style>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ki Blast VFX","url":"https://zakkmg.com/ki-blast","applicationCategory":"MultimediaApplication","operatingSystem":"Any (modern web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser anime energy effects (Kamehameha-style wave beam, Death Beam-style finger beam, ki blasts) with webcam hand tracking and video export.","author":{"@type":"Person","name":"Zakk M.G.","url":"https://zakkmg.com/"}}</script>
 
     <style>
@@ -131,6 +134,8 @@
 
             <!-- Primary Composite Canvas (renders Video + Hand Skeleton + Anime VFX) -->
             <canvas id="vfxCanvas" class="w-full h-full block touch-none" role="img" aria-label="Video stage with energy beam effects"></canvas>
+            <!-- Guides and handles (never recorded) -->
+            <canvas id="uiCanvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
 
             <!-- Quick-Start Source Picker Overlay (dismisses once a mode is chosen) -->
             <div id="welcomeOverlay" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
@@ -163,15 +168,6 @@
                 </div>
             </div>
 
-            <!-- Floating Video Playback Bar (Visible only in Upload Video mode) -->
-            <div id="videoPlaybackControls" class="hidden absolute bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:w-80 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-2.5 flex items-center gap-2 z-10">
-                <button id="playPauseVideoBtn" class="p-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 transition-colors" title="Play / Pause Video" aria-label="Pause video">
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path id="playPauseIcon" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
-                </button>
-                <input id="videoSeekSlider" aria-label="Video position" type="range" min="0" max="100" value="0" step="0.1" class="flex-1 h-1.5 bg-slate-700 rounded-lg cursor-pointer">
-                <span id="videoTimeLabel" class="text-[11px] font-mono text-slate-300 w-10 text-right">0:00</span>
-            </div>
-
             <!-- Recording Indicator Badge -->
             <div id="recordingBadge" class="hidden absolute top-3 left-3 bg-rose-600/90 backdrop-blur-sm text-white text-xs font-hud tracking-wider px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg z-10">
                 <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
@@ -179,7 +175,7 @@
             </div>
 
             <!-- Quick Gesture Guide Overlay (Top Right inside canvas) -->
-            <div class="hidden md:flex flex-col gap-1 absolute top-3 right-3 bg-slate-950/75 backdrop-blur-md border border-slate-800/90 rounded-xl p-3 text-xs text-slate-300 max-w-xs pointer-events-none">
+            <div id="howToCard" class="hidden md:flex flex-col gap-1 absolute top-3 right-3 bg-slate-950/75 backdrop-blur-md border border-slate-800/90 rounded-xl p-3 text-xs text-slate-300 max-w-xs pointer-events-none">
                 <div class="font-hud text-[10px] tracking-widest text-cyan-400 uppercase mb-0.5">How To Fire</div>
                 <div id="howToSteps" class="flex flex-col gap-1">
                     <div>1. <strong class="text-white">Cup both hands together</strong> near your chest to charge.</div>
@@ -188,6 +184,77 @@
                 </div>
             </div>
         </div>
+
+        <!-- Clip editor (Upload Video mode): timeline of shots, then export -->
+        <section id="editPanel" class="hidden w-full mt-3 bg-slate-900/95 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-3" aria-label="Clip editor">
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700/70">
+                    <button id="edBack" class="p-2 rounded-lg text-slate-200 hover:bg-slate-700 disabled:opacity-40" title="Back one frame (Left arrow)" aria-label="Back one frame">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+                    </button>
+                    <button id="edPlay" class="p-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 disabled:opacity-40" title="Play / pause" aria-label="Play">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path id="edPlayIcon" d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <button id="edFwd" class="p-2 rounded-lg text-slate-200 hover:bg-slate-700 disabled:opacity-40" title="Forward one frame (Right arrow)" aria-label="Forward one frame">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+                    </button>
+                </div>
+                <span id="edTime" class="font-mono text-xs text-slate-300 tabular-nums">0:00.00 / 0:00.00</span>
+                <div class="flex flex-wrap items-center gap-2 ml-auto">
+                    <button id="edScan" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 disabled:opacity-40">Find Wave Beams</button>
+                    <button id="edAdd" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 disabled:opacity-40" title="Add a shot that fires at the playhead">+ Add shot</button>
+                    <button id="edExport" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-600/90 hover:bg-rose-500 text-white disabled:opacity-40">Export video</button>
+                </div>
+            </div>
+            <canvas id="edTimeline" class="w-full h-16 block rounded-lg cursor-pointer touch-none" aria-label="Timeline. Click to jump; drag a shot to move it, its left edge to change the charge, its white line to change when it fires."></canvas>
+            <p id="edStatus" class="text-xs text-slate-400 min-h-[1rem]" role="status" aria-live="polite"></p>
+            <p id="edEmptyHint" class="hidden text-xs text-slate-500">Click a shot on the timeline to change it. Hold the button (or Space) while the clip plays to perform a new one, or use + Add shot. Left/Right arrows step one frame.</p>
+
+            <div id="shotInspector" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-3 pt-3 border-t border-slate-800 text-xs text-slate-300">
+                <div class="space-y-1.5">
+                    <span class="block text-slate-400">Move</span>
+                    <div class="flex gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700/70 w-max" role="group" aria-label="Shot move">
+                        <button data-shot-move="wave" class="px-2 py-1 rounded-lg text-xs font-semibold">Wave</button>
+                        <button data-shot-move="finger" class="px-2 py-1 rounded-lg text-xs font-semibold">Finger</button>
+                        <button data-shot-move="blast" class="px-2 py-1 rounded-lg text-xs font-semibold">Ki Blast</button>
+                    </div>
+                    <div class="flex gap-1.5 pt-1" role="group" aria-label="Shot color">
+                        <button data-shot-theme="blue" class="w-5 h-5 rounded-md bg-cyan-400" aria-label="Blue"></button>
+                        <button data-shot-theme="gold" class="w-5 h-5 rounded-md bg-amber-400" aria-label="Gold"></button>
+                        <button data-shot-theme="rose" class="w-5 h-5 rounded-md bg-rose-500" aria-label="Rose"></button>
+                        <button data-shot-theme="emerald" class="w-5 h-5 rounded-md bg-emerald-400" aria-label="Emerald"></button>
+                        <button data-shot-theme="violet" class="w-5 h-5 rounded-md bg-violet-500" aria-label="Violet"></button>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span>Fires at <strong id="shotFireAt" class="font-mono text-white">0:00.00</strong></span>
+                        <button id="shotToPlayhead" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px]" title="Move the shot so it fires at the playhead">Fire here</button>
+                    </div>
+                    <label class="block"><span class="flex justify-between"><span>Charge</span><span id="shotChargeVal" class="font-mono text-cyan-300">1.00s</span></span>
+                        <input id="shotCharge" type="range" min="0" max="4" step="0.05" value="1" class="w-full"></label>
+                    <label id="shotLengthRow" class="block"><span class="flex justify-between"><span>Length</span><span id="shotLengthVal" class="font-mono text-cyan-300">1.50s</span></span>
+                        <input id="shotLength" type="range" min="0.2" max="6" step="0.05" value="1.5" class="w-full"></label>
+                </div>
+                <div class="space-y-2">
+                    <label class="block"><span class="flex justify-between"><span>Power</span><span id="shotPowerVal" class="font-mono text-cyan-300">90%</span></span>
+                        <input id="shotPower" type="range" min="0.3" max="1" step="0.01" value="0.9" class="w-full"></label>
+                    <label class="block"><span class="flex justify-between"><span>Size</span><span id="shotSizeVal" class="font-mono text-cyan-300">100%</span></span>
+                        <input id="shotSize" type="range" min="0.4" max="2.5" step="0.01" value="1" class="w-full"></label>
+                </div>
+                <div class="space-y-2">
+                    <label class="block"><span class="flex justify-between"><span>Aim</span><span id="shotAngleVal" class="font-mono text-cyan-300">0°</span></span>
+                        <input id="shotAngle" type="range" min="0" max="359" step="1" value="0" class="w-full"></label>
+                    <label class="flex items-center gap-2"><input id="shotHeadOn" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-cyan-400 focus:ring-0"> Straight at the camera</label>
+                    <label class="flex items-center gap-2" title="Stick to the hands as they move (needs a scan)"><input id="shotFollow" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-cyan-400 focus:ring-0"> Follow the hands</label>
+                    <div class="flex gap-2 pt-1">
+                        <button id="shotPlayFrom" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px]">Preview shot</button>
+                        <button id="shotDelete" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-600/80 border border-slate-700 text-[11px]">Delete</button>
+                    </div>
+                </div>
+                <p class="sm:col-span-2 lg:col-span-4 text-[11px] text-slate-500">On the video: drag the dot to move the shot, drag the arrow to aim it (pull it back into the dot to fire at the camera).</p>
+            </div>
+        </section>
     </main>
 
     <!-- Bottom Action Dock -->
@@ -229,6 +296,10 @@
                     <input id="showSkeletonCheck" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-cyan-400 focus:ring-0">
                     <span>Tracking dots</span>
                 </label>
+                <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer" title="The energy lights up the scene, glows, and makes the air shimmer">
+                    <input id="cinematicCheck" type="checkbox" checked class="rounded bg-slate-800 border-slate-600 text-cyan-400 focus:ring-0">
+                    <span>Real light</span>
+                </label>
 
                 <div class="hidden sm:flex items-center gap-2 text-xs text-slate-300">
                     <span>Sensitivity</span>
@@ -263,9 +334,12 @@
                 <li><strong class="text-white">Wave Beam:</strong> cup both hands together to charge, then push them out. Point your fingers where the beam should go.</li>
                 <li><strong class="text-white">Finger Beam:</strong> point one finger with the others curled. Hold still to charge; it fires at full power, or flick to fire early.</li>
                 <li><strong class="text-white">Ki Blast:</strong> show an open palm to form the ball, then push your palm to throw it. Push at the camera and it flies at the lens.</li>
-                <li><strong class="text-white">Record.</strong> Press Record VFX, do your move, then Stop &amp; Save. Turn on sound first if you want the effects in your clip. An uploaded video keeps its own audio too.</li>
+                <li><strong class="text-white">Record.</strong> Press Record VFX, do your move, then Stop &amp; Save. Turn on sound first if you want the effects in your clip.</li>
             </ol>
             <p>In Mouse / Touch mode, press and hold to charge, drag to aim, and let go to fire. A short tap fires straight at the camera (or throws a quick ki blast).</p>
+            <h3 class="font-semibold text-white">Editing an uploaded video</h3>
+            <p>Upload a clip and it's scanned frame by frame for your hands, so every effect lines up with the exact frame it belongs to. Each move it finds becomes a <strong class="text-white">shot</strong> on the timeline. Click one to change its move, colour, power, size, aim and timing. Drag the dot on the video to move it and the arrow to aim it. Drag the shot on the timeline to retime it. Add your own with <strong class="text-white">+ Add shot</strong>, or hold the button while the clip plays to perform one. <strong class="text-white">Export video</strong> plays the clip through once and saves it with its own sound plus the effects.</p>
+            <p><strong class="text-white">Real light</strong> (on by default) makes the energy light up the scene around it, glow, and make the air shimmer, so it looks like part of the shot instead of a sticker on top.</p>
             <h3 class="font-semibold text-white">Privacy</h3>
             <p>Everything runs on your device. Your camera feed and videos are never uploaded. The hand-tracking model (MediaPipe Hands by Google, Apache 2.0) is downloaded from the jsDelivr CDN the first time you choose Live Camera or Upload Video.</p>
             <p class="text-slate-500 text-xs">Recordings save as MP4 where your browser supports it (Chrome, Edge and Safari), otherwise WebM. A fan-made effect, not affiliated with any anime or studio.</p>
@@ -1126,8 +1200,10 @@
                     }
                     b.x += b.dx * b.speed * dt;
                     b.y += b.dy * b.speed * dt;
-                    b.trail.push(b.x, b.y);
-                    if (b.trail.length > 28) b.trail.splice(0, 2);
+                    if (dt > 0) {
+                        b.trail.push(b.x, b.y);
+                        if (b.trail.length > 28) b.trail.splice(0, 2);
+                    }
                     ctx.save();
                     ctx.globalCompositeOperation = 'lighter';
                     const n = b.trail.length / 2;
@@ -1587,6 +1663,1056 @@
             }
         }
 
+        // ---------------------------------------------------------------- 5b. compositor
+        // The video and the energy are drawn on separate layers and combined on the GPU, so the
+        // energy behaves like light: it lights up the scene by the scene's own colours, blooms,
+        // makes the air shimmer, fringes a little like a real lens, and rolls off instead of
+        // clipping flat. Without WebGL the layers are simply added together.
+        const COMP_VERT = `
+            attribute vec2 p;
+            varying vec2 vUv;
+            void main() {
+                vUv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
+                gl_Position = vec4(p, 0.0, 1.0);
+            }`;
+        const COMP_FRAG = `
+            precision mediump float;
+            varying vec2 vUv;
+            uniform sampler2D uBase;
+            uniform sampler2D uFx;
+            uniform sampler2D uBloom;
+            uniform sampler2D uLight;
+            uniform sampler2D uFar;
+            uniform vec2 uBloomTexel;
+            uniform vec2 uRes;
+            uniform float uTime;
+            uniform float uRelight;
+            uniform float uBloomAmt;
+            uniform float uHeat;
+            uniform float uGrain;
+
+            float hash(vec2 p) {
+                p = fract(p * vec2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return fract(p.x * p.y);
+            }
+            float vnoise(vec2 p) {
+                vec2 i = floor(p);
+                vec2 f = fract(p);
+                vec2 u = f * f * (3.0 - 2.0 * f);
+                return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                           mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+            }
+
+            void main() {
+                // Soft light from the energy (heavily blurred copies of the energy layer): a near glow,
+                // and a far one that reaches across the room the way a real light source does
+                vec3 light = texture2D(uLight, vUv).rgb;
+                vec3 far = texture2D(uFar, vUv).rgb;
+                float L = dot(light, vec3(0.3, 0.5, 0.2));
+                vec3 spill = light * 0.8 + far * 2.6;
+
+                // Heat shimmer: the air near the energy bends what's behind it
+                float haze = uHeat * smoothstep(0.015, 0.3, L);
+                vec2 q = vUv * vec2(42.0, 24.0);
+                vec2 wob = vec2(vnoise(q + vec2(0.0, uTime * 5.0)), vnoise(q * 1.37 + vec2(uTime * 3.1, 7.0))) - 0.5;
+                vec2 off = wob * haze * 0.008;
+
+                // The scene, lit by the energy: surfaces brighten in their own colour, plus a little spill
+                // Real surfaces are rarely pure colours, so they pick up some of the light's colour too
+                vec3 base = texture2D(uBase, vUv + off).rgb;
+                vec3 albedo = mix(base, vec3(dot(base, vec3(0.3, 0.59, 0.11))), 0.5) + 0.04;
+                vec3 lit = base + albedo * spill * uRelight;
+
+                // The energy itself, with slight colour fringing where it is bright
+                vec2 ca = (vUv - 0.5) * 0.004 * smoothstep(0.04, 0.45, L) * uHeat;
+                vec2 fu = vUv + off * 0.35;
+                vec3 fx = vec3(texture2D(uFx, fu + ca).r, texture2D(uFx, fu).g, texture2D(uFx, fu - ca).b);
+
+                // Bloom: a soft glow round everything bright
+                vec2 d = uBloomTexel * 2.5;
+                vec3 bl = texture2D(uBloom, vUv).rgb * 0.1;
+                bl += (texture2D(uBloom, vUv + vec2(d.x, 0.0)).rgb + texture2D(uBloom, vUv - vec2(d.x, 0.0)).rgb +
+                       texture2D(uBloom, vUv + vec2(0.0, d.y)).rgb + texture2D(uBloom, vUv - vec2(0.0, d.y)).rgb) * 0.065;
+                vec2 e = d * 1.8;
+                bl += (texture2D(uBloom, vUv + e).rgb + texture2D(uBloom, vUv - e).rgb +
+                       texture2D(uBloom, vUv + vec2(e.x, -e.y)).rgb + texture2D(uBloom, vUv + vec2(-e.x, e.y)).rgb) * 0.045;
+                bl += light * 0.18;
+
+                vec3 col = lit + fx + bl * uBloomAmt;
+
+                // Over-exposed light bleeds toward white, then rolls off instead of clipping flat
+                vec3 over = max(col - 1.0, 0.0);
+                col += (over.r + over.g + over.b) * 0.12;
+                vec3 k = max(col - 0.86, 0.0);
+                col = min(col, 0.86) + 0.14 * (1.0 - exp(-k / 0.14));
+
+                // Grain on the energy so it sits in the footage instead of floating clean on top
+                // (strongest in the mid-tones, gone in blown-out highlights, like a camera sensor)
+                float mx = max(col.r, max(col.g, col.b));
+                float amt = clamp(dot(fx, vec3(0.33)) * 2.0 + L * 2.0, 0.0, 1.0) * (1.0 - smoothstep(0.7, 0.97, mx));
+                col += (hash(vUv * uRes + fract(uTime * 7.31) * 91.7) - 0.5) * uGrain * amt;
+
+                gl_FragColor = vec4(col, 1.0);
+            }`;
+
+        class Compositor {
+            static create(old) {
+                try {
+                    const canvas = document.createElement('canvas');
+                    const gl = canvas.getContext('webgl', {
+                        alpha: false, antialias: false, depth: false, stencil: false,
+                        premultipliedAlpha: false, preserveDrawingBuffer: true
+                    });
+                    if (!gl) return null;
+                    const comp = new Compositor(canvas, gl);
+                    for (const a of old.attributes) canvas.setAttribute(a.name, a.value);
+                    old.replaceWith(canvas);
+                    return comp;
+                } catch (err) {
+                    console.warn('WebGL compositor unavailable:', err);
+                    return null;
+                }
+            }
+
+            constructor(canvas, gl) {
+                this.canvas = canvas;
+                this.gl = gl;
+                this.cinematic = true;
+                const small = () => { const c = document.createElement('canvas'); c.width = c.height = 2; return c; };
+                this.bloom = small();
+                this.mid = small();
+                this.light = small();
+                this.far = small();
+                this.fctx = this.far.getContext('2d');
+                this.bctx = this.bloom.getContext('2d');
+                this.mctx = this.mid.getContext('2d');
+                this.lctx = this.light.getContext('2d');
+
+                const shader = (type, src) => {
+                    const s = gl.createShader(type);
+                    gl.shaderSource(s, src);
+                    gl.compileShader(s);
+                    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+                    return s;
+                };
+                const prog = gl.createProgram();
+                gl.attachShader(prog, shader(gl.VERTEX_SHADER, COMP_VERT));
+                gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, COMP_FRAG));
+                gl.linkProgram(prog);
+                if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+                gl.useProgram(prog);
+                this.prog = prog;
+
+                const buf = gl.createBuffer();
+                gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+                const loc = gl.getAttribLocation(prog, 'p');
+                gl.enableVertexAttribArray(loc);
+                gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+                this.u = {};
+                ['uBase', 'uFx', 'uBloom', 'uLight', 'uFar', 'uBloomTexel', 'uRes', 'uTime', 'uRelight', 'uBloomAmt', 'uHeat', 'uGrain']
+                    .forEach((n) => { this.u[n] = gl.getUniformLocation(prog, n); });
+                this.tex = [0, 1, 2, 3, 4].map((unit) => {
+                    const t = gl.createTexture();
+                    gl.activeTexture(gl.TEXTURE0 + unit);
+                    gl.bindTexture(gl.TEXTURE_2D, t);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                    return t;
+                });
+                gl.uniform1i(this.u.uBase, 0);
+                gl.uniform1i(this.u.uFx, 1);
+                gl.uniform1i(this.u.uBloom, 2);
+                gl.uniform1i(this.u.uLight, 3);
+                gl.uniform1i(this.u.uFar, 4);
+                gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); // the energy layer's colour is its light
+            }
+
+            // Blurred copies of the energy layer: one for bloom (1/4 size), one for the light it casts (1/32)
+            static downsample(fx, bloom, bctx, mid, mctx, light, lctx, far, fctx) {
+                const W = fx.width, H = fx.height;
+                const fit = (c, d) => {
+                    const w = Math.max(2, Math.round(W / d)), h = Math.max(2, Math.round(H / d));
+                    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+                };
+                fit(bloom, 4); fit(mid, 12); fit(light, 32);
+                const steps = [[bloom, bctx, fx], [mid, mctx, bloom], [light, lctx, mid]];
+                if (far) { fit(far, 96); steps.push([far, fctx, light]); }
+                for (const [c, ctx, src] of steps) {
+                    ctx.setTransform(1, 0, 0, 1, 0, 0);
+                    ctx.clearRect(0, 0, c.width, c.height);
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    const blur = c === light ? 1.5 : c === far ? 2.5 : 0;
+                    if (blur && typeof ctx.filter === 'string') ctx.filter = `blur(${blur}px)`;
+                    ctx.drawImage(src, 0, 0, c.width, c.height);
+                    if (blur && typeof ctx.filter === 'string') ctx.filter = 'none';
+                }
+            }
+
+            render(base, fx, time) {
+                const gl = this.gl;
+                if (gl.isContextLost()) return;
+                const W = base.width, H = base.height;
+                if (this.canvas.width !== W || this.canvas.height !== H) {
+                    this.canvas.width = W;
+                    this.canvas.height = H;
+                }
+                gl.viewport(0, 0, W, H);
+                Compositor.downsample(fx, this.bloom, this.bctx, this.mid, this.mctx, this.light, this.lctx, this.far, this.fctx);
+                [base, fx, this.bloom, this.light, this.far].forEach((src, i) => {
+                    gl.activeTexture(gl.TEXTURE0 + i);
+                    gl.bindTexture(gl.TEXTURE_2D, this.tex[i]);
+                    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+                });
+                const on = this.cinematic ? 1 : 0;
+                gl.uniform2f(this.u.uBloomTexel, 1 / this.bloom.width, 1 / this.bloom.height);
+                gl.uniform2f(this.u.uRes, W, H);
+                gl.uniform1f(this.u.uTime, time % 1000);
+                gl.uniform1f(this.u.uRelight, 1.6 * on);
+                gl.uniform1f(this.u.uBloomAmt, 0.15 + 0.7 * on);
+                gl.uniform1f(this.u.uHeat, on);
+                gl.uniform1f(this.u.uGrain, 0.05 * on);
+                gl.drawArrays(gl.TRIANGLES, 0, 3);
+            }
+        }
+
+        // ---------------------------------------------------------------- 5c. clip editor (uploaded video)
+        // An uploaded clip is scanned frame by frame first, so tracking lines up with the exact
+        // frame it came from and smoothing can look both ways in time (no lag). Each move becomes
+        // a "shot" on a timeline that you can retime, re-aim, move, recolour or delete, then export.
+        const fmtTime = (t) => {
+            t = Math.max(0, t || 0);
+            const m = Math.floor(t / 60);
+            const s = t - m * 60;
+            return `${m}:${s.toFixed(2).padStart(5, '0')}`;
+        };
+        const lerp2 = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+        const smooth01 = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+        const DEG = Math.PI / 180;
+
+        class ClipEditor {
+            constructor(app) {
+                this.app = app;
+                this.video = app.uploadedVideo;
+                this.shots = [];
+                this.sel = null;
+                this.track = null;
+                this.scanning = false;
+                this.stopScan = false;
+                this.exporting = false;
+                this.lastT = null;
+                this.frameTime = null;
+                this.nextId = 1;
+                this.live = null;
+                this.drag = null;
+                this.tlDrag = null;
+                this.scratch = document.createElement('canvas');
+                this.scratch.width = this.scratch.height = 4;
+                this.scratchCtx = this.scratch.getContext('2d');
+                const $ = (id) => document.getElementById(id);
+                this.el = {
+                    panel: $('editPanel'), play: $('edPlay'), playIcon: $('edPlayIcon'), back: $('edBack'), fwd: $('edFwd'),
+                    time: $('edTime'), scan: $('edScan'), add: $('edAdd'), exp: $('edExport'), status: $('edStatus'),
+                    tl: $('edTimeline'), insp: $('shotInspector'), empty: $('edEmptyHint')
+                };
+                this.tctx = this.el.tl.getContext('2d');
+                this.bind();
+                this.watchFrames();
+            }
+
+            get duration() { return this.video.duration && isFinite(this.video.duration) ? this.video.duration : 0; }
+            get step() { return this.track ? this.track.step : 1 / 30; }
+
+            // The time of the frame on screen (exact while playing, where the browser can tell us)
+            time() {
+                if (!this.video.paused && this.frameTime != null && Math.abs(this.frameTime - this.video.currentTime) < 0.25) return this.frameTime;
+                return this.video.currentTime || 0;
+            }
+
+            watchFrames() {
+                const v = this.video;
+                if (typeof v.requestVideoFrameCallback !== 'function') return;
+                const cb = (now, meta) => {
+                    this.frameTime = meta && typeof meta.mediaTime === 'number' ? meta.mediaTime : null;
+                    v.requestVideoFrameCallback(cb);
+                };
+                v.requestVideoFrameCallback(cb);
+            }
+
+            reset() {
+                this.stopScan = true;
+                this.shots = [];
+                this.sel = null;
+                this.track = null;
+                this.lastT = null;
+                this.live = null;
+                this.app.vfx.clear();
+                this.syncInspector();
+                this.setStatus('');
+            }
+
+            setStatus(text) { this.el.status.textContent = text; }
+
+            seekTo(t) {
+                const v = this.video;
+                t = clamp(t, 0, Math.max(0, this.duration - 0.001));
+                return new Promise((resolve) => {
+                    if (Math.abs(v.currentTime - t) < 1e-4 && v.readyState >= 2) return resolve();
+                    let done = false;
+                    const finish = () => { if (!done) { done = true; resolve(); } };
+                    v.addEventListener('seeked', finish, { once: true });
+                    setTimeout(finish, 4000);
+                    v.currentTime = t;
+                });
+            }
+
+            togglePlay() {
+                if (this.scanning || this.exporting) return;
+                if (this.video.paused) this.video.play().catch(() => {});
+                else this.video.pause();
+            }
+
+            stepFrames(n) {
+                if (this.scanning || this.exporting) return;
+                this.video.pause();
+                const s = this.step;
+                const f = Math.round(this.video.currentTime / s) + n;
+                this.seekTo(f * s);
+            }
+
+            // ---- scanning ----
+            async scan() {
+                const app = this.app;
+                if (this.scanning) { this.stopScan = true; return; }
+                if (this.exporting || !this.duration) return;
+                const ok = await app.ensureHandTracking();
+                if (!ok || !app.hands) {
+                    this.setStatus("Hand tracking isn't available, so add shots by hand: + Add shot, or hold the button while it plays.");
+                    return;
+                }
+                const v = this.video;
+                v.pause();
+                this.scanning = true;
+                this.stopScan = false;
+                this.updateButtons();
+                const step = this.duration > 90 ? 1 / 15 : 1 / 30;
+                const n = Math.max(1, Math.floor(this.duration / step) + 1);
+                const frames = new Array(n).fill(null);
+                const was = v.currentTime;
+                try {
+                    if (typeof app.hands.reset === 'function') app.hands.reset();
+                    for (let i = 0; i < n; i++) {
+                        if (this.stopScan) break;
+                        await this.seekTo(i * step);
+                        app.scanResult = null;
+                        await app.hands.send({ image: v });
+                        for (let w = 0; w < 30 && !app.scanResult; w++) await new Promise((res) => setTimeout(res, 10));
+                        const r = app.scanResult;
+                        if (r && r.multiHandLandmarks && r.multiHandLandmarks.length) {
+                            frames[i] = { lms: r.multiHandLandmarks.map((h) => h.map((p) => ({ x: p.x, y: p.y, z: p.z || 0 }))),
+                                          worlds: r.multiHandWorldLandmarks ? r.multiHandWorldLandmarks.map((h) => h.map((p) => ({ x: p.x, y: p.y, z: p.z }))) : null };
+                        }
+                        if (i % 3 === 0) this.setStatus(`Scanning for hands… ${Math.round(((i + 1) / n) * 100)}%`);
+                    }
+                } catch (err) {
+                    console.warn('Scan failed:', err);
+                }
+                const stopped = this.stopScan;
+                this.scanning = false;
+                this.stopScan = false;
+                if (stopped && !frames.some(Boolean)) {
+                    this.updateButtons();
+                    this.setStatus('Scan stopped.');
+                    await this.seekTo(was);
+                    return;
+                }
+                this.buildTrack(frames, step);
+                const found = this.detect(app.gesture.move);
+                this.updateButtons();
+                const seen = frames.filter(Boolean).length;
+                const name = MOVES[app.gesture.move].name;
+                if (!seen) this.setStatus('No hands found in this clip. Add shots by hand: + Add shot, or hold the button while it plays.');
+                else if (!found) this.setStatus(`Hands found in ${Math.round((seen / n) * 100)}% of the clip, but no ${name} moves. Try another move and Find again, or add shots by hand.`);
+                else this.setStatus(`Found ${found} ${name}${found > 1 ? 's' : ''}. Press play to preview. Click a shot to change it.`);
+                const first = this.shots.slice().sort((a, b) => a.chargeStart - b.chargeStart)[0];
+                await this.seekTo(first ? Math.max(0, first.chargeStart - 0.4) : was);
+                this.lastT = null;
+            }
+
+            // Hands per frame, plus a lag-free smoothed path for each kind of origin
+            buildTrack(frames, step) {
+                const app = this.app;
+                const aspect = this.video.videoWidth / Math.max(1, this.video.videoHeight) || 16 / 9;
+                const reader = new HandReader();
+                const per = frames.map((f) => {
+                    if (!f) return null;
+                    const hands = f.lms.slice(0, 2).map((lm, i) => reader.measure(lm, f.worlds && f.worlds[i], false, aspect));
+                    const avg = (list, key) => ({ x: list.reduce((s, h) => s + h[key].x, 0) / list.length, y: list.reduce((s, h) => s + h[key].y, 0) / list.length });
+                    const biggest = (list) => list.slice().sort((a, b) => b.size - a.size)[0];
+                    const pointing = biggest(hands.filter((h) => h.pointing)) || biggest(hands);
+                    const open = biggest(hands.filter((h) => h.open)) || biggest(hands);
+                    return {
+                        hands: hands.map((h) => ({ palm: h.palm, tips: h.tips, size: h.size })),
+                        wave: avg(hands, 'palm'),
+                        finger: pointing.tip,
+                        blast: open.palm
+                    };
+                });
+                // Centred Gaussian smoothing: steady, and with no lag because it looks ahead too
+                const paths = {};
+                for (const key of ['wave', 'finger', 'blast']) {
+                    const raw = per.map((p) => (p ? p[key] : null));
+                    paths[key] = raw.map((p, i) => {
+                        if (!p) return null;
+                        let sx = 0, sy = 0, sw = 0;
+                        for (let j = -4; j <= 4; j++) {
+                            const q = raw[i + j];
+                            if (!q) continue;
+                            const w = Math.exp(-(j * j) / (2 * 1.6 * 1.6));
+                            sx += q.x * w; sy += q.y * w; sw += w;
+                        }
+                        return { x: sx / sw, y: sy / sw };
+                    });
+                }
+                this.track = { step, frames, per, paths, aspect };
+            }
+
+            // Runs the same gesture rules as the live camera over the scanned frames
+            detect(move) {
+                if (!this.track) return 0;
+                const { frames, step, aspect } = this.track;
+                const reader = new HandReader();
+                const eng = new GestureEngine();
+                eng.setMove(move);
+                eng.sensitivity = this.app.gesture.sensitivity;
+                const found = [];
+                let start = null;
+                frames.forEach((f, i) => {
+                    const t = i * step;
+                    const d = f ? reader.read(f.lms, f.worlds, false, aspect, 1000 + t) : null;
+                    const st = eng.update(d, step * 60, step);
+                    if (st.state === 'CHARGING' && start == null) start = t;
+                    if (st.justFired) {
+                        const dir = eng.screenDir();
+                        // the push is recognised a frame or two after it starts
+                        const fa = Math.max(start == null ? t : start + 0.1, t - 1.5 * step);
+                        found.push({ cs: start == null ? Math.max(0, t - 0.6) : start, fa, power: eng.power, dir });
+                        start = null;
+                    }
+                    if (st.state === 'IDLE') start = null;
+                });
+                this.shots = this.shots.filter((s) => !s.auto);
+                for (const f of found) {
+                    const s = this.makeShot(move, f.cs, f.fa);
+                    s.auto = true;
+                    s.power = clamp(f.power, 0.3, 1);
+                    s.headOn = !f.dir;
+                    if (f.dir) s.angle = Math.atan2(f.dir.y, f.dir.x) / DEG;
+                    this.shots.push(s);
+                }
+                this.select(null);
+                return found.length;
+            }
+
+            // Smoothed hand position at any time (between frames, and across short gaps)
+            anchorAt(move, t) {
+                if (!this.track) return null;
+                const path = this.track.paths[move];
+                const f = t / this.track.step;
+                const i0 = Math.floor(f);
+                const near = (i, dirn) => {
+                    for (let k = 0; k <= 8; k++) {
+                        const j = i + k * dirn;
+                        if (j < 0 || j >= path.length) return null;
+                        if (path[j]) return j;
+                    }
+                    return null;
+                };
+                const a = near(clamp(i0, 0, path.length - 1), -1);
+                const b = near(clamp(i0 + 1, 0, path.length - 1), 1);
+                if (a == null && b == null) return null;
+                if (a == null) return path[b];
+                if (b == null || a === b) return path[a];
+                return lerp2(path[a], path[b], clamp((f - a) / (b - a), 0, 1));
+            }
+
+            handsAt(t) {
+                if (!this.track) return null;
+                const i = clamp(Math.round(t / this.track.step), 0, this.track.per.length - 1);
+                return this.track.per[i] ? this.track.per[i].hands : null;
+            }
+
+            // ---- shots ----
+            makeShot(move, cs, fa) {
+                const theme = this.app.themeKey;
+                const a = this.anchorAt(move, fa);
+                const pin = a ? { x: a.x, y: a.y } : { x: 0.5, y: 0.55 };
+                return {
+                    id: this.nextId++, move, theme, auto: false,
+                    chargeStart: Math.max(0, Math.min(cs, fa)), fireAt: fa,
+                    length: MOVES[move].duration, power: move === 'blast' ? 0.6 : 0.9, size: 1,
+                    headOn: false, angle: pin.x < 0.5 ? 0 : 180,
+                    follow: !!a, pin, off: { x: 0, y: 0 }
+                };
+            }
+
+            originAt(s, t) {
+                if (s.follow) {
+                    const a = this.anchorAt(s.move, t);
+                    if (a) return { x: a.x + s.off.x, y: a.y + s.off.y };
+                }
+                return s.pin;
+            }
+
+            dirOf(s) { return s.headOn ? null : { x: Math.cos(s.angle * DEG), y: Math.sin(s.angle * DEG) }; }
+            endOf(s) { return s.fireAt + (s.move === 'blast' ? MOVES.blast.duration : s.length); }
+
+            stateAt(s, t) {
+                if (t < s.chargeStart || t >= this.endOf(s)) return null;
+                if (t < s.fireAt) {
+                    const span = Math.max(0.05, s.fireAt - s.chargeStart);
+                    return { state: 'CHARGING', level: s.power * smooth01((t - s.chargeStart) / span) };
+                }
+                const len = s.move === 'blast' ? MOVES.blast.duration : s.length;
+                return { state: 'FIRING', fireTime: t - s.fireAt, p: clamp((t - s.fireAt) / len, 0, 1) };
+            }
+
+            addAt(t, cs) {
+                const move = this.app.gesture.move;
+                const fa = clamp(t, 0, Math.max(0, this.duration - 0.05));
+                const charge = move === 'finger' ? 0.6 : move === 'blast' ? 0.4 : 1.0;
+                const fire = cs == null ? Math.min(Math.max(fa, charge), Math.max(0, this.duration - 0.05)) : fa;
+                const s = this.makeShot(move, cs == null ? fire - charge : cs, fire);
+                this.shots.push(s);
+                this.select(s);
+                this.lastT = null;
+                return s;
+            }
+
+            select(s) {
+                this.sel = s;
+                this.syncInspector();
+            }
+
+            touched(s) {
+                if (!s) return;
+                s.auto = false;
+                this.lastT = null; // re-simulate so particles match the change
+                this.syncInspector();
+            }
+
+            remove(s) {
+                this.shots = this.shots.filter((x) => x !== s);
+                if (this.sel === s) this.select(null);
+                this.lastT = null;
+            }
+
+            applyMove(move) {
+                if (!this.sel) return;
+                this.sel.move = move;
+                if (move !== 'blast') this.sel.length = MOVES[move].duration;
+                this.touched(this.sel);
+            }
+
+            applyTheme(key) {
+                if (!this.sel) return;
+                this.sel.theme = key;
+                this.touched(this.sel);
+            }
+
+            // Hold the button (or Space) while it plays to perform a shot; a tap while paused adds one here
+            holdStart() {
+                if (this.scanning || this.exporting) return;
+                this.live = { start: this.time(), playing: !this.video.paused };
+            }
+            holdEnd(fire) {
+                const live = this.live;
+                this.live = null;
+                if (!live || !fire || this.scanning || this.exporting) return;
+                const t = this.time();
+                const performed = live.playing && t - live.start > 0.15;
+                const s = performed ? this.addAt(t, live.start) : this.addAt(t);
+                if (!performed) this.seekTo(s.fireAt + 0.12); // show the shot you just added
+                this.app.showToast(`Added a ${MOVES[s.move].name} at ${fmtTime(s.fireAt)}. Drag the dot and arrow on the video to place it.`);
+            }
+
+            // ---- per-frame drawing ----
+            render(fx, base, w, h, toCanvas, drawRect) {
+                const app = this.app;
+                const vfx = app.vfx;
+                const t = this.time();
+                const playing = !this.video.paused;
+                let dt = this.lastT == null ? null : t - this.lastT;
+                if (dt == null || dt < -1e-4 || dt > 0.35) {
+                    this.preroll(t, w, h, toCanvas, drawRect);
+                    dt = 0;
+                } else if (dt > 0) {
+                    this.fireBetween(this.lastT, t, w, h, toCanvas, !playing || this.scanning);
+                }
+                this.lastT = t;
+                const status = this.drawShots(fx, base, t, dt, w, h, toCanvas, drawRect);
+                vfx.sizeScale = app.baseScale;
+                vfx.updateBlasts(fx, dt, t, w, h);
+                vfx.updateParticles(fx, dt);
+                vfx.drawFlash(fx, w, h);
+                vfx.decay(dt);
+
+                // Sound follows the picture while it plays
+                if (playing && !this.scanning && status.state === 'CHARGING') app.sound.updateCharge(status.chargeLevel, status.move);
+                else if (status.state !== 'FIRING' && app.sound.isChargingSoundActive) app.sound.silenceAll();
+                return status;
+            }
+
+            // After a jump, replay the last second quietly so sparks and blasts are where they'd be
+            preroll(t, w, h, toCanvas, drawRect) {
+                const vfx = this.app.vfx;
+                this.inPreroll = true;
+                vfx.clear();
+                vfx.bolts = [];
+                const step = 1 / 30;
+                const from = Math.max(0, t - 1.0);
+                const sc = this.scratchCtx;
+                for (let a = from; a < t - 1e-6; a += step) {
+                    const b = Math.min(t, a + step);
+                    this.fireBetween(a - (a === from ? 1e-6 : 0), b, w, h, toCanvas, true);
+                    this.drawShots(sc, sc, b, b - a, w, h, toCanvas, drawRect);
+                    vfx.updateBlasts(sc, b - a, b, w, h);
+                    vfx.updateParticles(sc, b - a);
+                    vfx.decay(b - a);
+                }
+                this.inPreroll = false;
+                vfx.sizeScale = this.app.baseScale;
+                sc.setTransform(1, 0, 0, 1, 0, 0);
+                sc.clearRect(0, 0, 4, 4);
+            }
+
+            fireBetween(a, b, w, h, toCanvas, quiet) {
+                const app = this.app;
+                for (const s of this.shots) {
+                    if (s.fireAt > a && s.fireAt <= b) {
+                        const o = toCanvas(this.originAt(s, s.fireAt));
+                        app.vfx.sizeScale = app.baseScale * s.size;
+                        app.onFire({ move: s.move, o, dir: this.dirOf(s), power: s.power, theme: COLOR_THEMES[s.theme] }, w, h, quiet);
+                    }
+                }
+                app.vfx.sizeScale = app.baseScale;
+            }
+
+            drawShots(fx, base, t, dt, w, h, toCanvas, drawRect) {
+                const app = this.app;
+                let status = { state: 'IDLE', chargeLevel: 0, justFired: false, move: app.gesture.move };
+                const hands = this.handsAt(t);
+                for (const s of this.shots) {
+                    const st = this.stateAt(s, t);
+                    if (!st) continue;
+                    const o = toCanvas(this.originAt(s, t));
+                    app.vfx.sizeScale = app.baseScale * s.size;
+                    app.drawMove(fx, base, {
+                        move: s.move, state: st.state, level: st.level || 0, o, dir: this.dirOf(s),
+                        fireTime: st.fireTime || 0, p: st.p || 0, theme: COLOR_THEMES[s.theme],
+                        hands: s.follow ? hands : null, power: s.power
+                    }, w, h, t, dt, toCanvas, drawRect);
+                    if (status.state === 'IDLE' || st.state === 'FIRING') {
+                        status = { state: st.state, chargeLevel: st.state === 'CHARGING' ? st.level : s.power, justFired: false, move: s.move };
+                    }
+                }
+                return status;
+            }
+
+            // Handles for the selected shot: a dot to move it, an arrow to aim it
+            handleGeom(toCanvas) {
+                const s = this.sel;
+                if (!s) return null;
+                const t = this.time();
+                const o = toCanvas(this.originAt(s, clamp(t, s.chargeStart, this.endOf(s))));
+                const R = 95;
+                const d = this.dirOf(s);
+                return { o, tip: d ? { x: o.x + d.x * R, y: o.y + d.y * R } : null, R, active: !!this.stateAt(s, t) };
+            }
+
+            drawHandles(ui, toCanvas) {
+                if (this.exporting || this.scanning) return;
+                const g = this.handleGeom(toCanvas);
+                if (!g) return;
+                const theme = COLOR_THEMES[this.sel.theme];
+                ui.save();
+                ui.globalAlpha = g.active ? 1 : 0.55;
+                // a dark edge keeps the handles visible over white-hot energy
+                ui.shadowColor = 'rgba(0, 0, 0, 0.9)';
+                ui.shadowBlur = 5;
+                ui.lineWidth = 2.5;
+                ui.strokeStyle = '#ffffff';
+                ui.fillStyle = hexA(theme.accentHex, 0.35);
+                ui.setLineDash([]);
+                ui.beginPath();
+                ui.arc(g.o.x, g.o.y, 13, 0, Math.PI * 2);
+                ui.fill();
+                ui.stroke();
+                ui.beginPath();
+                ui.moveTo(g.o.x - 5, g.o.y); ui.lineTo(g.o.x + 5, g.o.y);
+                ui.moveTo(g.o.x, g.o.y - 5); ui.lineTo(g.o.x, g.o.y + 5);
+                ui.stroke();
+                if (g.tip) {
+                    const ang = Math.atan2(g.tip.y - g.o.y, g.tip.x - g.o.x);
+                    ui.setLineDash([7, 6]);
+                    ui.beginPath();
+                    ui.moveTo(g.o.x + Math.cos(ang) * 15, g.o.y + Math.sin(ang) * 15);
+                    ui.lineTo(g.tip.x, g.tip.y);
+                    ui.stroke();
+                    ui.setLineDash([]);
+                    ui.fillStyle = '#ffffff';
+                    ui.beginPath();
+                    ui.moveTo(g.tip.x + Math.cos(ang) * 6, g.tip.y + Math.sin(ang) * 6);
+                    ui.lineTo(g.tip.x - Math.cos(ang - 0.5) * 14, g.tip.y - Math.sin(ang - 0.5) * 14);
+                    ui.lineTo(g.tip.x - Math.cos(ang + 0.5) * 14, g.tip.y - Math.sin(ang + 0.5) * 14);
+                    ui.closePath();
+                    ui.fill();
+                } else {
+                    ui.setLineDash([4, 6]);
+                    ui.beginPath();
+                    ui.arc(g.o.x, g.o.y, g.R * 0.45, 0, Math.PI * 2);
+                    ui.stroke();
+                    ui.setLineDash([]);
+                    ui.font = '600 11px Inter, system-ui, sans-serif';
+                    ui.textAlign = 'center';
+                    ui.fillStyle = '#ffffff';
+                    ui.fillText('at the camera • drag out to aim', g.o.x, g.o.y + g.R * 0.45 + 16);
+                }
+                ui.restore();
+            }
+
+            // Pointer on the video: drag the dot (position) or the arrow (aim). Returns true if handled.
+            stagePointerDown(e, cssPt, toCanvas, fromCanvas) {
+                const g = this.handleGeom(toCanvas);
+                if (!g || this.scanning || this.exporting) return false;
+                const near = (p, r) => p && Math.hypot(cssPt.x - p.x, cssPt.y - p.y) < r;
+                if (near(g.tip, 22) || (!g.tip && Math.abs(Math.hypot(cssPt.x - g.o.x, cssPt.y - g.o.y) - g.R * 0.45) < 16)) this.drag = { kind: 'aim' };
+                else if (near(g.o, 24)) this.drag = { kind: 'move', dx: cssPt.x - g.o.x, dy: cssPt.y - g.o.y };
+                else return false;
+                this.video.pause();
+                return true;
+            }
+
+            stagePointerMove(cssPt, toCanvas, fromCanvas) {
+                const s = this.sel;
+                if (!this.drag || !s) return;
+                const t = clamp(this.time(), s.chargeStart, this.endOf(s));
+                if (this.drag.kind === 'move') {
+                    const p = fromCanvas({ x: cssPt.x - this.drag.dx, y: cssPt.y - this.drag.dy });
+                    const a = s.follow ? this.anchorAt(s.move, t) : null;
+                    if (a) s.off = { x: p.x - a.x, y: p.y - a.y };
+                    else s.pin = { x: p.x, y: p.y };
+                } else {
+                    const o = toCanvas(this.originAt(s, t));
+                    const dx = cssPt.x - o.x, dy = cssPt.y - o.y;
+                    if (Math.hypot(dx, dy) < 28) s.headOn = true;
+                    else { s.headOn = false; s.angle = ((Math.atan2(dy, dx) / DEG) + 360) % 360; }
+                }
+                this.touched(s);
+            }
+
+            stagePointerUp() { this.drag = null; }
+
+            // ---- timeline ----
+            tlLayout() {
+                const c = this.el.tl;
+                const r = c.getBoundingClientRect();
+                const dpr = Math.min(2, window.devicePixelRatio || 1);
+                const W = Math.max(100, Math.round(r.width)), H = Math.max(40, Math.round(r.height));
+                if (c.width !== W * dpr || c.height !== H * dpr) { c.width = W * dpr; c.height = H * dpr; }
+                return { W, H, dpr, pad: 10, laneY: 20, laneH: H - 28 };
+            }
+            tToX(t, L) { return L.pad + (t / Math.max(0.001, this.duration)) * (L.W - L.pad * 2); }
+            xToT(x, L) { return clamp((x - L.pad) / (L.W - L.pad * 2), 0, 1) * this.duration; }
+
+            drawTimeline() {
+                const ctx = this.tctx;
+                const L = this.tlLayout();
+                ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+                ctx.clearRect(0, 0, L.W, L.H);
+                const D = this.duration;
+                ctx.fillStyle = '#0b1222';
+                ctx.fillRect(L.pad, L.laneY, L.W - L.pad * 2, L.laneH);
+                if (!D) return;
+                // seconds ruler
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px JetBrains Mono, ui-monospace, monospace';
+                ctx.textAlign = 'center';
+                const every = D > 120 ? 30 : D > 40 ? 10 : D > 12 ? 2 : 1;
+                for (let s = 0; s <= D + 1e-6; s += every) {
+                    const x = this.tToX(s, L);
+                    ctx.fillRect(x, L.laneY - 5, 1, 4);
+                    ctx.textAlign = s === 0 ? 'left' : (s + every > D + 1e-6 && x > L.W - 30) ? 'right' : 'center';
+                    ctx.fillText(`${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, x, 10);
+                }
+                // where hands were found
+                if (this.track) {
+                    const { per, step } = this.track;
+                    ctx.fillStyle = 'rgba(52, 211, 153, 0.75)';
+                    for (let i = 0; i < per.length; i++) {
+                        if (!per[i]) continue;
+                        const x = this.tToX(i * step, L);
+                        ctx.fillRect(x, L.laneY + L.laneH - 4, Math.max(1, this.tToX(step, L) - L.pad + 0.5), 3);
+                    }
+                }
+                // shots
+                for (const s of this.shots) {
+                    const th = COLOR_THEMES[s.theme];
+                    const x0 = this.tToX(s.chargeStart, L), x1 = this.tToX(s.fireAt, L), x2 = Math.max(x1 + 3, this.tToX(this.endOf(s), L));
+                    const y = L.laneY + 4, hh = L.laneH - 12;
+                    ctx.fillStyle = hexA(th.outer, 0.45);
+                    ctx.fillRect(x0, y, Math.max(0, x1 - x0), hh);
+                    ctx.fillStyle = th.inner;
+                    ctx.fillRect(x1, y, x2 - x1, hh);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(x1 - 1, y, 2, hh);
+                    if (x2 - x0 > 46) {
+                        ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+                        ctx.font = '600 10px Inter, system-ui, sans-serif';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(MOVES[s.move].name, Math.min(x1 + 4, x2 - 40), y + hh / 2 + 3.5);
+                    }
+                    if (s === this.sel) {
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(x0 - 1, y - 1, x2 - x0 + 2, hh + 2);
+                    }
+                }
+                // playhead
+                const px = this.tToX(this.time(), L);
+                ctx.fillStyle = '#f43f5e';
+                ctx.fillRect(px - 1, L.laneY - 6, 2, L.laneH + 6);
+                ctx.beginPath();
+                ctx.moveTo(px - 5, L.laneY - 8); ctx.lineTo(px + 5, L.laneY - 8); ctx.lineTo(px, L.laneY - 2);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            tlPointerDown(e) {
+                if (this.scanning || this.exporting || !this.duration) return;
+                const L = this.tlLayout();
+                const r = this.el.tl.getBoundingClientRect();
+                const x = e.clientX - r.left, y = e.clientY - r.top;
+                const t = this.xToT(x, L);
+                let hit = null, kind = 'scrub';
+                if (y >= L.laneY && y <= L.laneY + L.laneH) {
+                    for (const s of this.shots.slice().reverse()) {
+                        const x0 = this.tToX(s.chargeStart, L), x1 = this.tToX(s.fireAt, L), x2 = Math.max(x1 + 3, this.tToX(this.endOf(s), L));
+                        if (x < x0 - 6 || x > x2 + 6) continue;
+                        hit = s;
+                        if (Math.abs(x - x0) <= 6 && x1 - x0 > 8) kind = 'charge';
+                        else if (Math.abs(x - x1) <= 5) kind = 'fire';
+                        else if (s.move !== 'blast' && Math.abs(x - x2) <= 6) kind = 'length';
+                        else kind = 'move';
+                        break;
+                    }
+                }
+                this.video.pause();
+                if (hit) this.select(hit);
+                else this.select(null);
+                this.tlDrag = { kind, s: hit, t0: t, cs: hit && hit.chargeStart, fa: hit && hit.fireAt, len: hit && hit.length };
+                if (kind === 'scrub' || kind === 'move') this.seekTo(t);
+                try { this.el.tl.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+            }
+
+            tlPointerMove(e) {
+                const d = this.tlDrag;
+                if (!d) return;
+                const L = this.tlLayout();
+                const r = this.el.tl.getBoundingClientRect();
+                const t = this.xToT(e.clientX - r.left, L);
+                const s = d.s;
+                const D = this.duration;
+                if (d.kind === 'scrub') { this.seekTo(t); return; }
+                const dt = t - d.t0;
+                if (d.kind === 'move') {
+                    const shift = clamp(dt, -d.cs, D - 0.05 - d.fa);
+                    s.chargeStart = d.cs + shift;
+                    s.fireAt = d.fa + shift;
+                    this.seekTo(s.fireAt);
+                } else if (d.kind === 'charge') {
+                    s.chargeStart = clamp(d.cs + dt, 0, s.fireAt);
+                    this.seekTo(s.chargeStart);
+                } else if (d.kind === 'fire') {
+                    s.fireAt = clamp(d.fa + dt, s.chargeStart, D - 0.05);
+                    this.seekTo(s.fireAt);
+                } else if (d.kind === 'length') {
+                    s.length = clamp(d.len + dt, 0.2, 6);
+                }
+                this.touched(s);
+            }
+
+            tlPointerUp() { this.tlDrag = null; }
+
+            // ---- inspector ----
+            syncInspector() {
+                const s = this.sel;
+                const el = this.el;
+                el.insp.classList.toggle('hidden', !s);
+                el.empty.classList.toggle('hidden', !!s || !this.duration);
+                if (!s) return;
+                const $ = (id) => document.getElementById(id);
+                document.querySelectorAll('[data-shot-move]').forEach((b) => {
+                    const on = b.dataset.shotMove === s.move;
+                    b.setAttribute('aria-pressed', String(on));
+                    b.className = `px-2 py-1 rounded-lg text-xs font-semibold transition-colors ${on ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:bg-slate-700'}`;
+                });
+                document.querySelectorAll('[data-shot-theme]').forEach((b) => {
+                    const on = b.dataset.shotTheme === s.theme;
+                    b.setAttribute('aria-pressed', String(on));
+                    b.classList.toggle('ring-2', on);
+                    b.classList.toggle('ring-white', on);
+                    b.classList.toggle('opacity-60', !on);
+                });
+                const setR = (id, v, label) => { const r = $(id); if (document.activeElement !== r) r.value = v; $(id + 'Val').textContent = label; };
+                const charge = s.fireAt - s.chargeStart;
+                setR('shotCharge', charge.toFixed(2), `${charge.toFixed(2)}s`);
+                setR('shotLength', s.length.toFixed(2), `${s.length.toFixed(2)}s`);
+                setR('shotPower', s.power.toFixed(2), `${Math.round(s.power * 100)}%`);
+                setR('shotSize', s.size.toFixed(2), `${Math.round(s.size * 100)}%`);
+                setR('shotAngle', Math.round(s.angle), s.headOn ? 'at camera' : `${Math.round(s.angle)}°`);
+                $('shotAngle').disabled = s.headOn;
+                $('shotLengthRow').classList.toggle('hidden', s.move === 'blast');
+                $('shotHeadOn').checked = s.headOn;
+                $('shotFollow').checked = s.follow;
+                $('shotFollow').disabled = !this.track;
+                $('shotFireAt').textContent = fmtTime(s.fireAt);
+            }
+
+            updateButtons() {
+                const el = this.el;
+                const busy = this.scanning || this.exporting;
+                el.scan.textContent = this.scanning ? 'Stop scan' : `Find ${MOVES[this.app.gesture.move].name}s`;
+                el.add.disabled = busy;
+                el.exp.disabled = this.scanning;
+                el.exp.textContent = this.exporting ? 'Stop export' : 'Export video';
+                el.play.disabled = busy;
+                el.back.disabled = busy;
+                el.fwd.disabled = busy;
+                el.scan.disabled = this.exporting;
+            }
+
+            refreshUI() {
+                const t = this.time();
+                const label = `${fmtTime(t)} / ${fmtTime(this.duration)}`;
+                if (this.el.time.textContent !== label) this.el.time.textContent = label;
+                const paused = this.video.paused;
+                if (this.el.playIcon.getAttribute('d') !== (paused ? PLAY_PATH : PAUSE_PATH)) {
+                    this.el.playIcon.setAttribute('d', paused ? PLAY_PATH : PAUSE_PATH);
+                    this.el.play.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+                }
+                if (this.exporting && this.duration) this.setStatus(`Exporting… ${Math.round((t / this.duration) * 100)}%  (plays through once in real time)`);
+                this.drawTimeline();
+            }
+
+            // ---- export: plays the whole clip once, in real time, recording the result with sound ----
+            async exportVideo() {
+                const app = this.app;
+                if (this.exporting) { this.finishExport(true); return; }
+                if (this.scanning || !this.duration) return;
+                const v = this.video;
+                v.pause();
+                this.exporting = true;
+                this.updateButtons();
+                v.loop = false;
+                await this.seekTo(0);
+                this.lastT = null;
+                app.vfx.clear();
+                if (!app.startRecording('ki-blast-edit')) {
+                    this.exporting = false;
+                    v.loop = true;
+                    this.updateButtons();
+                    return;
+                }
+                this.onEnded = () => this.finishExport(false);
+                v.addEventListener('ended', this.onEnded, { once: true });
+                try {
+                    await v.play();
+                } catch (err) {
+                    this.finishExport(true);
+                }
+            }
+
+            finishExport(cancelled) {
+                if (!this.exporting) return;
+                const v = this.video;
+                if (this.onEnded) v.removeEventListener('ended', this.onEnded);
+                this.exporting = false;
+                v.pause();
+                v.loop = true;
+                this.app.stopRecording();
+                this.setStatus(cancelled ? 'Export stopped. The part so far was saved.' : 'Exported. Check your downloads.');
+                this.updateButtons();
+            }
+
+            bind() {
+                const el = this.el;
+                const $ = (id) => document.getElementById(id);
+                el.play.addEventListener('click', () => this.togglePlay());
+                el.back.addEventListener('click', () => this.stepFrames(-1));
+                el.fwd.addEventListener('click', () => this.stepFrames(1));
+                el.scan.addEventListener('click', () => this.scan());
+                el.add.addEventListener('click', () => {
+                    if (this.scanning || this.exporting) return;
+                    this.video.pause();
+                    const s = this.addAt(this.time());
+                    this.seekTo(s.fireAt + 0.12);
+                    this.app.showToast(`Added a ${MOVES[s.move].name}. Drag the dot and arrow on the video to place it.`);
+                });
+                el.exp.addEventListener('click', () => this.exportVideo());
+                el.tl.addEventListener('pointerdown', (e) => this.tlPointerDown(e));
+                el.tl.addEventListener('pointermove', (e) => this.tlPointerMove(e));
+                el.tl.addEventListener('pointerup', () => this.tlPointerUp());
+                el.tl.addEventListener('pointercancel', () => this.tlPointerUp());
+
+                document.querySelectorAll('[data-shot-move]').forEach((b) => b.addEventListener('click', () => this.app.setMove(b.dataset.shotMove)));
+                document.querySelectorAll('[data-shot-theme]').forEach((b) => b.addEventListener('click', () => this.app.setTheme(b.dataset.shotTheme)));
+                const onRange = (id, fn) => $(id).addEventListener('input', (e) => {
+                    if (!this.sel) return;
+                    fn(this.sel, parseFloat(e.target.value));
+                    this.touched(this.sel);
+                });
+                onRange('shotCharge', (s, v) => { s.chargeStart = Math.max(0, s.fireAt - v); });
+                onRange('shotLength', (s, v) => { s.length = v; });
+                onRange('shotPower', (s, v) => { s.power = v; });
+                onRange('shotSize', (s, v) => { s.size = v; });
+                onRange('shotAngle', (s, v) => { s.angle = v; s.headOn = false; });
+                $('shotHeadOn').addEventListener('change', (e) => { if (this.sel) { this.sel.headOn = e.target.checked; this.touched(this.sel); } });
+                $('shotFollow').addEventListener('change', (e) => {
+                    const s = this.sel;
+                    if (!s) return;
+                    const t = clamp(this.time(), s.chargeStart, this.endOf(s));
+                    const here = this.originAt(s, t);
+                    s.follow = e.target.checked && !!this.track;
+                    // keep it where it is on screen when switching
+                    const a = s.follow ? this.anchorAt(s.move, t) : null;
+                    if (a) s.off = { x: here.x - a.x, y: here.y - a.y };
+                    else s.pin = { x: here.x, y: here.y };
+                    this.touched(s);
+                });
+                $('shotToPlayhead').addEventListener('click', () => {
+                    const s = this.sel;
+                    if (!s) return;
+                    const shift = this.time() - s.fireAt;
+                    s.fireAt += shift;
+                    s.chargeStart = Math.max(0, s.chargeStart + shift);
+                    this.touched(s);
+                });
+                $('shotPlayFrom').addEventListener('click', async () => {
+                    const s = this.sel;
+                    if (!s || this.scanning || this.exporting) return;
+                    await this.seekTo(Math.max(0, s.chargeStart - 0.5));
+                    this.video.play().catch(() => {});
+                });
+                $('shotDelete').addEventListener('click', () => { if (this.sel) this.remove(this.sel); });
+            }
+        }
+
         // ---------------------------------------------------------------- 6. the app
         const BTN_ACTIVE = 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25';
         const BTN_IDLE = 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700';
@@ -1597,8 +2723,19 @@
 
         class StudioApp {
             constructor() {
+                // Layers: the scene (video) and the energy are drawn apart, then composited
+                this.comp = Compositor.create(document.getElementById('vfxCanvas'));
                 this.canvas = document.getElementById('vfxCanvas');
-                this.ctx = this.canvas.getContext('2d');
+                this.outCtx = this.comp ? null : this.canvas.getContext('2d');
+                this.baseCanvas = document.createElement('canvas');
+                this.ctx = this.baseCanvas.getContext('2d');
+                this.fxCanvas = document.createElement('canvas');
+                this.fx = this.fxCanvas.getContext('2d');
+                this.uiCanvas = document.getElementById('uiCanvas');
+                this.ui = this.uiCanvas.getContext('2d');
+                this.cinematic = true;
+                this.baseScale = 1;
+                this.scanResult = null;
                 this.stageContainer = document.getElementById('stageContainer');
                 this.webcamVideo = document.getElementById('webcamVideo');
                 this.uploadedVideo = document.getElementById('uploadedVideo');
@@ -1609,7 +2746,10 @@
                 this.vfx = new VFXRenderer();
                 this.gesture = new GestureEngine();
                 this.reader = new HandReader();
-                this.vfx.onBoom = (power) => this.sound.boom(power);
+                this.vfx.onBoom = (power) => {
+                    if (this.mode === 'UPLOAD' && (this.editor.inPreroll || this.uploadedVideo.paused || this.editor.scanning)) return;
+                    this.sound.boom(power);
+                };
 
                 this.mode = 'DEMO';
                 this.themeKey = 'blue';
@@ -1642,6 +2782,7 @@
                 this.demo = { dragging: false, pointerId: null, anchor: { x: 0.5, y: 0.5 }, pointer: { x: 0.5, y: 0.5 } };
                 this.hud = { pct: -1, state: '', status: '', trigger: '' };
 
+                this.editor = new ClipEditor(this);
                 this.initCanvasResize();
                 this.bindEvents();
                 this.updateModeButtons();
@@ -1688,7 +2829,26 @@
                     steps.innerHTML = HOW_TO[move].map((s, i) => `<div>${i + 1}. ${s}</div>`).join('') +
                         '<div>3. No hands found? <strong class="text-white">Hold the button</strong> or the <strong class="text-white">Space bar</strong>.</div>';
                 }
+                if (this.mode === 'UPLOAD') {
+                    this.editor.applyMove(move);
+                    this.editor.updateButtons();
+                    return;
+                }
                 if (!quiet) this.showToast(`${MOVES[move].name}: ${HOW_TO[move][0].replace(/<[^>]+>/g, '')}`);
+            }
+
+            setTheme(key) {
+                if (!COLOR_THEMES[key]) return;
+                this.themeKey = key;
+                document.querySelectorAll('.theme-btn').forEach((b) => {
+                    const on = b.dataset.theme === key;
+                    b.classList.toggle('ring-2', on);
+                    b.classList.toggle('ring-white', on);
+                    b.classList.toggle('scale-105', on);
+                    b.classList.toggle('opacity-70', !on);
+                    b.setAttribute('aria-pressed', String(on));
+                });
+                if (this.mode === 'UPLOAD') this.editor.applyTheme(key);
             }
 
             initCanvasResize() {
@@ -1698,11 +2858,46 @@
                         return;
                     }
                     const rect = this.stageContainer.getBoundingClientRect();
-                    this.cssW = Math.max(320, Math.floor(rect.width));
-                    this.cssH = Math.max(240, Math.floor(rect.height));
-                    this.dpr = Math.min(this.scaleCap, window.devicePixelRatio || 1);
-                    this.canvas.width = Math.round((this.cssW * this.dpr) / 2) * 2;
-                    this.canvas.height = Math.round((this.cssH * this.dpr) / 2) * 2;
+                    const v = this.uploadedVideo;
+                    let W, H;
+                    if (this.mode === 'UPLOAD' && v.videoWidth && v.videoHeight) {
+                        // Editing: the canvas is the video's own shape at (up to 1080p) its own resolution,
+                        // so effects stay inside the picture and exports match the clip
+                        const a = v.videoWidth / v.videoHeight;
+                        // the stage hugs the video (no tall empty box on phones)
+                        const fitH = Math.round(Math.min(window.innerHeight * 0.52, 620, rect.width / a));
+                        if (this.stageContainer.style.height !== fitH + 'px') {
+                            this.stageContainer.style.height = fitH + 'px';
+                            this.stageContainer.style.minHeight = '0px';
+                        }
+                        let cw = Math.max(160, rect.width), ch = Math.max(90, fitH);
+                        if (a > cw / ch) ch = cw / a; else cw = ch * a;
+                        this.cssW = Math.floor(cw);
+                        this.cssH = Math.floor(ch);
+                        const cap = Math.min(1920, v.videoWidth, Math.max(1280, this.cssW * Math.max(1, this.scaleCap))); // exports stay at least 720p
+                        W = Math.max(2, Math.round(cap / 2) * 2);
+                        H = Math.max(2, Math.round(W / a / 2) * 2);
+                        this.dpr = W / this.cssW;
+                        for (const c of [this.canvas, this.uiCanvas]) {
+                            c.style.width = this.cssW + 'px';
+                            c.style.height = this.cssH + 'px';
+                        }
+                        this.uiCanvas.style.left = this.uiCanvas.style.top = '50%';
+                        this.uiCanvas.style.transform = 'translate(-50%, -50%)';
+                    } else {
+                        for (const c of [this.canvas, this.uiCanvas]) c.style.width = c.style.height = '';
+                        this.stageContainer.style.height = this.stageContainer.style.minHeight = '';
+                        this.uiCanvas.style.left = this.uiCanvas.style.top = this.uiCanvas.style.transform = '';
+                        this.cssW = Math.max(320, Math.floor(rect.width));
+                        this.cssH = Math.max(240, Math.floor(rect.height));
+                        this.dpr = Math.min(this.scaleCap, window.devicePixelRatio || 1);
+                        W = Math.round((this.cssW * this.dpr) / 2) * 2;
+                        H = Math.round((this.cssH * this.dpr) / 2) * 2;
+                    }
+                    for (const c of [this.canvas, this.baseCanvas, this.fxCanvas, this.uiCanvas]) {
+                        if (c.width !== W) c.width = W;
+                        if (c.height !== H) c.height = H;
+                    }
                 };
                 this.resize = resize;
                 resize();
@@ -1721,6 +2916,11 @@
                         const hands = new window.Hands({ locateFile: (file) => MEDIAPIPE_BASE + file });
                         hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.55, minTrackingConfidence: 0.5 });
                         hands.onResults((results) => {
+                            if (this.editor.scanning) {
+                                this.scanResult = results;
+                                this.isProcessingAI = false;
+                                return;
+                            }
                             this.latestLandmarks = results.multiHandLandmarks || [];
                             this.latestWorld = results.multiHandWorldLandmarks || null;
                             this.landmarkSeq++;
@@ -1787,8 +2987,14 @@
             }
 
             stopVideoPlayback() {
+                if (this.editor.exporting) this.editor.finishExport(true);
+                this.editor.stopScan = true;
                 this.uploadedVideo.pause();
-                document.getElementById('videoPlaybackControls').classList.add('hidden');
+                document.getElementById('editPanel').classList.add('hidden');
+                this.stageContainer.classList.remove('edit-stage');
+                document.getElementById('howToCard').classList.remove('md:hidden');
+                document.getElementById('recordBtnLabel').textContent = 'Record VFX';
+                if (this.resize) requestAnimationFrame(() => this.resize());
             }
 
             async handleVideoUpload(file) {
@@ -1802,27 +3008,46 @@
                 this.dismissWelcomeOverlay();
                 this.stopWebcamStream();
                 if (this.uploadedVideoUrl) URL.revokeObjectURL(this.uploadedVideoUrl);
+                this.editor.reset();
                 this.uploadedVideoUrl = URL.createObjectURL(file);
-                this.uploadedVideo.src = this.uploadedVideoUrl;
-                this.uploadedVideo.loop = true;
-                this.uploadedVideo.muted = false;
-                this.uploadedVideo.load();
-                try {
-                    await this.uploadedVideo.play();
-                } catch (err) {
-                    this.uploadedVideo.muted = true;
-                    try {
-                        await this.uploadedVideo.play();
-                    } catch (err2) {
-                        this.showToast("This browser can't play that video. Try MP4 (H.264) or WebM.");
-                        return;
-                    }
+                const v = this.uploadedVideo;
+                v.src = this.uploadedVideoUrl;
+                v.loop = true;
+                v.muted = false;
+                v.load();
+                const ready = await new Promise((resolve) => {
+                    const ok = () => { cleanup(); resolve(true); };
+                    const bad = () => { cleanup(); resolve(false); };
+                    const cleanup = () => { v.removeEventListener('loadeddata', ok); v.removeEventListener('error', bad); clearTimeout(timer); };
+                    const timer = setTimeout(() => { cleanup(); resolve(v.readyState >= 2); }, 15000);
+                    v.addEventListener('loadeddata', ok);
+                    v.addEventListener('error', bad);
+                });
+                if (!ready || !v.videoWidth) {
+                    this.showToast("This browser can't play that video. Try MP4 (H.264) or WebM.");
+                    return;
                 }
+                v.pause();
                 this.switchMode('UPLOAD');
-                document.getElementById('videoPlaybackControls').classList.remove('hidden');
+                document.getElementById('editPanel').classList.remove('hidden');
+                this.stageContainer.classList.add('edit-stage');
+                document.getElementById('howToCard').classList.add('md:hidden');
+                document.getElementById('recordBtnLabel').textContent = 'Export video';
+                this.editor.updateButtons();
+                this.editor.syncInspector();
+                this.resize();
                 const shortName = file.name.length > 40 ? file.name.slice(0, 37) + '…' : file.name;
-                this.showToast(`Loaded "${shortName}". Looking for hands…`);
-                this.ensureHandTracking();
+                this.showToast(`Loaded "${shortName}". Scanning it for hands…`);
+                this.setTracker('loading', 'Editing your clip');
+                const ok = await this.ensureHandTracking();
+                while (this.editor.scanning) await new Promise((r) => setTimeout(r, 50)); // an earlier clip's scan winding down
+                if (this.mode !== 'UPLOAD') return;
+                if (ok) {
+                    this.setTracker('ready', 'Editing your clip');
+                    this.editor.scan();
+                } else {
+                    this.editor.setStatus("Hand tracking couldn't load, so add shots by hand: + Add shot, or hold the button while the clip plays.");
+                }
             }
 
             startDemoMode() {
@@ -1836,6 +3061,7 @@
             }
 
             switchMode(mode) {
+                if (mode !== 'UPLOAD' && this.mode === 'UPLOAD') this.stopVideoPlayback();
                 this.mode = mode;
                 this.latestLandmarks = [];
                 this.latestWorld = null;
@@ -1875,11 +3101,11 @@
                 else this.startRecording();
             }
 
-            startRecording() {
+            startRecording(name) {
                 const mime = this.pickRecorderFormat();
                 if (mime === null || !this.canvas.captureStream) {
                     this.showToast("Recording isn't supported in this browser. Try a recent Chrome, Edge, Firefox or Safari.");
-                    return;
+                    return false;
                 }
                 try {
                     this.sound.init();
@@ -1905,7 +3131,7 @@
                         const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
                         const a = document.createElement('a');
                         a.href = url;
-                        a.download = `ki-blast-vfx-${stamp}.${ext}`;
+                        a.download = `${name || 'ki-blast-vfx'}-${stamp}.${ext}`;
                         document.body.appendChild(a);
                         a.click();
                         a.remove();
@@ -1922,12 +3148,15 @@
                     document.getElementById('recordingBadge').classList.remove('hidden');
                     document.getElementById('recordBtnLabel').textContent = 'Stop & Save';
                     document.getElementById('recordBtnDot').classList.add('animate-ping');
-                    this.showToast(this.sound.enabled || this.mode === 'UPLOAD'
-                        ? 'Recording… press Stop & Save when done.'
+                    this.showToast(this.mode === 'UPLOAD'
+                        ? (this.sound.enabled ? 'Exporting… it plays through once.' : "Exporting… (sound effects are off, so it's your clip's own sound only; tap the speaker to add them)")
+                        : this.sound.enabled ? 'Recording… press Stop & Save when done.'
                         : 'Recording… (sound effects are off; tap the speaker to include them)');
+                    return true;
                 } catch (err) {
                     console.error(err);
                     this.showToast("Couldn't start recording: " + (err && err.message ? err.message : 'unknown error'));
+                    return false;
                 }
             }
 
@@ -1936,14 +3165,19 @@
                     this.isRecording = false;
                     if (this.mediaRecorder.state !== 'inactive') this.mediaRecorder.stop();
                     document.getElementById('recordingBadge').classList.add('hidden');
-                    document.getElementById('recordBtnLabel').textContent = 'Record VFX';
+                    document.getElementById('recordBtnLabel').textContent = this.mode === 'UPLOAD' ? 'Export video' : 'Record VFX';
                     document.getElementById('recordBtnDot').classList.remove('animate-ping');
                 }
             }
 
             startHold(source) {
                 this.sound.init();
+                const already = this.held.button || this.held.key || this.held.pointer;
                 this.held[source] = true;
+                if (this.mode === 'UPLOAD') {
+                    if (!already) this.editor.holdStart();
+                    return;
+                }
                 this.gesture.manualCharging = true;
             }
 
@@ -1951,6 +3185,10 @@
                 if (!this.held[source]) return;
                 this.held[source] = false;
                 if (this.held.button || this.held.key || this.held.pointer) return;
+                if (this.mode === 'UPLOAD') {
+                    this.editor.holdEnd(fire);
+                    return;
+                }
                 if (fire) this.gesture.releaseManual();
                 else this.gesture.cancelManual();
             }
@@ -2010,21 +3248,15 @@
                 });
 
                 document.querySelectorAll('.theme-btn').forEach((btn) => {
-                    btn.addEventListener('click', () => {
-                        this.themeKey = btn.dataset.theme;
-                        document.querySelectorAll('.theme-btn').forEach((b) => {
-                            b.classList.remove('ring-2', 'ring-white', 'scale-105');
-                            b.classList.add('opacity-70');
-                            b.setAttribute('aria-pressed', 'false');
-                        });
-                        btn.classList.add('ring-2', 'ring-white', 'scale-105');
-                        btn.classList.remove('opacity-70');
-                        btn.setAttribute('aria-pressed', 'true');
-                    });
+                    btn.addEventListener('click', () => this.setTheme(btn.dataset.theme));
                 });
 
                 document.getElementById('showSkeletonCheck').addEventListener('change', (e) => {
                     this.showMesh = e.target.checked;
+                });
+                document.getElementById('cinematicCheck').addEventListener('change', (e) => {
+                    this.cinematic = e.target.checked;
+                    if (this.comp) this.comp.cinematic = this.cinematic;
                 });
                 document.getElementById('sensitivitySlider').addEventListener('input', (e) => {
                     this.gesture.sensitivity = parseFloat(e.target.value) || 1;
@@ -2054,6 +3286,19 @@
                         this.setMove(['wave', 'finger', 'blast'][Number(e.key) - 1]);
                         return;
                     }
+                    if (this.mode === 'UPLOAD' && !typing && !(t && t.tagName === 'INPUT')) {
+                        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                            e.preventDefault();
+                            this.editor.stepFrames(e.key === 'ArrowLeft' ? -1 : 1);
+                            return;
+                        }
+                        if ((e.key === 'Delete' || e.key === 'Backspace') && this.editor.sel && !isOtherControl(t)) {
+                            e.preventDefault();
+                            this.editor.remove(this.editor.sel);
+                            return;
+                        }
+                        if (e.key === 'Escape') { this.editor.select(null); return; }
+                    }
                     if (e.code !== 'Space' || isOtherControl(t)) return;
                     e.preventDefault();
                     if (e.repeat || this.held.key) return;
@@ -2071,6 +3316,25 @@
                     this.demo.dragging = false;
                 });
 
+                const cssPt = (e) => {
+                    const r = this.canvas.getBoundingClientRect();
+                    return { x: e.clientX - r.left, y: e.clientY - r.top };
+                };
+                const toCanvas = (p) => ({ x: this.drawRect.x + p.x * this.drawRect.w, y: this.drawRect.y + p.y * this.drawRect.h });
+                const fromCanvas = (p) => ({ x: (p.x - this.drawRect.x) / Math.max(1, this.drawRect.w), y: (p.y - this.drawRect.y) / Math.max(1, this.drawRect.h) });
+                this.canvas.addEventListener('pointerdown', (e) => {
+                    if (this.mode !== 'UPLOAD' || e.button > 0) return;
+                    if (this.editor.stagePointerDown(e, cssPt(e), toCanvas, fromCanvas)) {
+                        e.preventDefault();
+                        try { this.canvas.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+                    }
+                });
+                this.canvas.addEventListener('pointermove', (e) => {
+                    if (this.mode === 'UPLOAD' && this.editor.drag) this.editor.stagePointerMove(cssPt(e), toCanvas, fromCanvas);
+                });
+                const stageUp = () => { if (this.mode === 'UPLOAD') this.editor.stagePointerUp(); };
+                this.canvas.addEventListener('pointerup', stageUp);
+                this.canvas.addEventListener('pointercancel', stageUp);
                 this.canvas.addEventListener('pointerdown', (e) => {
                     if (this.mode !== 'DEMO' || e.button > 0) return;
                     e.preventDefault();
@@ -2100,33 +3364,10 @@
                 this.canvas.addEventListener('pointerup', endDrag(true));
                 this.canvas.addEventListener('pointercancel', endDrag(false));
 
-                const playPauseBtn = document.getElementById('playPauseVideoBtn');
-                const playIcon = document.getElementById('playPauseIcon');
-                const seekSlider = document.getElementById('videoSeekSlider');
-                const timeLabel = document.getElementById('videoTimeLabel');
-                playPauseBtn.addEventListener('click', () => {
-                    if (this.uploadedVideo.paused) this.uploadedVideo.play().catch(() => {});
-                    else this.uploadedVideo.pause();
+                document.getElementById('recordExportBtn').addEventListener('click', () => {
+                    if (this.mode === 'UPLOAD') this.editor.exportVideo();
+                    else this.toggleRecording();
                 });
-                const syncPlayIcon = () => {
-                    const paused = this.uploadedVideo.paused;
-                    playIcon.setAttribute('d', paused ? PLAY_PATH : PAUSE_PATH);
-                    playPauseBtn.setAttribute('aria-label', paused ? 'Play video' : 'Pause video');
-                };
-                this.uploadedVideo.addEventListener('play', syncPlayIcon);
-                this.uploadedVideo.addEventListener('pause', syncPlayIcon);
-                this.uploadedVideo.addEventListener('timeupdate', () => {
-                    if (!this.uploadedVideo.duration) return;
-                    seekSlider.value = (this.uploadedVideo.currentTime / this.uploadedVideo.duration) * 100;
-                    const secs = Math.floor(this.uploadedVideo.currentTime);
-                    timeLabel.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-                });
-                seekSlider.addEventListener('input', () => {
-                    if (!this.uploadedVideo.duration) return;
-                    this.uploadedVideo.currentTime = (parseFloat(seekSlider.value) / 100) * this.uploadedVideo.duration;
-                });
-
-                document.getElementById('recordExportBtn').addEventListener('click', () => this.toggleRecording());
                 window.addEventListener('pagehide', () => {
                     this.stopWebcamStream();
                     if (this.isRecording) this.stopRecording();
@@ -2221,32 +3462,95 @@
                 return Math.max(0, e) * (0.94 + 0.06 * noise(t * 30));
             }
 
-            onFire(ox, oy, theme, w, h) {
-                const g = this.gesture;
+            // The moment a move fires: sound, flash, shake, sparks. shot = { move, o, dir, power, theme }
+            onFire(shot, w, h, quiet) {
                 const vfx = this.vfx;
-                const dir = g.screenDir();
-                if (g.move === 'wave') {
-                    this.sound.beam(MOVES.wave.duration);
+                const { move, o, dir, theme } = shot;
+                const ox = o.x, oy = o.y;
+                if (move === 'wave') {
+                    if (!quiet) this.sound.beam(MOVES.wave.duration);
                     vfx.flash(dir ? 0.4 : 0.3, theme.spark);
                     vfx.kick(14);
                     vfx.addShockwave(ox, oy, Math.max(w, h) * 0.6, theme);
                     vfx.spawnSparks(ox, oy, dir ? dir.x : 1, dir ? dir.y : 0, dir ? 1.4 : Math.PI * 2, 40, 300, 1200, theme, 1.8);
-                } else if (g.move === 'finger') {
-                    this.sound.zap(MOVES.finger.duration);
+                } else if (move === 'finger') {
+                    if (!quiet) this.sound.zap(MOVES.finger.duration);
                     vfx.flash(0.2, theme.spark);
                     vfx.kick(4);
                     vfx.addShockwave(ox, oy, 90 * vfx.sizeScale, theme);
                 } else {
-                    this.sound.whoosh(g.power);
-                    vfx.spawnBlast(ox, oy, dir, g.power, theme);
+                    if (!quiet) this.sound.whoosh(shot.power);
+                    vfx.spawnBlast(ox, oy, dir, shot.power, theme);
                     vfx.kick(5);
                     vfx.flash(0.12, theme.spark);
                 }
             }
 
+            // Draws one move in its current state. s = { move, state, level, o, dir, fireTime, p, theme, hands }
+            // Energy goes on the fx layer; darkening goes on the scene (base) layer.
+            drawMove(fx, base, s, w, h, t, dt, toCanvas, drawRect) {
+                const vfx = this.vfx;
+                const ss = vfx.sizeScale;
+                const theme = s.theme;
+                const o = s.o;
+                // with the GPU compositor the energy lights the scene itself, so the flat haze is lighter
+                const haze = this.comp && this.cinematic ? 0.45 : 1;
+                if (s.state === 'CHARGING') {
+                    const lvl = s.level;
+                    vfx.darken(base, o.x, o.y, w, h, (s.move === 'finger' ? 0.3 : 0.45) * lvl);
+                    vfx.sceneLight(fx, o.x, o.y, w, h, theme, 0.7 * lvl * haze);
+                    if (s.hands) vfx.drawHandAura(fx, s.hands, toCanvas, drawRect.h, theme, lvl);
+                    if (s.move === 'wave') {
+                        const R = (14 + lvl * 52) * ss;
+                        vfx.spawnChargeStreaks(o.x, o.y, lvl, R, theme, dt, 150);
+                        vfx.drawEnergySphere(fx, o.x, o.y, lvl, ss, theme, t);
+                        vfx.kick(2.2 * lvl);
+                    } else if (s.move === 'finger') {
+                        vfx.spawnChargeStreaks(o.x, o.y, lvl, 10 * ss, theme, dt, 60);
+                        vfx.drawFingerCharge(fx, o.x, o.y, lvl, theme, t);
+                    } else {
+                        vfx.spawnChargeStreaks(o.x, o.y, lvl, 16 * ss, theme, dt, 80);
+                        vfx.drawBall(fx, o.x, o.y, (8 + lvl * 24) * ss, theme, t, 1);
+                    }
+                } else if (s.state === 'FIRING') {
+                    const env = this.beamEnvelope(s.p, t);
+                    const dir = s.dir;
+                    const maxLen = Math.hypot(w, h) * 1.3;
+                    if (s.move === 'wave') {
+                        vfx.sceneLight(fx, o.x, o.y, w, h, theme, env * haze);
+                        if (s.hands) vfx.drawHandAura(fx, s.hands, toCanvas, drawRect.h, theme, env);
+                        if (dir) {
+                            const W = clamp(Math.min(w, h) * 0.07, 26, 80) * env * (ss / this.baseScale);
+                            vfx.drawBeam(fx, o.x, o.y, dir, Math.min(maxLen, s.fireTime * 4200 * ss), W, theme, t, 'wave', maxLen);
+                            if (Math.random() < dt * 30) vfx.spawnSparks(o.x, o.y, dir.x, dir.y, 0.9, 2, 500, 1400, theme, 2.2);
+                        } else {
+                            vfx.drawHeadOn(fx, o.x, o.y, Math.max(w, h) * 0.3 * Math.min(1, s.fireTime / 0.22) * env * (ss / this.baseScale), theme, t, env, w);
+                        }
+                        vfx.drawEnergySphere(fx, o.x, o.y, env, ss * 1.2, theme, t);
+                        vfx.drawFlare(fx, o.x, o.y, env, w, theme);
+                        vfx.kick(6 * env);
+                    } else if (s.move === 'finger') {
+                        vfx.sceneLight(fx, o.x, o.y, w, h, theme, 0.5 * env * haze);
+                        if (dir) {
+                            const W = clamp(Math.min(w, h) * 0.009, 3, 8) * env * (ss / this.baseScale);
+                            vfx.drawBeam(fx, o.x, o.y, dir, Math.min(maxLen, s.fireTime * 12000 * ss), W, theme, t, 'finger', maxLen);
+                            vfx.drawFingerCharge(fx, o.x, o.y, env, theme, t);
+                        } else {
+                            vfx.drawPierce(fx, o.x, o.y, 7 * ss, theme, t, env);
+                        }
+                        vfx.drawFlare(fx, o.x, o.y, env * 0.7, w * 0.6, theme);
+                    } else {
+                        fx.save();
+                        fx.globalCompositeOperation = 'lighter';
+                        vfx.glow(fx, o.x, o.y, 50 * ss * (1 - s.p), theme.inner, 0.6 * (1 - s.p));
+                        fx.restore();
+                    }
+                }
+            }
+
             watchPerformance(rawDt, now) {
                 if (rawDt <= 0 || rawDt > 0.25 || document.hidden) return;
-                if (now - this.perf.startedAt < 2500 || this.isRecording) return;
+                if (now - this.perf.startedAt < 2500 || this.isRecording || (this.editor && this.editor.scanning)) return;
                 const perf = this.perf;
                 perf.frames++;
                 perf.time += rawDt;
@@ -2258,6 +3562,83 @@
                     this.scaleCap = Math.max(1, this.dpr - 0.5);
                     this.resize();
                 }
+            }
+
+            // Put the scene and the energy together on the visible canvas
+            composite(time) {
+                if (this.comp) {
+                    this.comp.render(this.baseCanvas, this.fxCanvas, time);
+                    return;
+                }
+                const o = this.outCtx;
+                if (!this.fallbackBloom) {
+                    const mk = () => { const c = document.createElement('canvas'); c.width = c.height = 2; return c; };
+                    this.fallbackBloom = [mk(), mk(), mk()];
+                }
+                const [b, m, l] = this.fallbackBloom;
+                Compositor.downsample(this.fxCanvas, b, b.getContext('2d'), m, m.getContext('2d'), l, l.getContext('2d'));
+                o.setTransform(1, 0, 0, 1, 0, 0);
+                o.globalCompositeOperation = 'source-over';
+                o.globalAlpha = 1;
+                o.drawImage(this.baseCanvas, 0, 0);
+                o.globalCompositeOperation = 'lighter';
+                o.drawImage(this.fxCanvas, 0, 0);
+                if (this.cinematic) {
+                    o.globalAlpha = 0.6;
+                    o.drawImage(b, 0, 0, this.canvas.width, this.canvas.height);
+                    o.globalAlpha = 0.5;
+                    o.drawImage(l, 0, 0, this.canvas.width, this.canvas.height);
+                }
+                o.globalAlpha = 1;
+                o.globalCompositeOperation = 'source-over';
+            }
+
+            // Live camera and mouse/touch: the gesture engine decides what happens
+            renderLive(fx, base, ui, activeVideo, isMirrored, aspect, w, h, t, dt, k, now, toCanvas, drawRect) {
+                const g = this.gesture;
+                const vfx = this.vfx;
+                const theme = COLOR_THEMES[this.themeKey];
+                if (activeVideo) this.processVisionFrame(activeVideo);
+                // New hand-tracking result? Read it once (results arrive slower than frames).
+                if (this.landmarkSeq !== this.readSeq) {
+                    this.readSeq = this.landmarkSeq;
+                    this.handData = activeVideo
+                        ? this.reader.read(this.latestLandmarks, this.latestWorld, isMirrored, aspect, now / 1000)
+                        : null;
+                }
+                if (!activeVideo) this.handData = null;
+                if (this.mode === 'DEMO' && this.demo.dragging) g.setAim(this.demoAim());
+
+                const status = g.update(this.handData, k, dt);
+                status.move = g.move;
+                const o = toCanvas(g.origin);
+                const dir = g.screenDir();
+                if (status.justFired) this.onFire({ move: g.move, o, dir, power: g.power, theme }, w, h, false);
+
+                if (this.showMesh && activeVideo && this.latestLandmarks.length > 0) {
+                    vfx.drawHandMesh(ui, this.latestLandmarks, (pt) => ({
+                        x: drawRect.x + (isMirrored ? 1 - pt.x : pt.x) * drawRect.w,
+                        y: drawRect.y + pt.y * drawRect.h
+                    }), theme);
+                }
+                const s = {
+                    move: g.move, state: status.state, level: status.chargeLevel, o, dir,
+                    fireTime: g.fireTime, p: g.fireProgress, theme, hands: this.handData && this.handData.hands
+                };
+                if (status.state === 'CHARGING') {
+                    this.drawMove(fx, base, s, w, h, t, dt, toCanvas, drawRect);
+                    this.sound.updateCharge(status.chargeLevel, g.move);
+                    if (this.mode === 'DEMO' && this.demo.dragging) this.drawAimGuide(ui, o.x, o.y, theme);
+                } else if (status.state === 'FIRING') {
+                    this.drawMove(fx, base, s, w, h, t, dt, toCanvas, drawRect);
+                } else if (this.sound.isChargingSoundActive || this.sound.isFiringSoundActive) {
+                    this.sound.silenceAll();
+                }
+                vfx.updateBlasts(fx, dt, t, w, h);
+                vfx.updateParticles(fx, dt);
+                vfx.drawFlash(fx, w, h);
+                vfx.decay(dt);
+                return status;
             }
 
             startRenderLoop() {
@@ -2273,13 +3654,16 @@
                     const w = this.cssW;
                     const h = this.cssH;
                     const theme = COLOR_THEMES[this.themeKey];
-                    const ctx = this.ctx;
+                    const base = this.ctx;
+                    const fx = this.fx;
+                    const ui = this.ui;
                     const vfx = this.vfx;
-                    const g = this.gesture;
-                    vfx.sizeScale = clamp(Math.min(w, h) / 600, 0.7, 1.6);
-                    const ss = vfx.sizeScale;
-                    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-                    ctx.clearRect(0, 0, w, h);
+                    this.baseScale = clamp(Math.min(w, h) / 600, 0.7, 1.6);
+                    vfx.sizeScale = this.baseScale;
+                    for (const c of [base, fx, ui]) {
+                        c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+                        c.clearRect(0, 0, w, h);
+                    }
 
                     let activeVideo = null;
                     let isMirrored = false;
@@ -2293,12 +3677,7 @@
                     const drawRect = this.drawRect;
                     drawRect.x = 0; drawRect.y = 0; drawRect.w = w; drawRect.h = h;
                     let aspect = 16 / 9;
-
-                    ctx.save();
-                    const shake = vfx.shakeOffset(t);
-                    ctx.translate(shake.x, shake.y);
                     if (activeVideo) {
-                        this.processVisionFrame(activeVideo);
                         aspect = activeVideo.videoWidth / Math.max(1, activeVideo.videoHeight);
                         if (aspect > w / Math.max(1, h)) {
                             drawRect.h = w / aspect;
@@ -2307,108 +3686,51 @@
                             drawRect.w = h * aspect;
                             drawRect.x = (w - drawRect.w) / 2;
                         }
-                        ctx.fillStyle = '#020617';
-                        ctx.fillRect(-30, -30, w + 60, h + 60);
-                        ctx.save();
-                        if (isMirrored) {
-                            ctx.translate(drawRect.x + drawRect.w, drawRect.y);
-                            ctx.scale(-1, 1);
-                            ctx.drawImage(activeVideo, 0, 0, drawRect.w, drawRect.h);
-                        } else {
-                            ctx.drawImage(activeVideo, drawRect.x, drawRect.y, drawRect.w, drawRect.h);
-                        }
-                        ctx.restore();
-                    } else {
-                        this.renderDemoBackdrop(ctx, w, h, theme);
                     }
-
-                    // New hand-tracking result? Read it once (results arrive slower than frames).
-                    if (this.landmarkSeq !== this.readSeq) {
-                        this.readSeq = this.landmarkSeq;
-                        this.handData = activeVideo
-                            ? this.reader.read(this.latestLandmarks, this.latestWorld, isMirrored, aspect, now / 1000)
-                            : null;
-                    }
-                    if (!activeVideo) this.handData = null;
-
-                    if (this.mode === 'DEMO' && this.demo.dragging) g.setAim(this.demoAim());
-
-                    const status = g.update(this.handData, k, dt);
                     const toCanvas = (p) => ({ x: drawRect.x + p.x * drawRect.w, y: drawRect.y + p.y * drawRect.h });
-                    const o = toCanvas(g.origin);
 
-                    if (status.justFired) this.onFire(o.x, o.y, theme, w, h);
-
-                    if (this.showMesh && activeVideo && this.latestLandmarks.length > 0) {
-                        this.vfx.drawHandMesh(ctx, this.latestLandmarks, (pt) => ({
-                            x: drawRect.x + (isMirrored ? 1 - pt.x : pt.x) * drawRect.w,
-                            y: drawRect.y + pt.y * drawRect.h
-                        }), theme);
+                    const shake = vfx.shakeOffset(t);
+                    base.save();
+                    fx.save();
+                    base.translate(shake.x, shake.y);
+                    fx.translate(shake.x, shake.y);
+                    if (activeVideo) {
+                        base.fillStyle = '#020617';
+                        base.fillRect(-30, -30, w + 60, h + 60);
+                        base.save();
+                        if (isMirrored) {
+                            base.translate(drawRect.x + drawRect.w, drawRect.y);
+                            base.scale(-1, 1);
+                            base.drawImage(activeVideo, 0, 0, drawRect.w, drawRect.h);
+                        } else {
+                            base.drawImage(activeVideo, drawRect.x, drawRect.y, drawRect.w, drawRect.h);
+                        }
+                        base.restore();
+                    } else {
+                        this.renderDemoBackdrop(base, w, h, theme);
                     }
 
-                    if (status.state === 'CHARGING') {
-                        const lvl = status.chargeLevel;
-                        vfx.darken(ctx, o.x, o.y, w, h, (g.move === 'finger' ? 0.3 : 0.45) * lvl);
-                        vfx.sceneLight(ctx, o.x, o.y, w, h, theme, 0.7 * lvl);
-                        if (this.handData) vfx.drawHandAura(ctx, this.handData.hands, toCanvas, drawRect.h, theme, lvl);
-                        if (g.move === 'wave') {
-                            const R = (14 + lvl * 52) * ss;
-                            vfx.spawnChargeStreaks(o.x, o.y, lvl, R, theme, dt, 150);
-                            vfx.drawEnergySphere(ctx, o.x, o.y, lvl, ss, theme, t);
-                            vfx.kick(2.2 * lvl);
-                        } else if (g.move === 'finger') {
-                            vfx.spawnChargeStreaks(o.x, o.y, lvl, 10 * ss, theme, dt, 60);
-                            vfx.drawFingerCharge(ctx, o.x, o.y, lvl, theme, t);
-                        } else {
-                            vfx.spawnChargeStreaks(o.x, o.y, lvl, 16 * ss, theme, dt, 80);
-                            vfx.drawBall(ctx, o.x, o.y, (8 + lvl * 24) * ss, theme, t, 1);
-                        }
-                        this.sound.updateCharge(lvl, g.move);
-                        if (this.mode === 'DEMO' && this.demo.dragging) this.drawAimGuide(ctx, o.x, o.y, theme);
-                    } else if (status.state === 'FIRING') {
-                        const p = g.fireProgress;
-                        const env = this.beamEnvelope(p, t);
-                        const dir = g.screenDir();
-                        const maxLen = Math.hypot(w, h) * 1.3;
-                        if (g.move === 'wave') {
-                            vfx.sceneLight(ctx, o.x, o.y, w, h, theme, env);
-                            if (this.handData) vfx.drawHandAura(ctx, this.handData.hands, toCanvas, drawRect.h, theme, env);
-                            if (dir) {
-                                const W = clamp(Math.min(w, h) * 0.07, 26, 80) * env;
-                                vfx.drawBeam(ctx, o.x, o.y, dir, Math.min(maxLen, g.fireTime * 4200 * ss), W, theme, t, 'wave', maxLen);
-                                if (Math.random() < dt * 30) vfx.spawnSparks(o.x, o.y, dir.x, dir.y, 0.9, 2, 500, 1400, theme, 2.2);
-                            } else {
-                                vfx.drawHeadOn(ctx, o.x, o.y, Math.max(w, h) * 0.36 * Math.min(1, g.fireTime / 0.22) * env, theme, t, env, w);
-                            }
-                            vfx.drawEnergySphere(ctx, o.x, o.y, env, ss * 1.2, theme, t);
-                            vfx.drawFlare(ctx, o.x, o.y, env, w, theme);
-                            vfx.kick(6 * env);
-                        } else if (g.move === 'finger') {
-                            vfx.sceneLight(ctx, o.x, o.y, w, h, theme, 0.5 * env);
-                            if (dir) {
-                                const W = clamp(Math.min(w, h) * 0.009, 3, 8) * env;
-                                vfx.drawBeam(ctx, o.x, o.y, dir, Math.min(maxLen, g.fireTime * 12000 * ss), W, theme, t, 'finger', maxLen);
-                                vfx.drawFingerCharge(ctx, o.x, o.y, env, theme, t);
-                            } else {
-                                vfx.drawPierce(ctx, o.x, o.y, 7 * ss, theme, t, env);
-                            }
-                            vfx.drawFlare(ctx, o.x, o.y, env * 0.7, w * 0.6, theme);
-                        } else {
-                            ctx.save();
-                            ctx.globalCompositeOperation = 'lighter';
-                            vfx.glow(ctx, o.x, o.y, 50 * ss * (1 - p), theme.inner, 0.6 * (1 - p));
-                            ctx.restore();
-                        }
-                    } else if (this.sound.isChargingSoundActive || this.sound.isFiringSoundActive) {
-                        this.sound.silenceAll();
+                    let status;
+                    if (this.mode === 'UPLOAD') {
+                        status = activeVideo
+                            ? this.editor.render(fx, base, w, h, toCanvas, drawRect)
+                            : { state: 'IDLE', chargeLevel: 0, justFired: false, move: this.gesture.move };
+                    } else {
+                        status = this.renderLive(fx, base, ui, activeVideo, isMirrored, aspect, w, h, t, dt, k, now, toCanvas, drawRect);
                     }
+                    base.restore();
+                    fx.restore();
+                    this.composite(now / 1000);
 
-                    vfx.updateBlasts(ctx, dt, t, w, h);
-                    vfx.updateParticles(ctx, dt);
-                    vfx.drawFlash(ctx, w, h);
-                    vfx.decay(dt);
-                    ctx.restore();
-
+                    if (this.mode === 'UPLOAD') {
+                        if (this.showMesh && activeVideo && this.editor.track) {
+                            const tr = this.editor.track;
+                            const f = tr.frames[clamp(Math.round(this.editor.time() / tr.step), 0, tr.frames.length - 1)];
+                            if (f) vfx.drawHandMesh(ui, f.lms, (pt) => toCanvas(pt), theme);
+                        }
+                        this.editor.drawHandles(ui, toCanvas);
+                        this.editor.refreshUI();
+                    }
                     this.updateHUD(status);
                     requestAnimationFrame(loop);
                 };
@@ -2424,7 +3746,7 @@
                     document.getElementById('kiBarFill').style.width = `${pct}%`;
                 }
 
-                if (this.aiReady && (this.mode === 'WEBCAM' || this.mode === 'UPLOAD')) {
+                if (this.aiReady && this.mode === 'WEBCAM') {
                     const d = this.handData;
                     let text = 'Looking for hands… (or Hold to Charge)';
                     if (d) {
@@ -2435,9 +3757,10 @@
                     if (text !== this.hud.status) this.setTracker('ready', text);
                 }
 
-                const cfg = MOVES[g.move];
+                const move = status.move || g.move;
+                const cfg = MOVES[move];
                 const full = status.state === 'CHARGING' && g.manualCharging && pct >= 100;
-                const stateKey = g.move + status.state + (full ? '+full' : '');
+                const stateKey = move + status.state + (full ? '+full' : '');
                 if (stateKey !== this.hud.state) {
                     this.hud.state = stateKey;
                     const label = document.getElementById('poseStateLabel');
@@ -2456,7 +3779,9 @@
                     }
                 }
 
-                const trig = status.state === 'FIRING' ? 'FIRING!' : (g.manualCharging ? 'CHARGING…' : (g.move === 'blast' ? 'HOLD TO THROW' : 'HOLD TO CHARGE'));
+                const trig = this.mode === 'UPLOAD'
+                    ? (this.editor.live ? 'LET GO TO FIRE' : 'HOLD TO ADD SHOT')
+                    : status.state === 'FIRING' ? 'FIRING!' : (g.manualCharging ? 'CHARGING…' : (g.move === 'blast' ? 'HOLD TO THROW' : 'HOLD TO CHARGE'));
                 if (trig !== this.hud.trigger) {
                     this.hud.trigger = trig;
                     this.triggerBtn.textContent = trig;

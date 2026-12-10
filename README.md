@@ -97,6 +97,14 @@ page) loads from the jsDelivr CDN only when someone picks Live Camera or
 Upload Video. Without it, the hold-to-charge button and the Space bar still
 fire the beam.
 
+An uploaded video opens Ki Blast's clip editor: the clip is scanned frame by
+frame, each move becomes a shot on a timeline you can retime, re-aim, move,
+recolour or delete, and Export video plays it through once and saves it at the
+clip's own size. The "Real light" look is a WebGL pass (the energy lights the
+scene, blooms, and shimmers the air); browsers without WebGL get the plain look.
+Tests: `tests/ki-edit-check.py` (fake hand tracker, needs a clip of 3s+ with sound
+in TEST_VIDEO), plus the Ki parts of `tests/tools-check.py` and `tests/gesture-check.py`.
+
 ## Zakk M.G.'s Sewer Babies: the series bible
 
 `site/sewer-babies.html` is the bible from your upload (*Sewer Babies Official Bible &

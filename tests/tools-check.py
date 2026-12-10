@@ -217,11 +217,11 @@ with sync_playwright() as p:
         page.wait_for_timeout(250)
         status = page.text_content('#trackerStatusText')
         if 'No hand tracking' in status: break
-    check('ki: upload plays the video', page.is_visible('#videoPlaybackControls'))
+    check('ki: upload opens the clip editor', page.is_visible('#editPanel'))
     check('ki: blocked hand tracking falls back politely', 'No hand tracking' in status, status)
     page.evaluate('document.activeElement && document.activeElement.blur()')
-    page.keyboard.down('Space'); page.wait_for_timeout(300); page.keyboard.up('Space'); page.wait_for_timeout(100)
-    check('ki: manual fire works over an uploaded video', label() == 'HAAAAAA!!', label())
+    page.keyboard.down('Space'); page.wait_for_timeout(300); page.keyboard.up('Space'); page.wait_for_timeout(500)
+    check('ki: without hand tracking, Space adds a shot over the uploaded video', label() == 'HAAAAAA!!' and page.evaluate('kiBlastApp.editor.shots.length') == 1, label())
     page.wait_for_timeout(200); page.screenshot(path=f'{OUT}/ki-upload.png')
     check('ki: MediaPipe URL is the pinned version', any('@mediapipe/hands@0.4.1675469240/hands.js' in u for u in external), ', '.join(u for u in external if 'jsdelivr' in u))
     real_errs = [e for e in errs if 'jsdelivr' not in e and 'ERR_FAILED' not in e and 'net::' not in e]
